@@ -1,4 +1,5 @@
 import { Business, Task, Event, Note, Priority, TaskStatus } from "./types";
+import { PRECONFIGURED_BUSINESSES } from "./constants";
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -7,32 +8,64 @@ export interface ApiResponse<T> {
   databaseLive?: boolean;
 }
 
+// Timeout resiliente (4 segundos máx) para conexões móveis ou serverless cold starts
+async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 4000): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
+    return res;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export const api = {
   // Negócios
   async getBusinesses(): Promise<{ businesses: Business[]; isLive: boolean }> {
-    const res = await fetch("/api/businesses", { cache: "no-store" });
-    const json: ApiResponse<Business[]> = await res.json();
-    if (!json.success || !json.data) {
-      throw new Error(json.error || "Falha ao obter lista de negócios.");
+    try {
+      const res = await fetchWithTimeout("/api/businesses", { cache: "no-store" }, 3500);
+      const json: ApiResponse<Business[]> = await res.json();
+      if (!json.success || !json.data) {
+        throw new Error(json.error || "Falha ao obter lista de negócios.");
+      }
+      return {
+        businesses: json.data,
+        isLive: Boolean(json.databaseLive),
+      };
+    } catch {
+      // Fallback gracioso para os negócios pré-configurados
+      return {
+        businesses: PRECONFIGURED_BUSINESSES.map((b) => ({
+          id: b.id,
+          name: b.name,
+          description: b.description,
+          color_code: b.color_code,
+        })),
+        isLive: false,
+      };
     }
-    return {
-      businesses: json.data,
-      isLive: Boolean(json.databaseLive),
-    };
   },
 
   // Tarefas
   async getTasks(params?: { business_id?: string; status?: TaskStatus }): Promise<Task[]> {
-    const query = new URLSearchParams();
-    if (params?.business_id) query.set("business_id", params.business_id);
-    if (params?.status) query.set("status", params.status);
+    try {
+      const query = new URLSearchParams();
+      if (params?.business_id) query.set("business_id", params.business_id);
+      if (params?.status) query.set("status", params.status);
 
-    const res = await fetch(`/api/tasks?${query.toString()}`, { cache: "no-store" });
-    const json: ApiResponse<Task[]> = await res.json();
-    if (!json.success || !json.data) {
-      throw new Error(json.error || "Falha ao carregar tarefas.");
+      const res = await fetchWithTimeout(`/api/tasks?${query.toString()}`, { cache: "no-store" }, 3500);
+      const json: ApiResponse<Task[]> = await res.json();
+      if (!json.success || !json.data) {
+        return [];
+      }
+      return json.data;
+    } catch {
+      return [];
     }
-    return json.data;
   },
 
   async createTask(data: {
@@ -88,12 +121,16 @@ export const api = {
 
   // Eventos
   async getEvents(): Promise<Event[]> {
-    const res = await fetch("/api/events", { cache: "no-store" });
-    const json: ApiResponse<Event[]> = await res.json();
-    if (!json.success || !json.data) {
-      throw new Error(json.error || "Falha ao carregar eventos.");
+    try {
+      const res = await fetchWithTimeout("/api/events", { cache: "no-store" }, 3500);
+      const json: ApiResponse<Event[]> = await res.json();
+      if (!json.success || !json.data) {
+        return [];
+      }
+      return json.data;
+    } catch {
+      return [];
     }
-    return json.data;
   },
 
   async createEvent(data: {
@@ -149,18 +186,22 @@ export const api = {
 
   // Notas
   async getNotes(params?: { business_id?: string | null; search?: string }): Promise<Note[]> {
-    const query = new URLSearchParams();
-    if (params?.business_id !== undefined) {
-      query.set("business_id", params.business_id === null ? "null" : params.business_id);
-    }
-    if (params?.search) query.set("search", params.search);
+    try {
+      const query = new URLSearchParams();
+      if (params?.business_id !== undefined) {
+        query.set("business_id", params.business_id === null ? "null" : params.business_id);
+      }
+      if (params?.search) query.set("search", params.search);
 
-    const res = await fetch(`/api/notes?${query.toString()}`, { cache: "no-store" });
-    const json: ApiResponse<Note[]> = await res.json();
-    if (!json.success || !json.data) {
-      throw new Error(json.error || "Falha ao carregar notas.");
+      const res = await fetchWithTimeout(`/api/notes?${query.toString()}`, { cache: "no-store" }, 3500);
+      const json: ApiResponse<Note[]> = await res.json();
+      if (!json.success || !json.data) {
+        return [];
+      }
+      return json.data;
+    } catch {
+      return [];
     }
-    return json.data;
   },
 
   async createNote(data: {

@@ -29,7 +29,11 @@ export default function DashboardPage() {
 
   const loadData = useCallback(async () => {
     try {
-      const [t, e, n] = await Promise.all([api.getTasks(), api.getEvents(), api.getNotes()]);
+      const [t, e, n] = await Promise.all([
+        api.getTasks().catch(() => []),
+        api.getEvents().catch(() => []),
+        api.getNotes().catch(() => []),
+      ]);
       setTasks(t);
       setEvents(e);
       setNotes(n);
@@ -38,6 +42,14 @@ export default function DashboardPage() {
     } finally {
       setIsLoading(false);
     }
+  }, []);
+
+  // Garantia absoluta de término do loading em 1.5s
+  useEffect(() => {
+    const safetyTimer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1500);
+    return () => clearTimeout(safetyTimer);
   }, []);
 
   useEffect(() => {
@@ -78,7 +90,7 @@ export default function DashboardPage() {
   });
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#f7f5f0]">
+    <div className="flex-1 flex flex-col min-w-0 bg-[#09090b] text-[#f4f4f5] min-h-screen">
       <Header
         title="Dashboard Executivo"
         subtitle="Segundo cérebro empresarial — visão analítica, negócios e foco diário"
@@ -91,30 +103,30 @@ export default function DashboardPage() {
 
       <main className="p-3 sm:p-6 lg:p-8 flex-1 max-w-[1600px] mx-auto w-full space-y-3.5 sm:space-y-6">
         {isLoading ? (
-          <div className="flex items-center justify-center h-64 rounded-2xl bg-white border border-[#eae5dc] shadow-sm">
+          <div className="flex items-center justify-center h-64 rounded-2xl bg-[#121215] border border-[#27272a] shadow-sm">
             <div className="text-center">
-              <div className="w-9 h-9 rounded-xl mx-auto mb-3 bg-[#fef3c7] border border-[#fde68a] animate-pulse flex items-center justify-center text-[#d97706] font-bold">
+              <div className="w-10 h-10 rounded-xl mx-auto mb-3 bg-[#1e1b13] border border-[#f59e0b]/40 animate-pulse flex items-center justify-center text-[#f59e0b] font-bold text-lg">
                 𝕮
               </div>
-              <p className="text-xs font-semibold text-[#78716c]">
+              <p className="text-xs font-semibold text-[#a1a1aa]">
                 A carregar o seu Command Center...
               </p>
             </div>
           </div>
         ) : (
           <>
-            {/* Faixa Rápida de Compromissos de Hoje para Mobile (sem scroll) */}
+            {/* Faixa Rápida de Compromissos de Hoje para Mobile */}
             {todayEvents.length > 0 && (
-              <div className="xl:hidden p-3 rounded-2xl bg-gradient-to-r from-[#fef3c7] via-[#fffbeb] to-white border border-[#fde68a] flex items-center justify-between gap-3 shadow-2xs">
+              <div className="xl:hidden p-3 rounded-2xl bg-[#141418] border border-[#f59e0b]/30 flex items-center justify-between gap-3 shadow-xs">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#92400e] shrink-0 text-sm">
+                  <div className="w-8 h-8 rounded-xl bg-[#261c06] border border-[#f59e0b]/40 flex items-center justify-center text-[#f59e0b] shrink-0 text-sm">
                     📅
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[10px] font-bold text-[#b45309] uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-[#f59e0b] uppercase tracking-wider block">
                       Hoje ({todayEvents.length} compromisso{todayEvents.length === 1 ? "" : "s"}):
                     </span>
-                    <p className="text-xs font-bold text-[#1c1917] truncate">
+                    <p className="text-xs font-bold text-[#f4f4f5] truncate">
                       {todayEvents[0].title}
                       {todayEvents[0].start_time ? ` às ${todayEvents[0].start_time}` : ""}
                     </p>
@@ -122,7 +134,7 @@ export default function DashboardPage() {
                 </div>
                 <button
                   onClick={() => openEditEventModal(todayEvents[0])}
-                  className="text-xs font-bold text-[#92400e] hover:text-[#b45309] shrink-0 bg-white/90 px-3 py-1.5 rounded-xl border border-[#fde68a] shadow-2xs transition-colors"
+                  className="text-xs font-bold text-[#f59e0b] hover:text-[#fbbf24] shrink-0 bg-[#1e1b13] px-3 py-1.5 rounded-xl border border-[#f59e0b]/30 shadow-xs transition-colors"
                 >
                   Ver ↗
                 </button>

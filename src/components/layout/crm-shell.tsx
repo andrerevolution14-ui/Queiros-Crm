@@ -8,6 +8,8 @@ import { CommandBar } from "../search/command-bar";
 import { Business, Task, Priority, TaskStatus, Event } from "@/lib/types";
 import { api } from "@/lib/api-client";
 
+import { PRECONFIGURED_BUSINESSES } from "@/lib/constants";
+
 interface CRMContextType {
   businesses: Business[];
   isDatabaseLive: boolean;
@@ -28,8 +30,15 @@ export function useCRM() {
   return ctx;
 }
 
+const INITIAL_BUSINESSES_FALLBACK: Business[] = PRECONFIGURED_BUSINESSES.map((b) => ({
+  id: b.id,
+  name: b.name,
+  description: b.description,
+  color_code: b.color_code,
+}));
+
 export function CRMShell({ children }: { children: ReactNode }) {
-  const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [businesses, setBusinesses] = useState<Business[]>(INITIAL_BUSINESSES_FALLBACK);
   const [isDatabaseLive, setIsDatabaseLive] = useState(false);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
@@ -43,7 +52,9 @@ export function CRMShell({ children }: { children: ReactNode }) {
   const loadData = async () => {
     try {
       const data = await api.getBusinesses();
-      setBusinesses(data.businesses);
+      if (data.businesses && data.businesses.length > 0) {
+        setBusinesses(data.businesses);
+      }
       setIsDatabaseLive(data.isLive);
     } catch (e) {
       console.error(e);

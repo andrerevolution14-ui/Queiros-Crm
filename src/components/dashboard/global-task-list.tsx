@@ -80,25 +80,25 @@ export function GlobalTaskList({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-[#eae5dc] shadow-sm overflow-hidden">
+    <div className="bg-[#121215] rounded-2xl border border-[#222226] shadow-md overflow-hidden">
       {/* Header */}
-      <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#f0ece4] bg-[#fdfcf9]">
+      <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#222226] bg-[#141418]">
         <div>
-          <h2 className="text-[15px] font-bold text-[#1c1917]">{title}</h2>
-          <p className="text-xs text-[#78716c] mt-0.5">{subtitle}</p>
+          <h2 className="text-[15px] font-bold text-[#f4f4f6]">{title}</h2>
+          <p className="text-xs text-[#a1a1aa] mt-0.5">{subtitle}</p>
         </div>
 
         {/* Filters and Search Bar */}
         <div className="flex items-center gap-2 flex-wrap">
           {/* Search */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#a8a29e]" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#71717a]" />
             <input
               type="text"
               placeholder="Pesquisar tarefas..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-8.5 pl-9 pr-3 rounded-xl text-xs font-medium focus:outline-none w-40 sm:w-48 bg-[#fbfaf8] border border-[#ded8cd] text-[#1c1917] placeholder:text-[#a8a29e] focus:border-[#d97706]"
+              className="h-8.5 pl-9 pr-3 rounded-xl text-xs font-medium focus:outline-none w-40 sm:w-48 bg-[#18181c] border border-[#27272a] text-[#f4f4f6] placeholder:text-[#71717a] focus:border-amber-500"
             />
           </div>
 
@@ -108,16 +108,16 @@ export function GlobalTaskList({
               <select
                 value={selectedBusiness}
                 onChange={(e) => setSelectedBusiness(e.target.value)}
-                className="h-8.5 pl-3 pr-7 rounded-xl text-xs font-semibold focus:outline-none appearance-none cursor-pointer bg-[#fbfaf8] border border-[#ded8cd] text-[#57534e]"
+                className="h-8.5 pl-3 pr-7 rounded-xl text-xs font-semibold focus:outline-none appearance-none cursor-pointer bg-[#18181c] border border-[#27272a] text-[#d4d4d8]"
               >
                 <option value="ALL">Todos os Negócios</option>
                 {businesses.map((b) => (
-                  <option key={b.id} value={b.id}>
+                  <option key={b.id} value={b.id} className="bg-[#18181c] text-[#f4f4f6]">
                     {b.name}
                   </option>
                 ))}
               </select>
-              <Filter className="w-3.5 h-3.5 absolute right-2.5 top-2.5 pointer-events-none text-[#a8a29e]" />
+              <Filter className="w-3.5 h-3.5 absolute right-2.5 top-2.5 pointer-events-none text-[#71717a]" />
             </div>
           )}
 
@@ -127,8 +127,8 @@ export function GlobalTaskList({
             className={cn(
               "h-8.5 px-3 rounded-xl text-xs font-semibold transition-colors",
               showDone
-                ? "bg-[#fef3c7] text-[#92400e] border border-[#fde68a]"
-                : "bg-[#fbfaf8] text-[#78716c] border border-[#ded8cd] hover:text-[#1c1917]"
+                ? "bg-amber-950/40 text-amber-300 border border-amber-800/40"
+                : "bg-[#18181c] text-[#a1a1aa] border border-[#27272a] hover:text-[#f4f4f6]"
             )}
           >
             {showDone ? "Ocultar Concluídas" : "Ver Concluídas"}
@@ -137,14 +137,14 @@ export function GlobalTaskList({
       </div>
 
       {/* Task list rows */}
-      <div className="divide-y divide-[#f0ece4]">
+      <div className="divide-y divide-[#222226]">
         {filteredTasks.length === 0 ? (
           <div className="p-12 text-center">
-            <CheckCircle2 className="w-9 h-9 mx-auto mb-2 text-[#d97706] opacity-30" />
-            <p className="text-sm font-semibold text-[#57534e]">
+            <CheckCircle2 className="w-9 h-9 mx-auto mb-2 text-amber-400 opacity-30" />
+            <p className="text-sm font-semibold text-[#d4d4d8]">
               Nenhuma tarefa pendente encontrada.
             </p>
-            <p className="text-xs text-[#8c827a] mt-1">
+            <p className="text-xs text-[#71717a] mt-1">
               Todas as prioridades estão em dia ou os filtros aplicados não retornaram resultados.
             </p>
           </div>
@@ -159,7 +159,7 @@ export function GlobalTaskList({
                 key={task.id}
                 className={cn(
                   "px-4 py-3 sm:px-5 flex items-start sm:items-center justify-between gap-3 group transition-colors",
-                  isDone ? "bg-[#fcfbf9] opacity-60" : "hover:bg-[#faf8f5]"
+                  isDone ? "bg-[#141418]/60 opacity-60" : "hover:bg-[#18181c]"
                 )}
               >
                 {/* Checkbox and title */}
@@ -170,9 +170,9 @@ export function GlobalTaskList({
                     title={isDone ? "Marcar como a fazer" : "Marcar como concluída"}
                   >
                     {isDone ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600 fill-emerald-50" />
+                      <CheckCircle2 className="w-5 h-5 text-emerald-400 fill-emerald-950" />
                     ) : (
-                      <Circle className="w-5 h-5 text-[#d4ccc0] hover:text-[#d97706] transition-colors" />
+                      <Circle className="w-5 h-5 text-[#3f3f46] hover:text-amber-400 transition-colors" />
                     )}
                   </button>
 
@@ -180,8 +180,8 @@ export function GlobalTaskList({
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className={cn(
-                          "text-[13.5px] font-semibold text-[#1c1917] block",
-                          isDone && "line-through text-[#8c827a]"
+                          "text-[13.5px] font-semibold text-[#f4f4f6] block",
+                          isDone && "line-through text-[#71717a]"
                         )}
                       >
                         {task.title}
@@ -189,9 +189,9 @@ export function GlobalTaskList({
 
                       {/* Business Badge */}
                       {task.business && (
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-[#faf8f5] border border-[#eae5dc] text-[#57534e] shrink-0">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-[#1c1c22] border border-[#27272a] text-[#d4d4d8] shrink-0">
                           <span
-                            className="w-2 h-2 rounded-full shadow-2xs"
+                            className="w-2 h-2 rounded-full shadow-xs"
                             style={{ backgroundColor: task.business.color_code }}
                           />
                           <span className="truncate max-w-[140px]">{task.business.name}</span>
@@ -200,7 +200,7 @@ export function GlobalTaskList({
                     </div>
 
                     {task.description && (
-                      <p className="text-[11px] line-clamp-1 mt-0.5 text-[#78716c]">
+                      <p className="text-[11px] line-clamp-1 mt-0.5 text-[#a1a1aa]">
                         {task.description}
                       </p>
                     )}
@@ -220,13 +220,13 @@ export function GlobalTaskList({
                       className={cn(
                         "flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded",
                         dueInfo.isOverdue
-                          ? "bg-rose-50 text-rose-700 border border-rose-200"
+                          ? "bg-rose-950/40 text-rose-300 border border-rose-800/40"
                           : dueInfo.isToday
-                          ? "bg-amber-50 text-amber-800 border border-amber-200"
-                          : "bg-[#f5f2eb] text-[#57534e] border border-[#ded8cd]"
+                          ? "bg-amber-950/40 text-amber-300 border border-amber-800/40"
+                          : "bg-[#1c1c22] text-[#d4d4d8] border border-[#27272a]"
                       )}
                     >
-                      {dueInfo.isOverdue ? <AlertCircle className="w-3 h-3 text-rose-600" /> : <Clock className="w-3 h-3 text-[#d97706]" />}
+                      {dueInfo.isOverdue ? <AlertCircle className="w-3 h-3 text-rose-400" /> : <Clock className="w-3 h-3 text-amber-400" />}
                       <span>{dueInfo.text}</span>
                     </div>
                   )}
@@ -235,21 +235,21 @@ export function GlobalTaskList({
                   <div className="relative">
                     <button
                       onClick={() => setActiveMenuTaskId(activeMenuTaskId === task.id ? null : task.id)}
-                      className="p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[#f5f2eb] text-[#78716c]"
+                      className="p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[#27272a] text-[#a1a1aa]"
                     >
                       <MoreVertical className="w-4 h-4" />
                     </button>
 
                     {activeMenuTaskId === task.id && (
-                      <div className="absolute right-0 top-7 z-30 w-32 rounded-xl bg-white border border-[#ded8cd] py-1 shadow-lg">
+                      <div className="absolute right-0 top-7 z-30 w-32 rounded-xl bg-[#18181c] border border-[#27272a] py-1 shadow-xl">
                         <button
                           onClick={() => {
                             setActiveMenuTaskId(null);
                             onEditTask(task);
                           }}
-                          className="w-full px-3 py-1.5 text-left text-xs font-semibold text-[#1c1917] hover:bg-[#faf8f5] flex items-center gap-2"
+                          className="w-full px-3 py-1.5 text-left text-xs font-semibold text-[#f4f4f6] hover:bg-[#27272a] flex items-center gap-2"
                         >
-                          <Edit2 className="w-3.5 h-3.5 text-[#d97706]" />
+                          <Edit2 className="w-3.5 h-3.5 text-amber-400" />
                           <span>Editar</span>
                         </button>
                         <button
@@ -257,9 +257,9 @@ export function GlobalTaskList({
                             setActiveMenuTaskId(null);
                             onDeleteTask(task.id);
                           }}
-                          className="w-full px-3 py-1.5 text-left text-xs font-semibold text-rose-700 hover:bg-rose-50 flex items-center gap-2"
+                          className="w-full px-3 py-1.5 text-left text-xs font-semibold text-rose-400 hover:bg-rose-950/40 flex items-center gap-2"
                         >
-                          <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                          <Trash2 className="w-3.5 h-3.5 text-rose-400" />
                           <span>Eliminar</span>
                         </button>
                       </div>

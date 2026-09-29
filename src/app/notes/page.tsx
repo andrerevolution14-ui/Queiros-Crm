@@ -14,13 +14,20 @@ export default function NotesPage() {
 
   const loadNotes = useCallback(async () => {
     try {
-      const fetched = await api.getNotes();
+      const fetched = await api.getNotes().catch(() => []);
       setNotes(fetched);
     } catch (e) {
       console.error("Erro ao carregar notas:", e);
     } finally {
       setIsLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    const safetyTimer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1500);
+    return () => clearTimeout(safetyTimer);
   }, []);
 
   useEffect(() => {
@@ -54,7 +61,7 @@ export default function NotesPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#f7f5f0]">
+    <div className="flex-1 flex flex-col min-w-0 bg-[#09090b] text-[#f4f4f6] min-h-screen">
       <Header
         title="Base de Conhecimento & Notas"
         subtitle="Repositório interligado aos negócios — guiões WhatsApp, estratégias Meta, fornecedores LGS e fiscalidade"
@@ -64,7 +71,7 @@ export default function NotesPage() {
 
       <main className="p-4 sm:p-6 lg:p-8 space-y-6 flex-1 max-w-[1600px] mx-auto w-full">
         {isLoading ? (
-          <div className="p-12 text-center text-xs text-[#78716c] rounded-2xl bg-white border border-[#eae5dc]">
+          <div className="p-12 text-center text-xs text-[#a1a1aa] rounded-2xl bg-[#121215] border border-[#222226]">
             A carregar base de conhecimento...
           </div>
         ) : (

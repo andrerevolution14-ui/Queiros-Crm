@@ -1,55 +1,55 @@
 @import "tailwindcss";
 
 :root {
-  /* ═══ REALCRM LUXURY WARM IVORY PALETTE ═══ */
-  --bg-app:        #f7f5f0;   /* warm ivory/alabaster */
-  --bg-sidebar:    #ffffff;   /* clean pure white sidebar */
-  --bg-card:       #ffffff;   /* clean white cards */
-  --bg-card-subtle:#faf8f5;   /* subtle card surface */
-  --bg-card-hover: #f5f2eb;   /* card hover */
-  --bg-elevated:   #ffffff;   /* modals, dropdowns */
-  --bg-input:      #ffffff;   /* inputs */
+  /* ═══ EXECUTIVE SERIOUS DARK PALETTE ═══ */
+  --bg-app:        #09090b;   /* deep rich obsidian zinc */
+  --bg-sidebar:    #0c0c0e;   /* pure executive dark sidebar */
+  --bg-card:       #121215;   /* deep carbon cards */
+  --bg-card-subtle:#18181c;   /* subtle card surface */
+  --bg-card-hover: #1f1f25;   /* card hover */
+  --bg-elevated:   #18181c;   /* modals, dropdowns */
+  --bg-input:      #141418;   /* inputs */
 
-  /* ═══ BORDERS (warm, soft, elegant) ═══ */
-  --border-1: #eae5dc;   /* subtle soft border */
-  --border-2: #ded8cd;   /* defined card border */
-  --border-3: #cec5b5;   /* elevated/input border */
-  --border-gold: #f59e0b50;
+  /* ═══ BORDERS (serious, precise, crisp) ═══ */
+  --border-1: #222226;   /* subtle dark border */
+  --border-2: #27272a;   /* defined card border */
+  --border-3: #3f3f46;   /* elevated/input border */
+  --border-gold: #f59e0b40;
 
-  /* ═══ TYPOGRAPHY (Human, highly legible, warm) ═══ */
-  --text-primary:   #1c1917;  /* warm deep charcoal */
-  --text-secondary: #57534e;  /* warm neutral stone */
-  --text-muted:     #8c827a;  /* muted stone */
+  /* ═══ TYPOGRAPHY (High-contrast, elegant, executive) ═══ */
+  --text-primary:   #f4f4f6;  /* crisp white-silver */
+  --text-secondary: #a1a1aa;  /* refined zinc silver */
+  --text-muted:     #71717a;  /* muted slate */
   --text-white:     #ffffff;
 
-  /* ═══ HONEY GOLD & WARM AMBER (RealCRM) ═══ */
-  --gold-primary: #d97706;  /* deep rich amber */
-  --gold-vivid:   #f59e0b;  /* vibrant gold */
-  --gold-light:   #fef3c7;  /* warm honey pill background */
-  --gold-border:  #fde68a;  /* honey border */
+  /* ═══ HONEY GOLD & WARM AMBER ACCENTS ═══ */
+  --gold-primary: #f59e0b;  /* vibrant gold */
+  --gold-vivid:   #fbbf24;  /* bright gold */
+  --gold-light:   #261c06;  /* dark amber gold pill background */
+  --gold-border:  #784805;  /* amber border */
   --gold-gradient: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
 
   /* ═══ SEMANTIC COLORS ═══ */
   --success:     #10b981;
-  --success-bg:  #ecfdf5;
-  --success-border: #a7f3d0;
+  --success-bg:  #06281e;
+  --success-border: #047857;
   
   --danger:      #ef4444;
-  --danger-bg:   #fef2f2;
-  --danger-border: #fecaca;
+  --danger-bg:   #2d0e0e;
+  --danger-border: #991b1b;
   
   --warning:     #f59e0b;
-  --warning-bg:  #fffbeb;
-  --warning-border: #fde68a;
+  --warning-bg:  #261c06;
+  --warning-border: #784805;
 
-  --info:        #0284c7;
-  --info-bg:     #f0f9ff;
-  --info-border: #bae6fd;
+  --info:        #38bdf8;
+  --info-bg:     #082f49;
+  --info-border: #0369a1;
 }
 
 /* ═══ BASE STYLES ═══ */
 html { 
-  color-scheme: light; 
+  color-scheme: dark; 
 }
 
 body {
@@ -65,16 +65,16 @@ body {
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: #dcd6cb;
+  background: #27272a;
   border-radius: 99px;
 }
-::-webkit-scrollbar-thumb:hover { background: #b8aea0; }
+::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
 
-/* ═══ REALCRM SOFT LUXURY CARD SHADOWS ═══ */
+/* ═══ EXECUTIVE LUXURY CARD SHADOWS ═══ */
 .real-card {
-  background: #ffffff;
-  border: 1px solid var(--border-1);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 4px 16px rgba(40, 30, 20, 0.03);
+  background: var(--bg-card);
+  border: 1px solid var(--border-2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
   border-radius: 1rem;
 }
 
@@ -83,8 +83,8 @@ body {
 }
 .real-card-hover:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(40, 30, 20, 0.06);
-  border-color: #d4ccc0;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  border-color: #3f3f46;
 }
 
 /* ═══ GRADIENTS & UTILITIES ═══ */

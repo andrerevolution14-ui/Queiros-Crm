@@ -112,28 +112,28 @@ export function EventModal({
   };
 
   const inputCls =
-    "w-full h-10 px-3.5 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:border-[#d97706] transition-colors bg-[#fbfaf8] border border-[#ded8cd] text-[#1c1917]";
+    "w-full h-10 px-3.5 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:border-[#f59e0b] transition-colors bg-[#18181c] border border-[#27272a] text-[#f4f4f6]";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in">
-      <div className="w-full max-w-md rounded-2xl p-6 bg-white border border-[#ded8cd] shadow-2xl relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in">
+      <div className="w-full max-w-md rounded-2xl p-6 bg-[#121215] border border-[#27272a] shadow-2xl relative text-[#f4f4f6]">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-[#eae5dc]">
+        <div className="flex items-center justify-between pb-4 border-b border-[#222226]">
           <div>
-            <h2 className="text-[17px] font-bold text-[#1c1917]">
+            <h2 className="text-[17px] font-bold text-[#f4f4f6]">
               {initialEvent ? "Editar Compromisso" : "Agendar Compromisso"}
             </h2>
-            <p className="text-xs text-[#78716c] mt-0.5">
+            <p className="text-xs text-[#a1a1aa] mt-0.5">
               {initialEvent ? "Atualiza os detalhes do evento ou elimina-o" : "Reunião, visita a obra ou call executiva"}
             </p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-[#78716c] hover:bg-[#f5f2eb]">
+          <button onClick={onClose} className="p-1.5 rounded-lg text-[#a1a1aa] hover:bg-[#1a1a20] hover:text-[#f4f4f6]">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {errorMessage && (
-          <div className="mt-4 p-3 rounded-xl text-xs font-semibold flex items-center gap-2 bg-rose-50 border border-rose-200 text-rose-700">
+          <div className="mt-4 p-3 rounded-xl text-xs font-semibold flex items-center gap-2 bg-rose-950/80 border border-rose-800 text-rose-300">
             <AlertCircle className="w-4 h-4 shrink-0" />
             {errorMessage}
           </div>
@@ -142,7 +142,7 @@ export function EventModal({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* Title */}
           <div>
-            <label className="block text-xs font-bold text-[#57534e] mb-1.5 uppercase tracking-wider">
+            <label className="block text-xs font-bold text-[#a1a1aa] mb-1.5 uppercase tracking-wider">
               Título <span className="text-rose-500">*</span>
             </label>
             <input
@@ -158,7 +158,7 @@ export function EventModal({
           {/* Date + Type */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#57534e] mb-1.5 uppercase tracking-wider">
+              <label className="block text-xs font-bold text-[#a1a1aa] mb-1.5 uppercase tracking-wider">
                 Data <span className="text-rose-500">*</span>
               </label>
               <input
@@ -170,14 +170,14 @@ export function EventModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#57534e] mb-1.5 uppercase tracking-wider">Tipo</label>
+              <label className="block text-xs font-bold text-[#a1a1aa] mb-1.5 uppercase tracking-wider">Tipo</label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as EventType)}
                 className={inputCls}
               >
                 {Object.entries(EVENT_TYPE_LABELS).map(([k, label]) => (
-                  <option key={k} value={k}>
+                  <option key={k} value={k} className="bg-[#18181c] text-[#f4f4f6]">
                     {label}
                   </option>
                 ))}
@@ -188,7 +188,7 @@ export function EventModal({
           {/* Start + End time */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#57534e] mb-1.5 uppercase tracking-wider">
+              <label className="block text-xs font-bold text-[#a1a1aa] mb-1.5 uppercase tracking-wider">
                 Hora Início
               </label>
               <input
@@ -199,7 +199,7 @@ export function EventModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#57534e] mb-1.5 uppercase tracking-wider">
+              <label className="block text-xs font-bold text-[#a1a1aa] mb-1.5 uppercase tracking-wider">
                 Hora Fim
               </label>
               <input
@@ -213,7 +213,7 @@ export function EventModal({
 
           {/* Business */}
           <div>
-            <label className="block text-xs font-bold text-[#57534e] mb-1.5 uppercase tracking-wider">
+            <label className="block text-xs font-bold text-[#a1a1aa] mb-1.5 uppercase tracking-wider">
               Negócio (Opcional)
             </label>
             <select
@@ -221,9 +221,9 @@ export function EventModal({
               onChange={(e) => setBusinessId(e.target.value)}
               className={inputCls}
             >
-              <option value="NONE">Geral / Sem negócio</option>
+              <option value="NONE" className="bg-[#18181c] text-[#f4f4f6]">Geral / Sem negócio</option>
               {businesses.map((b) => (
-                <option key={b.id} value={b.id}>
+                <option key={b.id} value={b.id} className="bg-[#18181c] text-[#f4f4f6]">
                   {b.name}
                 </option>
               ))}
@@ -231,13 +231,13 @@ export function EventModal({
           </div>
 
           {/* Buttons */}
-          <div className="pt-4 flex items-center justify-between gap-2.5 border-t border-[#eae5dc]">
+          <div className="pt-4 flex items-center justify-between gap-2.5 border-t border-[#222226]">
             {initialEvent && onDelete ? (
               <button
                 type="button"
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="h-10 px-3.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors"
+                className="h-10 px-3.5 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-950/40 border border-rose-800 transition-colors"
               >
                 {isDeleting ? "A eliminar..." : "Eliminar"}
               </button>
@@ -247,14 +247,14 @@ export function EventModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-10 px-4 rounded-xl text-xs font-semibold text-[#78716c] hover:bg-[#f5f2eb] border border-[#ded8cd] transition-colors"
+                className="h-10 px-4 rounded-xl text-xs font-semibold text-[#a1a1aa] hover:bg-[#1a1a20] hover:text-[#f4f4f6] border border-[#27272a] transition-colors"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="h-10 px-5 rounded-xl text-xs font-bold bg-gradient-to-r from-[#d97706] to-[#f59e0b] hover:from-[#b45309] hover:to-[#d97706] text-white shadow-xs disabled:opacity-50 active:scale-98 transition-all"
+                className="h-10 px-5 rounded-xl text-xs font-bold bg-[#f59e0b] hover:bg-[#fbbf24] text-[#09090b] shadow-xs disabled:opacity-50 active:scale-98 transition-all"
               >
                 {isSubmitting ? "A guardar..." : initialEvent ? "Atualizar" : "Agendar"}
               </button>

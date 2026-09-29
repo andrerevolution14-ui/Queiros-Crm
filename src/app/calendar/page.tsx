@@ -24,8 +24,8 @@ export default function CalendarPage() {
   const loadCalendarData = useCallback(async () => {
     try {
       const [fetchedTasks, fetchedEvents] = await Promise.all([
-        api.getTasks(),
-        api.getEvents(),
+        api.getTasks().catch(() => []),
+        api.getEvents().catch(() => []),
       ]);
       setTasks(fetchedTasks);
       setEvents(fetchedEvents);
@@ -37,6 +37,13 @@ export default function CalendarPage() {
   }, []);
 
   useEffect(() => {
+    const safetyTimer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1500);
+    return () => clearTimeout(safetyTimer);
+  }, []);
+
+  useEffect(() => {
     loadCalendarData();
     const handleDataChange = () => loadCalendarData();
     window.addEventListener("crm:data-changed", handleDataChange);
@@ -44,7 +51,7 @@ export default function CalendarPage() {
   }, [loadCalendarData]);
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#f7f5f0]">
+    <div className="flex-1 flex flex-col min-w-0 bg-[#09090b] text-[#f4f4f6] min-h-screen">
       <Header
         title="Agenda & Calendário"
         subtitle="Sincronização de reuniões, visitas a obras e prazos de todos os negócios"
@@ -56,7 +63,7 @@ export default function CalendarPage() {
 
       <main className="p-4 sm:p-6 lg:p-8 space-y-6 flex-1 max-w-[1600px] mx-auto w-full">
         {isLoading ? (
-          <div className="p-12 text-center text-xs text-[#78716c] rounded-2xl bg-white border border-[#eae5dc]">
+          <div className="p-12 text-center text-xs text-[#a1a1aa] rounded-2xl bg-[#121215] border border-[#222226]">
             A carregar calendário e agenda...
           </div>
         ) : (
