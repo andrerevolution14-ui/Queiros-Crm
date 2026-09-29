@@ -104,13 +104,13 @@ export default function DashboardPage() {
       <main className="p-3 sm:p-6 lg:p-8 flex-1 max-w-[1600px] mx-auto w-full space-y-3.5 sm:space-y-6">
         {/* Faixa Rápida de Compromissos de Hoje para Mobile */}
         {todayEvents.length > 0 && (
-          <div className="xl:hidden p-3 rounded-xl bg-white border border-[#fed7aa] flex items-center justify-between gap-3 shadow-xs">
+          <div className="xl:hidden p-3 rounded-xl bg-white border border-[#ded7ce] flex items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#fff7ed] border border-[#fed7aa] flex items-center justify-center text-[#ea580c] shrink-0 text-sm">
+              <div className="w-8 h-8 rounded-lg bg-[#f5f3ef] border border-[#ded7ce] flex items-center justify-center text-[#786b5e] shrink-0 text-sm">
                 📅
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] font-bold text-[#ea580c] uppercase tracking-wider block">
+                <span className="text-[10px] font-bold text-[#786b5e] uppercase tracking-wider block">
                   Hoje ({todayEvents.length} compromisso{todayEvents.length === 1 ? "" : "s"}):
                 </span>
                 <p className="text-xs font-bold text-slate-900 truncate">
@@ -121,7 +121,7 @@ export default function DashboardPage() {
             </div>
             <button
               onClick={() => openEditEventModal(todayEvents[0])}
-              className="text-xs font-extrabold text-white shrink-0 bg-[#ea580c] hover:bg-[#c2410c] px-3 py-1.5 rounded-lg shadow-2xs transition-colors"
+              className="text-xs font-extrabold text-white shrink-0 bg-[#786b5e] hover:bg-[#5f5449] px-3 py-1.5 rounded-lg shadow-2xs transition-colors"
             >
               Ver ↗
             </button>

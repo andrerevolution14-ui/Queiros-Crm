@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* ═══ CLEAN EXECUTIVE LIGHT THEME (BRANCO & LARANJA) ═══ */
+  /* ═══ CLEAN EXECUTIVE LIGHT THEME (BRANCO & GREIGE ELEGANTE) ═══ */
   --bg-app:        #ffffff;   /* clean pure white */
   --bg-sidebar:    #ffffff;   /* pristine white sidebar */
   --bg-card:       #ffffff;   /* executive white card */
@@ -13,8 +13,9 @@
   /* ═══ BORDERS (crisp architectural lines) ═══ */
   --border-1: #e2e8f0;   /* clean light border */
   --border-2: #cbd5e1;   /* defined card border */
-  --border-3: #ea580c40; /* orange accent border */
-  --border-orange: rgba(234, 88, 12, 0.4);
+  --border-3: #786b5e40; /* greige accent border */
+  --border-greige: rgba(120, 107, 94, 0.4);
+  --border-orange: rgba(120, 107, 94, 0.4);
 
   /* ═══ TYPOGRAPHY (high-contrast executive slate) ═══ */
   --text-primary:   #0f172a;  /* deep slate black */
@@ -22,28 +23,32 @@
   --text-muted:     #64748b;  /* muted slate */
   --text-white:     #ffffff;
 
-  /* ═══ VIBRANT EXECUTIVE ORANGE ═══ */
-  --orange-primary: #ea580c;  /* rich signature executive orange */
-  --orange-vivid:   #f97316;  /* bright orange */
-  --orange-light:   #fff7ed;  /* soft orange surface */
-  --orange-border:  #fdba74;  /* orange border */
+  /* ═══ ELEGANT GREIGE PALETTE ═══ */
+  --greige-primary: #786b5e;  /* rich signature elegant greige */
+  --greige-vivid:   #8c7d6e;  /* warm greige */
+  --greige-light:   #f5f3ef;  /* soft greige wash */
+  --greige-border:  #ded7ce;  /* greige border */
+  --orange-primary: #786b5e;
+  --orange-vivid:   #8c7d6e;
+  --orange-light:   #f5f3ef;
+  --orange-border:  #ded7ce;
 
   /* ═══ SEMANTIC COLORS ═══ */
-  --success:     #ea580c;
-  --success-bg:  #fff7ed;
-  --success-border: #fed7aa;
+  --success:     #786b5e;
+  --success-bg:  #f5f3ef;
+  --success-border: #ded7ce;
   
   --danger:      #dc2626;
   --danger-bg:   #fef2f2;
   --danger-border: #fecaca;
   
-  --warning:     #f59e0b;
-  --warning-bg:  #fefce8;
-  --warning-border: #fef08a;
+  --warning:     #8c7d6e;
+  --warning-bg:  #f5f3ef;
+  --warning-border: #ded7ce;
 
-  --info:        #ea580c;
-  --info-bg:     #fff7ed;
-  --info-border: #fed7aa;
+  --info:        #786b5e;
+  --info-bg:     #f5f3ef;
+  --info-border: #ded7ce;
 }
 
 /* ═══ BASE STYLES ═══ */

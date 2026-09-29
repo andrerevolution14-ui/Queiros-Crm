@@ -42,7 +42,7 @@ export function Header({
         {onOpenMobileMenu && (
           <button
             onClick={onOpenMobileMenu}
-            className="p-1.5 sm:p-2 rounded-lg lg:hidden text-slate-500 hover:bg-[#f1f5f9] hover:text-[#ea580c] transition-colors"
+            className="p-1.5 sm:p-2 rounded-lg lg:hidden text-slate-500 hover:bg-[#f1f5f9] hover:text-[#786b5e] transition-colors"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -63,13 +63,13 @@ export function Header({
       {onOpenSearch && (
         <button
           onClick={onOpenSearch}
-          className="hidden md:flex items-center gap-2.5 h-9.5 px-3.5 rounded-lg bg-[#f8fafc] border border-[#cbd5e1] hover:border-[#ea580c] text-slate-500 text-xs font-medium transition-all w-72 lg:w-96 shadow-2xs group"
+          className="hidden md:flex items-center gap-2.5 h-9.5 px-3.5 rounded-lg bg-[#f8fafc] border border-[#cbd5e1] hover:border-[#786b5e] text-slate-500 text-xs font-medium transition-all w-72 lg:w-96 shadow-2xs group"
         >
-          <Search className="w-4 h-4 text-slate-400 group-hover:text-[#ea580c] transition-colors" />
+          <Search className="w-4 h-4 text-slate-400 group-hover:text-[#786b5e] transition-colors" />
           <span className="flex-1 text-left text-slate-500 group-hover:text-slate-900 transition-colors">
             Pesquisar em tudo...
           </span>
-          <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-white text-[#ea580c] border border-[#cbd5e1] flex items-center gap-0.5 shadow-2xs">
+          <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-white text-[#786b5e] border border-[#cbd5e1] flex items-center gap-0.5 shadow-2xs">
             <Command className="w-3 h-3 inline" /> K
           </span>
         </button>
@@ -87,9 +87,9 @@ export function Header({
           {onNewNoteClick && (
             <button
               onClick={onNewNoteClick}
-              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-lg bg-white border border-[#cbd5e1] hover:border-[#ea580c] text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
+              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-lg bg-white border border-[#cbd5e1] hover:border-[#786b5e] text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
             >
-              <FileEdit className="w-3.5 h-3.5 text-[#ea580c]" />
+              <FileEdit className="w-3.5 h-3.5 text-[#786b5e]" />
               <span className="hidden sm:inline">Nota</span>
             </button>
           )}
@@ -97,9 +97,9 @@ export function Header({
           {onNewEventClick && (
             <button
               onClick={onNewEventClick}
-              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-lg bg-white border border-[#cbd5e1] hover:border-[#ea580c] text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
+              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-lg bg-white border border-[#cbd5e1] hover:border-[#786b5e] text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
             >
-              <CalendarPlus className="w-3.5 h-3.5 text-[#ea580c]" />
+              <CalendarPlus className="w-3.5 h-3.5 text-[#786b5e]" />
               <span className="hidden sm:inline">Evento</span>
             </button>
           )}
@@ -107,7 +107,7 @@ export function Header({
           {onNewTaskClick && (
             <button
               onClick={onNewTaskClick}
-              className="h-8.5 sm:h-9 px-3 sm:px-4 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-white text-xs font-extrabold flex items-center gap-1.5 transition-all shadow-xs active:scale-95 border border-[#ea580c]"
+              className="h-8.5 sm:h-9 px-3 sm:px-4 rounded-lg bg-[#786b5e] hover:bg-[#5f5449] text-white text-xs font-extrabold flex items-center gap-1.5 transition-all shadow-xs active:scale-95 border border-[#786b5e]"
             >
               <Plus className="w-4 h-4 text-white stroke-[3]" />
               <span className="hidden sm:inline">Nova Tarefa</span>

@@ -114,7 +114,7 @@ export function BusinessCommandGrid({
       status: newProjectStatus.trim() || (isConstruction ? "Em Curso" : "Em Análise"),
       estimatedValue: newProjectValue.trim() || undefined,
       stageColor: isConstruction
-        ? "bg-amber-50 text-amber-800 border-amber-200"
+        ? "bg-[#f5f3ef] text-[#786b5e] border-[#ded7ce]"
         : "bg-emerald-50 text-emerald-800 border-emerald-200",
     };
     setOpenProjects((prev) => [newProj, ...prev]);
@@ -128,9 +128,9 @@ export function BusinessCommandGrid({
     <div className="space-y-3.5 sm:space-y-5">
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white p-3.5 sm:px-6 rounded-xl border border-[#e2e8f0] shadow-xs relative overflow-hidden pt-4">
-        <div className="h-1 w-full bg-[#ea580c] absolute top-0 left-0" />
+        <div className="h-1 w-full bg-[#786b5e] absolute top-0 left-0" />
         <div className="flex items-center gap-3">
-          <div className="w-2.5 h-6 rounded-sm bg-[#ea580c]" />
+          <div className="w-2.5 h-6 rounded-sm bg-[#786b5e]" />
           <div>
             <h2 className="text-sm sm:text-base font-extrabold text-[#0f172a]">
               Os Meus Negócios & Foco Estratégico
@@ -141,8 +141,8 @@ export function BusinessCommandGrid({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] sm:text-xs font-bold text-[#ea580c] bg-[#fff7ed] px-3 py-1 rounded-full border border-[#fed7aa] self-start sm:self-auto">
-          <span className="w-2 h-2 rounded-full bg-[#ea580c] animate-pulse" />
+        <div className="flex items-center gap-2 text-[11px] sm:text-xs font-bold text-[#786b5e] bg-[#f5f3ef] px-3 py-1 rounded-full border border-[#ded7ce] self-start sm:self-auto">
+          <span className="w-2 h-2 rounded-full bg-[#786b5e] animate-pulse" />
           <span>{businesses.length} Frentes Ativas</span>
         </div>
       </div>
@@ -155,8 +155,8 @@ export function BusinessCommandGrid({
           className={cn(
             "flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1",
             mobileLayout === "grid"
-              ? "bg-[#ea580c] text-white shadow-xs font-extrabold"
-              : "text-slate-600 hover:text-[#ea580c]"
+              ? "bg-[#786b5e] text-white shadow-xs font-extrabold"
+              : "text-slate-600 hover:text-[#786b5e]"
           )}
         >
           <span>▦ Em Grade</span>
@@ -170,8 +170,8 @@ export function BusinessCommandGrid({
           className={cn(
             "flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1",
             mobileLayout === "list"
-              ? "bg-[#ea580c] text-white shadow-xs font-extrabold"
-              : "text-slate-600 hover:text-[#ea580c]"
+              ? "bg-[#786b5e] text-white shadow-xs font-extrabold"
+              : "text-slate-600 hover:text-[#786b5e]"
           )}
         >
           <span>≡ Em Lista</span>
@@ -199,16 +199,16 @@ export function BusinessCommandGrid({
               >
                 {/* Straight Top Accent Line */}
                 <div
-                  className="h-1.5 w-full absolute top-0 left-0 bg-[#ea580c]"
+                  className="h-1.5 w-full absolute top-0 left-0 bg-[#786b5e]"
                 />
 
                 {/* Card Top: Icon + Name + Link */}
                 <div className="space-y-2 pt-1">
                   <div className="flex items-center justify-between gap-1.5">
                     <div
-                      className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 shadow-2xs bg-[#fff7ed] border border-[#fed7aa] text-[#ea580c]"
+                      className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 shadow-2xs bg-[#f5f3ef] border border-[#ded7ce] text-[#786b5e]"
                     >
-                      <BizIcon className="w-4 h-4 text-[#ea580c]" />
+                      <BizIcon className="w-4 h-4 text-[#786b5e]" />
                     </div>
 
                     <div className="flex items-center gap-1">
@@ -217,7 +217,7 @@ export function BusinessCommandGrid({
                           href={externalCrm.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-1.5 py-0.5 rounded-md bg-[#fff7ed] text-[#ea580c] text-[10px] font-bold border border-[#fed7aa]"
+                          className="px-1.5 py-0.5 rounded-md bg-[#f5f3ef] text-[#786b5e] text-[10px] font-bold border border-[#ded7ce]"
                           title={externalCrm.label}
                         >
                           CRM ↗
@@ -225,7 +225,7 @@ export function BusinessCommandGrid({
                       )}
                       <Link
                         href={`/businesses/${biz.id}`}
-                        className="w-6 h-6 rounded-md border border-[#cbd5e1] text-slate-500 hover:text-[#ea580c] hover:bg-[#f8fafc] flex items-center justify-center transition-colors"
+                        className="w-6 h-6 rounded-md border border-[#cbd5e1] text-slate-500 hover:text-[#786b5e] hover:bg-[#f8fafc] flex items-center justify-center transition-colors"
                         title="Ver página completa"
                       >
                         <ArrowUpRight className="w-3.5 h-3.5" />
@@ -235,7 +235,7 @@ export function BusinessCommandGrid({
 
                   <Link
                     href={`/businesses/${biz.id}`}
-                    className="font-bold text-xs text-slate-900 hover:text-[#ea580c] transition-colors line-clamp-1 block"
+                    className="font-bold text-xs text-slate-900 hover:text-[#786b5e] transition-colors line-clamp-1 block"
                   >
                     {shortName}
                   </Link>
@@ -243,7 +243,7 @@ export function BusinessCommandGrid({
                   {/* ═══ TAREFAS VISÍVEIS DIRETAMENTE NO BLOCO (SEM PRECISAR DE ABRIR) ═══ */}
                   <div className="pt-2 border-t border-[#e2e8f0] space-y-1.5">
                     <div className="flex items-center justify-between text-[10px]">
-                      <span className="font-bold text-[#ea580c] uppercase tracking-wider">
+                      <span className="font-bold text-[#786b5e] uppercase tracking-wider">
                         Tarefas ({pendingTasks.length})
                       </span>
                     </div>
@@ -261,10 +261,10 @@ export function BusinessCommandGrid({
                           <button
                             type="button"
                             onClick={() => onToggleTask(t)}
-                            className="mt-0.5 shrink-0 transition-transform active:scale-75 text-[#ea580c] hover:text-[#c2410c]"
+                            className="mt-0.5 shrink-0 transition-transform active:scale-75 text-[#786b5e] hover:text-[#5f5449]"
                             title="Marcar concluída"
                           >
-                            <Circle className="w-3.5 h-3.5 text-[#ea580c]" />
+                            <Circle className="w-3.5 h-3.5 text-[#786b5e]" />
                           </button>
                           <span className="text-[11px] font-semibold text-slate-900 line-clamp-2 leading-tight flex-1">
                             {t.title}
@@ -276,7 +276,7 @@ export function BusinessCommandGrid({
                     {pendingTasks.length > 3 && (
                       <Link
                         href={`/businesses/${biz.id}`}
-                        className="text-[10px] font-bold text-[#ea580c] hover:underline block text-center pt-0.5"
+                        className="text-[10px] font-bold text-[#786b5e] hover:underline block text-center pt-0.5"
                       >
                         +{pendingTasks.length - 3} mais tarefas
                       </Link>
@@ -288,7 +288,7 @@ export function BusinessCommandGrid({
                 <div className="pt-2.5 mt-2 border-t border-[#e2e8f0]">
                   <button
                     onClick={() => onNewTask(biz.id)}
-                    className="w-full py-1.5 px-2 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-white text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all active:scale-95 shadow-2xs"
+                    className="w-full py-1.5 px-2 rounded-lg bg-[#786b5e] hover:bg-[#5f5449] text-white text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all active:scale-95 shadow-2xs"
                   >
                     <Plus className="w-3.5 h-3.5 text-white stroke-[3]" />
                     <span>Nova Tarefa</span>
@@ -319,24 +319,24 @@ export function BusinessCommandGrid({
                 className="bg-white rounded-xl border border-[#e2e8f0] shadow-xs overflow-hidden"
               >
                 {/* Accent top line */}
-                <div className="h-1.5 w-full bg-[#ea580c]" />
+                <div className="h-1.5 w-full bg-[#786b5e]" />
 
                 {/* Header */}
                 <div className="p-3.5 border-b border-[#e2e8f0] flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
-                      className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 shadow-2xs bg-[#fff7ed] border border-[#fed7aa] text-[#ea580c]"
+                      className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 shadow-2xs bg-[#f5f3ef] border border-[#ded7ce] text-[#786b5e]"
                     >
-                      <BizIcon className="w-4.5 h-4.5 text-[#ea580c]" />
+                      <BizIcon className="w-4.5 h-4.5 text-[#786b5e]" />
                     </div>
                     <div className="min-w-0">
                       <Link
                         href={`/businesses/${biz.id}`}
-                        className="font-bold text-sm text-slate-900 hover:text-[#ea580c] transition-colors truncate block"
+                        className="font-bold text-sm text-slate-900 hover:text-[#786b5e] transition-colors truncate block"
                       >
                         {shortName}
                       </Link>
-                      <span className="text-[11px] font-semibold text-[#ea580c]">
+                      <span className="text-[11px] font-semibold text-[#786b5e]">
                         {pendingTasks.length} {pendingTasks.length === 1 ? "tarefa pendente" : "tarefas pendentes"}
                       </span>
                     </div>
@@ -348,15 +348,15 @@ export function BusinessCommandGrid({
                         href={externalCrm.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="h-8 px-2.5 rounded-lg bg-[#fff7ed] text-[#ea580c] border border-[#fed7aa] text-xs font-bold flex items-center gap-1"
+                        className="h-8 px-2.5 rounded-lg bg-[#f5f3ef] text-[#786b5e] border border-[#ded7ce] text-xs font-bold flex items-center gap-1"
                       >
                         <span>CRM</span>
-                        <ExternalLink className="w-3 h-3 text-[#ea580c]" />
+                        <ExternalLink className="w-3 h-3 text-[#786b5e]" />
                       </a>
                     )}
                     <button
                       onClick={() => onNewTask(biz.id)}
-                      className="h-8 px-2.5 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-white text-xs font-extrabold flex items-center gap-1 shadow-2xs"
+                      className="h-8 px-2.5 rounded-lg bg-[#786b5e] hover:bg-[#5f5449] text-white text-xs font-extrabold flex items-center gap-1 shadow-2xs"
                     >
                       <Plus className="w-3.5 h-3.5 text-white" />
                       <span>Tarefa</span>
@@ -367,13 +367,13 @@ export function BusinessCommandGrid({
                 {/* Task List under the business */}
                 <div className="p-3.5 space-y-2">
                   <div className="flex items-center justify-between text-xs pb-1">
-                    <span className="text-[11px] font-bold text-[#ea580c] uppercase tracking-wider">
+                    <span className="text-[11px] font-bold text-[#786b5e] uppercase tracking-wider">
                       Tarefas a Fazer
                     </span>
                     {doneTasks.length > 0 && (
                       <button
                         onClick={() => setShowDone((p) => ({ ...p, [biz.id]: !p[biz.id] }))}
-                        className="text-xs font-semibold text-[#ea580c] hover:underline"
+                        className="text-xs font-semibold text-[#786b5e] hover:underline"
                       >
                         {isDoneVisible ? `Ocultar feitas` : `Ver ${doneTasks.length} feitas`}
                       </button>
@@ -404,9 +404,9 @@ export function BusinessCommandGrid({
                               className="mt-0.5 shrink-0 transition-transform active:scale-75"
                             >
                               {isDone ? (
-                                <CheckCircle2 className="w-4.5 h-4.5 text-[#ea580c]" />
+                                <CheckCircle2 className="w-4.5 h-4.5 text-[#786b5e]" />
                               ) : (
-                                <Circle className="w-4.5 h-4.5 text-[#ea580c] hover:text-[#c2410c]" />
+                                <Circle className="w-4.5 h-4.5 text-[#786b5e] hover:text-[#5f5449]" />
                               )}
                             </button>
 
@@ -426,7 +426,7 @@ export function BusinessCommandGrid({
                                 {due && !isDone && (
                                   <span className={cn(
                                     "text-[9.5px] font-semibold px-1.5 py-0.2 rounded",
-                                    due.isOverdue ? "bg-red-50 text-red-700 border border-red-200" : "bg-[#fff7ed] text-[#ea580c] border border-[#fed7aa]"
+                                    due.isOverdue ? "bg-red-50 text-red-700 border border-red-200" : "bg-[#f5f3ef] text-[#786b5e] border border-[#ded7ce]"
                                   )}>
                                     {due.text}
                                   </span>
@@ -453,12 +453,12 @@ export function BusinessCommandGrid({
                             if (e.key === "Enter") handleQuickAdd(biz.id);
                             if (e.key === "Escape") { setQuickInputBizId(null); setQuickTitle(""); }
                           }}
-                          className="flex-1 h-8 px-2.5 rounded-lg text-xs bg-white border border-[#ea580c] text-slate-900 focus:outline-none"
+                          className="flex-1 h-8 px-2.5 rounded-lg text-xs bg-white border border-[#786b5e] text-slate-900 focus:outline-none"
                         />
                         <button
                           onClick={() => handleQuickAdd(biz.id)}
                           disabled={isSubmittingQuick || !quickTitle.trim()}
-                          className="h-8 px-2.5 rounded-lg bg-[#ea580c] text-white text-xs font-extrabold hover:bg-[#c2410c]"
+                          className="h-8 px-2.5 rounded-lg bg-[#786b5e] text-white text-xs font-extrabold hover:bg-[#5f5449]"
                         >
                           Ok
                         </button>
@@ -466,9 +466,9 @@ export function BusinessCommandGrid({
                     ) : (
                       <button
                         onClick={() => { setQuickInputBizId(biz.id); setQuickTitle(""); }}
-                        className="w-full py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-[#ea580c] bg-[#f8fafc] border border-dashed border-[#cbd5e1] flex items-center justify-center gap-1"
+                        className="w-full py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-[#786b5e] bg-[#f8fafc] border border-dashed border-[#cbd5e1] flex items-center justify-center gap-1"
                       >
-                        <Plus className="w-3.5 h-3.5 text-[#ea580c]" />
+                        <Plus className="w-3.5 h-3.5 text-[#786b5e]" />
                         <span>Adicionar tarefa rápida</span>
                       </button>
                     )}
@@ -498,7 +498,7 @@ export function BusinessCommandGrid({
               className="bg-white rounded-xl border border-[#e2e8f0] hover:border-[#cbd5e1] shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col relative"
             >
               {/* Straight accent header line combining sharp and rounded design */}
-              <div className="h-1.5 w-full bg-[#ea580c]" />
+              <div className="h-1.5 w-full bg-[#786b5e]" />
 
               {/* Card Header & Status Summary */}
               <div className="p-4 sm:p-5 border-b border-[#e2e8f0] space-y-4">
@@ -506,15 +506,15 @@ export function BusinessCommandGrid({
                   <div className="flex items-center gap-3.5 min-w-0">
                     {/* Icon */}
                     <div
-                      className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 shadow-2xs bg-[#fff7ed] border border-[#fed7aa] text-[#ea580c]"
+                      className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 shadow-2xs bg-[#f5f3ef] border border-[#ded7ce] text-[#786b5e]"
                     >
-                      <BizIcon className="w-5 h-5 text-[#ea580c]" />
+                      <BizIcon className="w-5 h-5 text-[#786b5e]" />
                     </div>
 
                     <div className="min-w-0">
                       <Link
                         href={`/businesses/${biz.id}`}
-                        className="text-[15px] font-bold text-slate-900 hover:text-[#ea580c] transition-colors truncate block"
+                        className="text-[15px] font-bold text-slate-900 hover:text-[#786b5e] transition-colors truncate block"
                       >
                         {biz.name}
                       </Link>
@@ -531,17 +531,17 @@ export function BusinessCommandGrid({
                         href={externalCrm.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="h-8 px-2.5 rounded-lg bg-[#fff7ed] hover:bg-[#ffedd5] text-[#ea580c] border border-[#fed7aa] text-xs font-bold flex items-center gap-1.5 transition-colors shadow-2xs"
+                        className="h-8 px-2.5 rounded-lg bg-[#f5f3ef] hover:bg-[#ebe6df] text-[#786b5e] border border-[#ded7ce] text-xs font-bold flex items-center gap-1.5 transition-colors shadow-2xs"
                         title={externalCrm.label}
                       >
                         <span>{biz.id === "biz-wholetailing" ? "CRM" : "Portal Obras"}</span>
-                        <ExternalLink className="w-3.5 h-3.5 text-[#ea580c]" />
+                        <ExternalLink className="w-3.5 h-3.5 text-[#786b5e]" />
                       </a>
                     )}
 
                     <button
                       onClick={() => onNewTask(biz.id)}
-                      className="h-8 px-3 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-white text-xs font-extrabold flex items-center gap-1.5 transition-colors shadow-xs"
+                      className="h-8 px-3 rounded-lg bg-[#786b5e] hover:bg-[#5f5449] text-white text-xs font-extrabold flex items-center gap-1.5 transition-colors shadow-xs"
                       title="Nova Tarefa"
                     >
                       <Plus className="w-3.5 h-3.5 text-white" />
@@ -550,7 +550,7 @@ export function BusinessCommandGrid({
 
                     <Link
                       href={`/businesses/${biz.id}`}
-                      className="h-8 w-8 rounded-lg border border-[#cbd5e1] text-slate-500 hover:text-[#ea580c] hover:bg-[#f8fafc] flex items-center justify-center transition-colors"
+                      className="h-8 w-8 rounded-lg border border-[#cbd5e1] text-slate-500 hover:text-[#786b5e] hover:bg-[#f8fafc] flex items-center justify-center transition-colors"
                       title="Ver página completa"
                     >
                       <ArrowUpRight className="w-4 h-4" />
@@ -562,13 +562,13 @@ export function BusinessCommandGrid({
                 <div className="p-3 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] shadow-2xs space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <FolderGit2 className="w-3.5 h-3.5 text-[#ea580c]" />
+                      <FolderGit2 className="w-3.5 h-3.5 text-[#786b5e]" />
                       <span className="text-[11px] font-bold text-slate-900 uppercase tracking-wider">
                         {biz.id === "biz-construcao"
                           ? "Obras em Curso (Projetos Ativos)"
                           : "Projetos Abertos & Oportunidades"}
                       </span>
-                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-[#fff7ed] text-[#ea580c] border border-[#fed7aa]">
+                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-[#f5f3ef] text-[#786b5e] border border-[#ded7ce]">
                         {bizProjects.length}
                       </span>
                     </div>
@@ -577,7 +577,7 @@ export function BusinessCommandGrid({
                       onClick={() =>
                         setNewProjectBizId(newProjectBizId === biz.id ? null : biz.id)
                       }
-                      className="text-[11px] font-bold text-[#ea580c] hover:text-[#c2410c] transition-colors"
+                      className="text-[11px] font-bold text-[#786b5e] hover:text-[#5f5449] transition-colors"
                     >
                       {newProjectBizId === biz.id ? "Cancelar" : "+ Adicionar"}
                     </button>
@@ -585,7 +585,7 @@ export function BusinessCommandGrid({
 
                   {/* Form to add project inline */}
                   {newProjectBizId === biz.id && (
-                    <div className="p-2.5 rounded-lg bg-white border border-[#fed7aa] space-y-2 mt-2 animate-in shadow-xs">
+                    <div className="p-2.5 rounded-lg bg-white border border-[#ded7ce] space-y-2 mt-2 animate-in shadow-xs">
                       <input
                         type="text"
                         placeholder={
@@ -595,7 +595,7 @@ export function BusinessCommandGrid({
                         }
                         value={newProjectName}
                         onChange={(e) => setNewProjectName(e.target.value)}
-                        className="w-full h-8 px-2.5 rounded-lg bg-[#f8fafc] border border-[#cbd5e1] text-xs font-medium text-slate-900 focus:outline-none focus:border-[#ea580c]"
+                        className="w-full h-8 px-2.5 rounded-lg bg-[#f8fafc] border border-[#cbd5e1] text-xs font-medium text-slate-900 focus:outline-none focus:border-[#786b5e]"
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <input
@@ -603,14 +603,14 @@ export function BusinessCommandGrid({
                           placeholder="Fase / Estado (ex: Licenciamento)"
                           value={newProjectStatus}
                           onChange={(e) => setNewProjectStatus(e.target.value)}
-                          className="h-8 px-2.5 rounded-lg bg-[#f8fafc] border border-[#cbd5e1] text-xs font-medium text-slate-900 focus:outline-none focus:border-[#ea580c]"
+                          className="h-8 px-2.5 rounded-lg bg-[#f8fafc] border border-[#cbd5e1] text-xs font-medium text-slate-900 focus:outline-none focus:border-[#786b5e]"
                         />
                         <input
                           type="text"
                           placeholder="Valor / Margem (opcional)"
                           value={newProjectValue}
                           onChange={(e) => setNewProjectValue(e.target.value)}
-                          className="h-8 px-2.5 rounded-lg bg-[#f8fafc] border border-[#cbd5e1] text-xs font-medium text-slate-900 focus:outline-none focus:border-[#ea580c]"
+                          className="h-8 px-2.5 rounded-lg bg-[#f8fafc] border border-[#cbd5e1] text-xs font-medium text-slate-900 focus:outline-none focus:border-[#786b5e]"
                         />
                       </div>
                       <div className="flex justify-end gap-2 pt-1">
@@ -624,7 +624,7 @@ export function BusinessCommandGrid({
                         <button
                           type="button"
                           onClick={() => handleCreateOpenProject(biz.id)}
-                          className="h-7 px-3 rounded-lg text-xs font-bold bg-[#ea580c] text-white hover:bg-[#c2410c]"
+                          className="h-7 px-3 rounded-lg text-xs font-bold bg-[#786b5e] text-white hover:bg-[#5f5449]"
                         >
                           Guardar Projeto
                         </button>
@@ -650,21 +650,21 @@ export function BusinessCommandGrid({
                                 {p.name}
                               </span>
                               <span
-                                className="px-1.5 py-0.5 rounded text-[10px] font-semibold border bg-[#fff7ed] text-[#ea580c] border-[#fed7aa]"
+                                className="px-1.5 py-0.5 rounded text-[10px] font-semibold border bg-[#f5f3ef] text-[#786b5e] border-[#ded7ce]"
                               >
                                 {p.status}
                               </span>
                             </div>
                             {p.location && (
                               <div className="flex items-center gap-1 text-[10.5px] text-slate-500 mt-0.5">
-                                <MapPin className="w-2.5 h-2.5 text-[#ea580c]" />
+                                <MapPin className="w-2.5 h-2.5 text-[#786b5e]" />
                                 <span className="truncate">{p.location}</span>
                               </div>
                             )}
                           </div>
 
                           {p.estimatedValue && (
-                            <span className="text-[11px] font-bold text-[#ea580c] shrink-0 bg-[#fff7ed] px-2 py-0.5 rounded border border-[#fed7aa]">
+                            <span className="text-[11px] font-bold text-[#786b5e] shrink-0 bg-[#f5f3ef] px-2 py-0.5 rounded border border-[#ded7ce]">
                               {p.estimatedValue}
                             </span>
                           )}
@@ -679,13 +679,13 @@ export function BusinessCommandGrid({
               <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
-                    <span className="text-[11px] font-bold text-[#ea580c] uppercase tracking-wider">
+                    <span className="text-[11px] font-bold text-[#786b5e] uppercase tracking-wider">
                       {pendingTasks.length > 0 ? `${pendingTasks.length} tarefas por fazer` : "Tudo em dia ✓"}
                     </span>
                     {doneTasks.length > 0 && (
                       <button
                         onClick={() => setShowDone((p) => ({ ...p, [biz.id]: !p[biz.id] }))}
-                        className="text-xs font-semibold text-slate-500 hover:text-[#ea580c] transition-colors"
+                        className="text-xs font-semibold text-slate-500 hover:text-[#786b5e] transition-colors"
                       >
                         {isDoneVisible ? `Ocultar ${doneTasks.length} feitas` : `Ver ${doneTasks.length} concluídas`}
                       </button>
@@ -695,7 +695,7 @@ export function BusinessCommandGrid({
                   {bizTasks.length === 0 ? (
                     <button
                       onClick={() => onNewTask(biz.id)}
-                      className="w-full py-6 rounded-lg border border-dashed border-[#cbd5e1] text-xs font-semibold text-slate-500 hover:text-[#ea580c] hover:bg-[#f8fafc] transition-colors text-center"
+                      className="w-full py-6 rounded-lg border border-dashed border-[#cbd5e1] text-xs font-semibold text-slate-500 hover:text-[#786b5e] hover:bg-[#f8fafc] transition-colors text-center"
                     >
                       + Adicionar primeira tarefa
                     </button>
@@ -723,9 +723,9 @@ export function BusinessCommandGrid({
                               title={isDone ? "Marcar como a fazer" : "Marcar como feita"}
                             >
                               {isDone ? (
-                                <CheckCircle2 className="w-5 h-5 text-[#ea580c]" />
+                                <CheckCircle2 className="w-5 h-5 text-[#786b5e]" />
                               ) : (
-                                <Circle className="w-5 h-5 text-[#ea580c] hover:text-[#c2410c] transition-colors" />
+                                <Circle className="w-5 h-5 text-[#786b5e] hover:text-[#5f5449] transition-colors" />
                               )}
                             </button>
 
@@ -759,11 +759,11 @@ export function BusinessCommandGrid({
                                     due.isOverdue
                                       ? "bg-red-50 text-red-700 border border-red-200"
                                       : due.isToday
-                                      ? "bg-[#fff7ed] text-[#ea580c] border border-[#fed7aa]"
+                                      ? "bg-[#f5f3ef] text-[#786b5e] border border-[#ded7ce]"
                                       : "bg-white text-slate-600 border border-[#e2e8f0]"
                                   )}
                                 >
-                                  {due.isOverdue ? <AlertCircle className="w-3 h-3 text-[#ea580c]" /> : <Clock className="w-3 h-3 text-[#ea580c]" />}
+                                  {due.isOverdue ? <AlertCircle className="w-3 h-3 text-[#786b5e]" /> : <Clock className="w-3 h-3 text-[#786b5e]" />}
                                   <span>{due.text}</span>
                                 </span>
                               )}
@@ -780,9 +780,9 @@ export function BusinessCommandGrid({
                                   <div className="absolute right-0 top-7 z-30 w-32 rounded-lg bg-white border border-[#e2e8f0] py-1 shadow-xl">
                                     <button
                                       onClick={() => { setMenuTaskId(null); onEditTask(task); }}
-                                      className="w-full px-3 py-1.5 text-left text-xs font-semibold text-slate-700 hover:bg-[#f8fafc] hover:text-[#ea580c] flex items-center gap-2"
+                                      className="w-full px-3 py-1.5 text-left text-xs font-semibold text-slate-700 hover:bg-[#f8fafc] hover:text-[#786b5e] flex items-center gap-2"
                                     >
-                                      <Edit2 className="w-3.5 h-3.5 text-[#ea580c]" />
+                                      <Edit2 className="w-3.5 h-3.5 text-[#786b5e]" />
                                       <span>Editar</span>
                                     </button>
                                     <button
@@ -817,12 +817,12 @@ export function BusinessCommandGrid({
                           if (e.key === "Enter") handleQuickAdd(biz.id);
                           if (e.key === "Escape") { setQuickInputBizId(null); setQuickTitle(""); }
                         }}
-                        className="flex-1 h-8 px-3 rounded-lg text-xs font-medium bg-white border border-[#ea580c] focus:outline-none text-slate-900"
+                        className="flex-1 h-8 px-3 rounded-lg text-xs font-medium bg-white border border-[#786b5e] focus:outline-none text-slate-900"
                       />
                       <button
                         onClick={() => handleQuickAdd(biz.id)}
                         disabled={isSubmittingQuick || !quickTitle.trim()}
-                        className="h-8 px-3 rounded-lg bg-[#ea580c] text-white text-xs font-extrabold hover:bg-[#c2410c] transition-colors disabled:opacity-50"
+                        className="h-8 px-3 rounded-lg bg-[#786b5e] text-white text-xs font-extrabold hover:bg-[#5f5449] transition-colors disabled:opacity-50"
                       >
                         {isSubmittingQuick ? "..." : "Adicionar"}
                       </button>
@@ -836,9 +836,9 @@ export function BusinessCommandGrid({
                   ) : (
                     <button
                       onClick={() => { setQuickInputBizId(biz.id); setQuickTitle(""); }}
-                      className="w-full py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-[#ea580c] bg-[#f8fafc] hover:bg-[#fff7ed] transition-colors flex items-center justify-center gap-1.5 border border-dashed border-[#cbd5e1]"
+                      className="w-full py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-[#786b5e] bg-[#f8fafc] hover:bg-[#f5f3ef] transition-colors flex items-center justify-center gap-1.5 border border-dashed border-[#cbd5e1]"
                     >
-                      <Plus className="w-3.5 h-3.5 text-[#ea580c]" />
+                      <Plus className="w-3.5 h-3.5 text-[#786b5e]" />
                       <span>Adicionar tarefa rápida</span>
                     </button>
                   )}
@@ -861,7 +861,7 @@ export function BusinessCommandGrid({
           >
             <div className="flex items-center justify-between pb-3 border-b border-[#e2e8f0]">
               <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-[#ea580c]" />
+                <FileText className="w-5 h-5 text-[#786b5e]" />
                 <h3 className="text-base font-bold text-slate-900">
                   {selectedNotePreview.title}
                 </h3>
@@ -879,7 +879,7 @@ export function BusinessCommandGrid({
             <div className="pt-3 border-t border-[#e2e8f0] flex justify-end">
               <Link
                 href="/notes"
-                className="px-4 py-2 rounded-lg bg-[#ea580c] text-white text-xs font-extrabold hover:bg-[#c2410c] transition-colors"
+                className="px-4 py-2 rounded-lg bg-[#786b5e] text-white text-xs font-extrabold hover:bg-[#5f5449] transition-colors"
               >
                 Abrir na Base de Conhecimento
               </Link>

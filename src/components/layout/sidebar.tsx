@@ -61,7 +61,7 @@ export function Sidebar({
           </Link>
           <button
             onClick={onCloseMobile}
-            className="p-1.5 rounded-lg lg:hidden text-slate-500 hover:bg-[#f1f5f9] hover:text-[#ea580c]"
+            className="p-1.5 rounded-lg lg:hidden text-slate-500 hover:bg-[#f1f5f9] hover:text-[#786b5e]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -72,13 +72,13 @@ export function Sidebar({
           {onOpenCommandBar && (
             <button
               onClick={() => { onCloseMobile(); onOpenCommandBar(); }}
-              className="w-full h-9 px-3 rounded-lg bg-[#f8fafc] border border-[#cbd5e1] hover:border-[#ea580c] text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-between transition-colors shadow-2xs"
+              className="w-full h-9 px-3 rounded-lg bg-[#f8fafc] border border-[#cbd5e1] hover:border-[#786b5e] text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-between transition-colors shadow-2xs"
             >
               <div className="flex items-center gap-2">
-                <Search className="w-3.5 h-3.5 text-[#ea580c]" />
+                <Search className="w-3.5 h-3.5 text-[#786b5e]" />
                 <span>Pesquisa Global...</span>
               </div>
-              <span className="text-[10px] font-bold text-[#ea580c] bg-white px-1.5 py-0.5 rounded border border-[#cbd5e1]">
+              <span className="text-[10px] font-bold text-[#786b5e] bg-white px-1.5 py-0.5 rounded border border-[#cbd5e1]">
                 ⌘K
               </span>
             </button>
@@ -87,7 +87,7 @@ export function Sidebar({
           {onOpenNewTaskModal && (
             <button
               onClick={() => { onCloseMobile(); onOpenNewTaskModal(); }}
-              className="w-full h-10 px-3 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-all shadow-xs active:scale-98 border border-[#ea580c]"
+              className="w-full h-10 px-3 rounded-lg bg-[#786b5e] hover:bg-[#5f5449] text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-all shadow-xs active:scale-98 border border-[#786b5e]"
             >
               <Plus className="w-4 h-4 text-white stroke-[3]" />
               <span>Nova Tarefa</span>
@@ -111,11 +111,11 @@ export function Sidebar({
                 className={cn(
                   "flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13px] font-semibold transition-all",
                   isActive
-                    ? "bg-[#fff7ed] text-[#ea580c] font-bold border border-[#fed7aa] shadow-xs"
+                    ? "bg-[#f5f3ef] text-[#786b5e] font-bold border border-[#ded7ce] shadow-xs"
                     : "text-slate-600 hover:text-slate-900 hover:bg-[#f1f5f9]"
                 )}
               >
-                <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-[#ea580c]" : "text-slate-400")} />
+                <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-[#786b5e]" : "text-slate-400")} />
                 <span>{item.label}</span>
               </Link>
             );
@@ -138,7 +138,7 @@ export function Sidebar({
                   className={cn(
                     "flex items-center px-3.5 py-2 rounded-lg text-[13px] transition-all",
                     isActive
-                      ? "bg-[#fff7ed] text-[#ea580c] font-bold border border-[#fed7aa]"
+                      ? "bg-[#f5f3ef] text-[#786b5e] font-bold border border-[#ded7ce]"
                       : "text-slate-600 hover:text-slate-900 hover:bg-[#f1f5f9] font-medium"
                   )}
                   title={biz.name}
@@ -160,11 +160,11 @@ export function Sidebar({
         <div className="p-3.5 border-t border-[#e2e8f0] bg-[#f8fafc]">
           <div className="flex items-center justify-between px-1.5 text-xs text-slate-600">
             <div className="flex items-center gap-1.5 font-medium">
-              <Database className="w-3.5 h-3.5 text-[#ea580c]" />
+              <Database className="w-3.5 h-3.5 text-[#786b5e]" />
               <span>Base de Dados</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className={cn("w-2 h-2 rounded-full", isDatabaseLive ? "bg-[#ea580c] animate-pulse" : "bg-slate-400")} />
+              <span className={cn("w-2 h-2 rounded-full", isDatabaseLive ? "bg-[#786b5e] animate-pulse" : "bg-slate-400")} />
               <span className="font-bold text-[11px] text-slate-900">
                 {isDatabaseLive ? "Neon Cloud" : "Local"}
               </span>

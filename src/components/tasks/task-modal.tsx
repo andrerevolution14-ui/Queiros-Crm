@@ -73,7 +73,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
         className="w-full max-w-lg rounded-xl p-6 bg-white border border-[#e2e8f0] shadow-2xl relative text-slate-900 overflow-hidden"
       >
         {/* Straight accent header line combining sharp and rounded design */}
-        <div className="h-1.5 w-full bg-[#ea580c] absolute top-0 left-0" />
+        <div className="h-1.5 w-full bg-[#786b5e] absolute top-0 left-0" />
 
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-[#e2e8f0] pt-1">
@@ -91,8 +91,8 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
         </div>
 
         {error && (
-          <div className="mt-4 p-3 rounded-lg text-xs font-semibold flex items-center gap-2 bg-[#fff7ed] border border-[#fed7aa] text-[#ea580c]">
-            <AlertCircle className="w-4 h-4 shrink-0 text-[#ea580c]" />
+          <div className="mt-4 p-3 rounded-lg text-xs font-semibold flex items-center gap-2 bg-[#f5f3ef] border border-[#ded7ce] text-[#786b5e]">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#786b5e]" />
             {error}
           </div>
         )}
@@ -101,12 +101,12 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
           {/* Title */}
           <div>
             <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
-              Título <span className="text-[#ea580c]">*</span>
+              Título <span className="text-[#786b5e]">*</span>
             </label>
             <input
               type="text" required placeholder="Ex: Análise de contrato-promessa..."
               value={title} onChange={(e) => setTitle(e.target.value)}
-              className="w-full h-10 px-3.5 text-sm font-medium focus:outline-none focus:border-[#ea580c] focus:bg-white transition-colors placeholder:text-slate-400"
+              className="w-full h-10 px-3.5 text-sm font-medium focus:outline-none focus:border-[#786b5e] focus:bg-white transition-colors placeholder:text-slate-400"
               style={inputStyle}
             />
           </div>
@@ -117,7 +117,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
             <textarea
               rows={2} placeholder="Detalhes, prazos, contactos..."
               value={description} onChange={(e) => setDescription(e.target.value)}
-              className="w-full p-3 text-sm font-medium focus:outline-none focus:border-[#ea580c] focus:bg-white resize-none transition-colors placeholder:text-slate-400"
+              className="w-full p-3 text-sm font-medium focus:outline-none focus:border-[#786b5e] focus:bg-white resize-none transition-colors placeholder:text-slate-400"
               style={{ ...inputStyle, lineHeight: "1.5" }}
             />
           </div>
@@ -126,10 +126,10 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
-                Negócio <span className="text-[#ea580c]">*</span>
+                Negócio <span className="text-[#786b5e]">*</span>
               </label>
               <select required value={businessId} onChange={(e) => setBusinessId(e.target.value)}
-                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer focus:border-[#ea580c] focus:bg-white"
+                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer focus:border-[#786b5e] focus:bg-white"
                 style={inputStyle}
               >
                 {businesses.map((b) => <option key={b.id} value={b.id} className="bg-white text-slate-900">{b.name}</option>)}
@@ -138,7 +138,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">Prioridade</label>
               <select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}
-                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer focus:border-[#ea580c] focus:bg-white"
+                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer focus:border-[#786b5e] focus:bg-white"
                 style={inputStyle}
               >
                 {(Object.keys(PRIORITY_LABELS) as Priority[]).map((p) => (
@@ -153,14 +153,14 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">Data Limite</label>
               <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)}
-                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer focus:border-[#ea580c] focus:bg-white"
+                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer focus:border-[#786b5e] focus:bg-white"
                 style={inputStyle}
               />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">Estado</label>
               <select value={status} onChange={(e) => setStatus(e.target.value as TaskStatus)}
-                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer focus:border-[#ea580c] focus:bg-white"
+                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer focus:border-[#786b5e] focus:bg-white"
                 style={inputStyle}
               >
                 <option value="TODO" className="bg-white text-slate-900">Não Feita</option>
@@ -177,7 +177,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
               Cancelar
             </button>
             <button type="submit" disabled={isSubmitting}
-              className="h-10 px-5 rounded-lg text-xs font-extrabold bg-[#ea580c] hover:bg-[#c2410c] text-white shadow-xs disabled:opacity-50 active:scale-98 transition-all border border-[#ea580c]"
+              className="h-10 px-5 rounded-lg text-xs font-extrabold bg-[#786b5e] hover:bg-[#5f5449] text-white shadow-xs disabled:opacity-50 active:scale-98 transition-all border border-[#786b5e]"
             >
               {isSubmitting ? "A guardar..." : initialTask ? "Atualizar" : "Criar Tarefa"}
             </button>
