@@ -1,0 +1,462 @@
+"use client";
+
+import { useState } from "react";
+import { Note, Business } from "@/lib/types";
+import { format } from "date-fns";
+import { pt } from "date-fns/locale";
+import {
+  Search,
+  Plus,
+  Trash2,
+  FileText,
+  Save,
+  Bold,
+  Italic,
+  List,
+  CheckSquare,
+  Heading,
+  Clock,
+  Layers,
+  ChevronRight,
+  Globe,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface NoteEditorProps {
+  notes: Note[];
+  businesses: Business[];
+  onSaveNote: (data: {
+    id?: string;
+    title: string;
+    content: string;
+    business_id?: string | null;
+  }) => Promise<void>;
+  onDeleteNote: (id: string) => Promise<void>;
+  initialSelectedBusinessId?: string | null;
+}
+
+export function NoteEditor({
+  notes,
+  businesses,
+  onSaveNote,
+  onDeleteNote,
+  initialSelectedBusinessId = "ALL",
+}: NoteEditorProps) {
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    initialSelectedBusinessId || "ALL"
+  );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isCategoryDrawerOpen, setIsCategoryDrawerOpen] = useState(true);
+  const [activeNoteId, setActiveNoteId] = useState<string | null>(
+    notes[0]?.id ?? null
+  );
+
+  const [editingTitle, setEditingTitle] = useState("");
+  const [editingContent, setEditingContent] = useState("");
+  const [editingBusinessId, setEditingBusinessId] = useState<string>("NONE");
+  const [isSaving, setIsSaving] = useState(false);
+  const [isCreatingNew, setIsCreatingNew] = useState(false);
+
+  // Filtrar notas com base na categoria puxada
+  const filteredNotes = notes.filter((n) => {
+    if (selectedCategory === "GLOBAL" && n.business_id !== null) return false;
+    if (
+      selectedCategory !== "ALL" &&
+      selectedCategory !== "GLOBAL" &&
+      n.business_id !== selectedCategory
+    ) {
+      return false;
+    }
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      const matchTitle = n.title.toLowerCase().includes(q);
+      const matchContent = n.content.toLowerCase().includes(q);
+      const matchIndex = n.searchable_index?.toLowerCase().includes(q);
+      const matchBiz = n.business?.name.toLowerCase().includes(q);
+      if (!matchTitle && !matchContent && !matchIndex && !matchBiz) return false;
+    }
+
+    return true;
+  });
+
+  const activeNote = notes.find((n) => n.id === activeNoteId);
+
+  const handleSelectNote = (note: Note) => {
+    setIsCreatingNew(false);
+    setActiveNoteId(note.id);
+    setEditingTitle(note.title);
+    setEditingContent(note.content);
+    setEditingBusinessId(note.business_id || "NONE");
+  };
+
+  const handleStartNewNote = () => {
+    setIsCreatingNew(true);
+    setActiveNoteId(null);
+    setEditingTitle("");
+    setEditingContent("");
+    setEditingBusinessId(
+      selectedCategory !== "ALL" && selectedCategory !== "GLOBAL"
+        ? selectedCategory
+        : "NONE"
+    );
+  };
+
+  const handleSave = async () => {
+    if (!editingTitle.trim() && !editingContent.trim()) return;
+
+    try {
+      setIsSaving(true);
+      await onSaveNote({
+        id: isCreatingNew ? undefined : activeNoteId || undefined,
+        title: editingTitle.trim() || "Sem título",
+        content: editingContent,
+        business_id: editingBusinessId === "NONE" ? null : editingBusinessId,
+      });
+      setIsCreatingNew(false);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const insertMarkdown = (prefix: string, suffix: string = "") => {
+    const textarea = document.getElementById("note-content-area") as HTMLTextAreaElement;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const current = editingContent;
+    const selectedText = current.substring(start, end);
+    const replacement = `${prefix}${selectedText || "texto"}${suffix}`;
+
+    const newContent = current.substring(0, start) + replacement + current.substring(end);
+    setEditingContent(newContent);
+
+    setTimeout(() => {
+      textarea.focus();
+      textarea.setSelectionRange(
+        start + prefix.length,
+        start + prefix.length + (selectedText.length || 5)
+      );
+    }, 50);
+  };
+
+  const getCategoryCount = (catId: string) => {
+    if (catId === "ALL") return notes.length;
+    if (catId === "GLOBAL") return notes.filter((n) => n.business_id === null).length;
+    return notes.filter((n) => n.business_id === catId).length;
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-[#eae5dc] shadow-sm overflow-hidden flex flex-col md:flex-row h-[760px]">
+      {/* 1. Painel Lateral de Categorias */}
+      <div
+        className={cn(
+          "flex flex-col transition-all duration-200 ease-in-out shrink-0 border-r border-[#eae5dc] bg-[#faf8f5]",
+          isCategoryDrawerOpen ? "w-full md:w-60" : "w-14"
+        )}
+      >
+        <div className="p-3.5 flex items-center justify-between border-b border-[#eae5dc]">
+          {isCategoryDrawerOpen ? (
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#d97706]">
+              <Layers className="w-4 h-4 text-[#d97706]" />
+              <span>Categorias</span>
+            </div>
+          ) : (
+            <Layers className="w-4 h-4 text-[#d97706] mx-auto" />
+          )}
+
+          <button
+            onClick={() => setIsCategoryDrawerOpen(!isCategoryDrawerOpen)}
+            className="p-1 rounded-lg hover:bg-[#f0ece4] text-[#78716c] transition-colors"
+            title={isCategoryDrawerOpen ? "Recolher categorias" : "Expandir categorias"}
+          >
+            {isCategoryDrawerOpen ? (
+              <PanelLeftClose className="w-4 h-4" />
+            ) : (
+              <PanelLeftOpen className="w-4 h-4" />
+            )}
+          </button>
+        </div>
+
+        {/* Lista de Categorias Navegável */}
+        <div className="p-2 space-y-1 flex-1 overflow-y-auto">
+          {/* Todas */}
+          <button
+            onClick={() => setSelectedCategory("ALL")}
+            className={cn(
+              "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors",
+              selectedCategory === "ALL"
+                ? "bg-[#fef3c7] text-[#92400e] border border-[#fde68a] shadow-2xs font-bold"
+                : "text-[#57534e] hover:bg-[#f5f2eb]"
+            )}
+            title="Todas as Notas"
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <FileText className="w-4 h-4 shrink-0" />
+              {isCategoryDrawerOpen && <span className="truncate">Todas as Notas</span>}
+            </div>
+            {isCategoryDrawerOpen && (
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-[#78716c] border border-[#ded8cd]">
+                {getCategoryCount("ALL")}
+              </span>
+            )}
+          </button>
+
+          {/* Globais / Inbox */}
+          <button
+            onClick={() => setSelectedCategory("GLOBAL")}
+            className={cn(
+              "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors",
+              selectedCategory === "GLOBAL"
+                ? "bg-[#fef3c7] text-[#92400e] border border-[#fde68a] shadow-2xs font-bold"
+                : "text-[#57534e] hover:bg-[#f5f2eb]"
+            )}
+            title="Inbox Global & Brain Dump"
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <Globe className="w-4 h-4 shrink-0 text-[#d97706]" />
+              {isCategoryDrawerOpen && <span className="truncate">Inbox Global</span>}
+            </div>
+            {isCategoryDrawerOpen && (
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-[#78716c] border border-[#ded8cd]">
+                {getCategoryCount("GLOBAL")}
+              </span>
+            )}
+          </button>
+
+          {isCategoryDrawerOpen && (
+            <div className="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-[#8c827a]">
+              Por Negócio
+            </div>
+          )}
+
+          {/* Os Negócios */}
+          {businesses.map((b) => (
+            <button
+              key={b.id}
+              onClick={() => setSelectedCategory(b.id)}
+              className={cn(
+                "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors",
+                selectedCategory === b.id
+                  ? "bg-[#fef3c7] text-[#92400e] border border-[#fde68a] shadow-2xs font-bold"
+                  : "text-[#57534e] hover:bg-[#f5f2eb]"
+              )}
+              title={b.name}
+            >
+              <div className="flex items-center gap-2.5 truncate">
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0 shadow-2xs"
+                  style={{ backgroundColor: b.color_code }}
+                />
+                {isCategoryDrawerOpen && <span className="truncate">{b.name}</span>}
+              </div>
+              {isCategoryDrawerOpen && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-[#78716c] border border-[#ded8cd]">
+                  {getCategoryCount(b.id)}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 2. Coluna Central: Lista de Notas */}
+      <div className="w-full md:w-80 flex flex-col h-full border-r border-[#eae5dc] bg-white">
+        <div className="p-3.5 space-y-2 border-b border-[#eae5dc] bg-[#fdfcf9]">
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#a8a29e]" />
+              <input
+                type="text"
+                placeholder="Pesquisar notas..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full h-8.5 pl-9 pr-3 rounded-xl text-xs font-medium focus:outline-none bg-[#fbfaf8] border border-[#ded8cd] text-[#1c1917] placeholder:text-[#a8a29e] focus:border-[#d97706]"
+              />
+            </div>
+
+            <button
+              onClick={handleStartNewNote}
+              className="h-8.5 px-3 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0 bg-gradient-to-r from-[#d97706] to-[#f59e0b] hover:from-[#b45309] hover:to-[#d97706] text-white shadow-2xs"
+              title="Nova Nota"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Nova</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Lista de Notas */}
+        <div className="flex-1 overflow-y-auto divide-y divide-[#f0ece4]">
+          {filteredNotes.length === 0 ? (
+            <div className="p-8 text-center text-xs text-[#78716c]">
+              <FileText className="w-8 h-8 mx-auto mb-2 opacity-30 text-[#d97706]" />
+              <p className="font-semibold text-[#57534e]">Nenhuma nota nesta categoria.</p>
+              <p className="text-[11px] mt-1">Clica em "Nova" para redigir.</p>
+            </div>
+          ) : (
+            filteredNotes.map((note) => {
+              const isSelected = !isCreatingNew && activeNoteId === note.id;
+              const formattedDate = format(new Date(note.updated_at), "dd MMM, HH:mm", {
+                locale: pt,
+              });
+
+              return (
+                <div
+                  key={note.id}
+                  onClick={() => handleSelectNote(note)}
+                  className={cn(
+                    "p-3.5 cursor-pointer transition-colors text-left group relative",
+                    isSelected
+                      ? "bg-[#fef9ee] border-l-4 border-l-[#d97706]"
+                      : "hover:bg-[#faf8f5]"
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <h4 className="text-xs sm:text-sm font-bold truncate flex-1 text-[#1c1917]">
+                      {note.title || "Sem título"}
+                    </h4>
+                    {note.business ? (
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0 shadow-2xs"
+                        style={{ backgroundColor: note.business.color_code }}
+                        title={note.business.name}
+                      />
+                    ) : (
+                      <span className="text-[9.5px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#f5f2eb] text-[#78716c]">
+                        Global
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="text-xs text-[#78716c] line-clamp-2 leading-relaxed font-normal">
+                    {(note.content || "").replace(/[#*`-]/g, "") || "Nota em branco..."}
+                  </p>
+
+                  <div className="flex items-center justify-between text-[11px] font-medium mt-2 text-[#8c827a]">
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3 h-3 text-[#d97706]" />
+                      {formattedDate}
+                    </span>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      {/* 3. Coluna Direita: Editor */}
+      <div className="flex-1 flex flex-col h-full bg-white">
+        {/* Editor Toolbar */}
+        <div className="p-3 flex items-center justify-between gap-3 border-b border-[#eae5dc] bg-[#fdfcf9]">
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => insertMarkdown("### ")}
+              className="p-1.5 rounded-lg hover:bg-[#f5f2eb] text-[#78716c] transition-colors"
+              title="Título"
+            >
+              <Heading className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => insertMarkdown("**", "**")}
+              className="p-1.5 rounded-lg hover:bg-[#f5f2eb] text-[#78716c] transition-colors"
+              title="Negrito"
+            >
+              <Bold className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => insertMarkdown("*", "*")}
+              className="p-1.5 rounded-lg hover:bg-[#f5f2eb] text-[#78716c] transition-colors"
+              title="Itálico"
+            >
+              <Italic className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => insertMarkdown("\n- ")}
+              className="p-1.5 rounded-lg hover:bg-[#f5f2eb] text-[#78716c] transition-colors"
+              title="Lista de Pontos"
+            >
+              <List className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => insertMarkdown("\n- [ ] ")}
+              className="p-1.5 rounded-lg hover:bg-[#f5f2eb] text-[#78716c] transition-colors"
+              title="Checklist de Tarefas"
+            >
+              <CheckSquare className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <select
+              value={editingBusinessId}
+              onChange={(e) => setEditingBusinessId(e.target.value)}
+              className="h-8.5 px-3 rounded-xl text-xs font-semibold focus:outline-none cursor-pointer bg-[#fbfaf8] border border-[#ded8cd] text-[#57534e]"
+            >
+              <option value="NONE">Nota Global / Inbox</option>
+              {businesses.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+
+            {activeNote && !isCreatingNew && (
+              <button
+                onClick={() => onDeleteNote(activeNote.id)}
+                className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors"
+                title="Eliminar Nota"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
+
+            <button
+              onClick={handleSave}
+              disabled={isSaving}
+              className="h-8.5 px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-gradient-to-r from-[#d97706] to-[#f59e0b] hover:from-[#b45309] hover:to-[#d97706] text-white shadow-xs disabled:opacity-50"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{isSaving ? "A guardar..." : "Guardar"}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Note Content Inputs */}
+        <div className="p-6 sm:p-8 flex-1 flex flex-col space-y-4 overflow-y-auto">
+          <input
+            type="text"
+            placeholder="Título da Nota ou Guião..."
+            value={editingTitle}
+            onChange={(e) => setEditingTitle(e.target.value)}
+            className="w-full text-xl sm:text-2xl font-bold bg-transparent border-none focus:outline-none tracking-tight text-[#1c1917] placeholder:text-[#a8a29e]"
+          />
+
+          {activeNote && !isCreatingNew && (
+            <div className="flex items-center gap-4 text-xs font-medium pb-3 border-b border-[#f0ece4] text-[#8c827a]">
+              <span>
+                Criada: {format(new Date(activeNote.created_at), "dd/MM/yyyy HH:mm")}
+              </span>
+              <span>•</span>
+              <span>
+                Última edição: {format(new Date(activeNote.updated_at), "dd/MM/yyyy HH:mm")}
+              </span>
+            </div>
+          )}
+
+          <textarea
+            id="note-content-area"
+            placeholder="Escreve aqui notas executivas, guiões WhatsApp, orçamentos, fornecedores LGS ou estratégias fiscais..."
+            value={editingContent}
+            onChange={(e) => setEditingContent(e.target.value)}
+            className="w-full flex-1 bg-transparent border-none text-sm focus:outline-none resize-none leading-relaxed text-[#292524] placeholder:text-[#a8a29e]"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

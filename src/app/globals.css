@@ -1,26 +1,112 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ═══ REALCRM LUXURY WARM IVORY PALETTE ═══ */
+  --bg-app:        #f7f5f0;   /* warm ivory/alabaster */
+  --bg-sidebar:    #ffffff;   /* clean pure white sidebar */
+  --bg-card:       #ffffff;   /* clean white cards */
+  --bg-card-subtle:#faf8f5;   /* subtle card surface */
+  --bg-card-hover: #f5f2eb;   /* card hover */
+  --bg-elevated:   #ffffff;   /* modals, dropdowns */
+  --bg-input:      #ffffff;   /* inputs */
+
+  /* ═══ BORDERS (warm, soft, elegant) ═══ */
+  --border-1: #eae5dc;   /* subtle soft border */
+  --border-2: #ded8cd;   /* defined card border */
+  --border-3: #cec5b5;   /* elevated/input border */
+  --border-gold: #f59e0b50;
+
+  /* ═══ TYPOGRAPHY (Human, highly legible, warm) ═══ */
+  --text-primary:   #1c1917;  /* warm deep charcoal */
+  --text-secondary: #57534e;  /* warm neutral stone */
+  --text-muted:     #8c827a;  /* muted stone */
+  --text-white:     #ffffff;
+
+  /* ═══ HONEY GOLD & WARM AMBER (RealCRM) ═══ */
+  --gold-primary: #d97706;  /* deep rich amber */
+  --gold-vivid:   #f59e0b;  /* vibrant gold */
+  --gold-light:   #fef3c7;  /* warm honey pill background */
+  --gold-border:  #fde68a;  /* honey border */
+  --gold-gradient: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+
+  /* ═══ SEMANTIC COLORS ═══ */
+  --success:     #10b981;
+  --success-bg:  #ecfdf5;
+  --success-border: #a7f3d0;
+  
+  --danger:      #ef4444;
+  --danger-bg:   #fef2f2;
+  --danger-border: #fecaca;
+  
+  --warning:     #f59e0b;
+  --warning-bg:  #fffbeb;
+  --warning-border: #fde68a;
+
+  --info:        #0284c7;
+  --info-bg:     #f0f9ff;
+  --info-border: #bae6fd;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ═══ BASE STYLES ═══ */
+html { 
+  color-scheme: light; 
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.011em;
+}
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #dcd6cb;
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover { background: #b8aea0; }
+
+/* ═══ REALCRM SOFT LUXURY CARD SHADOWS ═══ */
+.real-card {
+  background: #ffffff;
+  border: 1px solid var(--border-1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 4px 16px rgba(40, 30, 20, 0.03);
+  border-radius: 1rem;
+}
+
+.real-card-hover {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.real-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(40, 30, 20, 0.06);
+  border-color: #d4ccc0;
+}
+
+/* ═══ GRADIENTS & UTILITIES ═══ */
+.grad-gold {
+  background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+}
+
+.grad-honey-subtle {
+  background: linear-gradient(135deg, #fef9ee 0%, #fdf5e2 100%);
+}
+
+/* ═══ ANIMATIONS ═══ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeUp 0.2s ease-out forwards; }
+
+/* ═══ HUMAN LABEL CAPS (No robotic mono) ═══ */
+.label-caps {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }

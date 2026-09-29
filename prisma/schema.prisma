@@ -1,0 +1,84 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Priority {
+  URGENT
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+model Business {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  color_code  String   @default("#0ea5e9")
+  created_at  DateTime @default(now())
+
+  tasks  Task[]
+  events Event[]
+  notes  Note[]
+
+  @@map("businesses")
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  title       String
+  description String?    @db.Text
+  priority    Priority   @default(MEDIUM)
+  status      TaskStatus @default(TODO)
+  due_date    DateTime?
+  business_id String
+  business    Business   @relation(fields: [business_id], references: [id], onDelete: Cascade)
+  created_at  DateTime   @default(now())
+  updated_at  DateTime   @updatedAt
+
+  @@index([business_id])
+  @@index([status])
+  @@index([priority])
+  @@index([due_date])
+  @@map("tasks")
+}
+
+model Event {
+  id          String    @id @default(cuid())
+  title       String
+  date        DateTime
+  start_time  String?
+  end_time    String?
+  type        String    @default("MEETING")
+  business_id String?
+  business    Business? @relation(fields: [business_id], references: [id], onDelete: SetNull)
+  created_at  DateTime  @default(now())
+
+  @@index([date])
+  @@index([business_id])
+  @@map("events")
+}
+
+model Note {
+  id               String    @id @default(cuid())
+  title            String    @default("Sem título")
+  content          String    @db.Text
+  business_id      String?
+  business         Business? @relation(fields: [business_id], references: [id], onDelete: SetNull)
+  searchable_index String?   @db.Text
+  created_at       DateTime  @default(now())
+  updated_at       DateTime  @updatedAt
+
+  @@index([business_id])
+  @@map("notes")
+}

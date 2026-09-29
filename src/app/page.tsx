@@ -1,68 +1,123 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState, useEffect, useCallback } from "react";
+import { Header } from "@/components/layout/header";
+import { useCRM } from "@/components/layout/crm-shell";
+import { Task, Event, TaskStatus, Note } from "@/lib/types";
+import { api } from "@/lib/api-client";
+import { useRouter } from "next/navigation";
+import { BusinessCommandGrid } from "@/components/dashboard/business-command-grid";
+import { AgendaPanel } from "@/components/dashboard/agenda-panel";
+
+export default function DashboardPage() {
+  const router = useRouter();
+  const {
+    businesses,
+    openNewTaskModal,
+    openEditTaskModal,
+    openNewEventModal,
+    openEditEventModal,
+    openMobileMenu,
+    onOpenCommandBar,
+  } = useCRM();
+
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [events, setEvents] = useState<Event[]>([]);
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const loadData = useCallback(async () => {
+    try {
+      const [t, e, n] = await Promise.all([api.getTasks(), api.getEvents(), api.getNotes()]);
+      setTasks(t);
+      setEvents(e);
+      setNotes(n);
+    } catch (err) {
+      console.error("Erro ao carregar dashboard:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+    const handler = () => loadData();
+    window.addEventListener("crm:data-changed", handler);
+    return () => window.removeEventListener("crm:data-changed", handler);
+  }, [loadData]);
+
+  // Toggle: TODO ↔ DONE (1-click immediate response)
+  const handleToggleTask = async (task: Task) => {
+    const next: TaskStatus = task.status === "DONE" ? "TODO" : "DONE";
+    setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: next } : t)));
+    try {
+      await api.updateTask(task.id, { status: next });
+      window.dispatchEvent(new CustomEvent("crm:data-changed"));
+    } catch {
+      loadData();
+    }
+  };
+
+  const handleDeleteTask = async (id: string) => {
+    setTasks((prev) => prev.filter((t) => t.id !== id));
+    try {
+      await api.deleteTask(id);
+      window.dispatchEvent(new CustomEvent("crm:data-changed"));
+    } catch {
+      loadData();
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <div className="flex-1 flex flex-col min-w-0 bg-[#f7f5f0]">
+      <Header
+        title="Dashboard Executivo"
+        subtitle="Segundo cérebro empresarial — visão analítica, negócios e foco diário"
+        onOpenMobileMenu={openMobileMenu}
+        onNewTaskClick={() => openNewTaskModal()}
+        onNewEventClick={() => openNewEventModal()}
+        onNewNoteClick={() => router.push("/notes")}
+        onOpenSearch={onOpenCommandBar}
+      />
+
+      <main className="p-4 sm:p-6 lg:p-8 flex-1 max-w-[1600px] mx-auto w-full space-y-5">
+        {isLoading ? (
+          <div className="flex items-center justify-center h-64 rounded-2xl bg-white border border-[#eae5dc] shadow-sm">
+            <div className="text-center">
+              <div className="w-9 h-9 rounded-xl mx-auto mb-3 bg-[#fef3c7] border border-[#fde68a] animate-pulse flex items-center justify-center text-[#d97706] font-bold">
+                𝕮
+              </div>
+              <p className="text-xs font-semibold text-[#78716c]">
+                A carregar o seu Command Center...
+              </p>
+            </div>
+          </div>
+        ) : (
+          /* Grade Principal: Negócios & Agenda */
+          <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6 items-start">
+            {/* Meus Negócios */}
+            <BusinessCommandGrid
+              businesses={businesses}
+              tasks={tasks}
+              notes={notes}
+              onToggleTask={handleToggleTask}
+              onNewTask={(bizId) => openNewTaskModal(bizId)}
+              onEditTask={openEditTaskModal}
+              onDeleteTask={handleDeleteTask}
+              onOpenNote={(note) => router.push("/notes")}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+            {/* Agenda & Prazos */}
+            <div className="flex flex-col gap-4">
+              <AgendaPanel
+                events={events}
+                businesses={businesses}
+                onAddEvent={() => openNewEventModal()}
+                onEditEvent={openEditEventModal}
+              />
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );
