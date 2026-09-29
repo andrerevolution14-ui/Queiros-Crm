@@ -5,31 +5,37 @@ export const PRECONFIGURED_BUSINESSES = [
     id: "biz-wholetailing",
     name: "Wholetailing",
     description: "Aquisição e revenda ágil de imóveis abaixo do mercado com liquidez rápida.",
-    color_code: "#0d9488", // Vibrant Teal Green
+    color_code: "#0284c7", // Ocean Blue
   },
   {
     id: "biz-construcao",
     name: "Freitas Renovações",
     description: "Empresa de construção civil, empreitadas, gestão de mão de obra e remodelações.",
-    color_code: "#0284c7", // Ocean Blue
+    color_code: "#2563eb", // Electric Sapphire Blue
   },
   {
     id: "biz-promocao",
-    name: "Promoção Imobiliária (Construção de Raiz — Moradias e Prédios)",
-    description: "Desenvolvimento de projetos imobiliários de raiz, loteamentos, licenciamentos e vendas.",
-    color_code: "#059669", // Deep Emerald
+    name: "Promoção Imobiliária — Moradias",
+    description: "Desenvolvimento e construção de raiz de moradias unifamiliares, loteamentos e licenciamentos residenciais.",
+    color_code: "#d97706", // Rich Amber
+  },
+  {
+    id: "biz-predios",
+    name: "Promoção Imobiliária — Prédios",
+    description: "Desenvolvimento e construção de raiz de edifícios plurifamiliares e prédios habitacionais.",
+    color_code: "#6366f1", // Royal Indigo
   },
   {
     id: "biz-fixflip",
     name: "Fix and Flip",
     description: "Compra de imóveis degradados, reabilitação acelerada com foco em margem máxima de revenda.",
-    color_code: "#0891b2", // Cyan Teal
+    color_code: "#7c3aed", // Vibrant Violet
   },
   {
     id: "biz-renovaveis",
     name: "Aquisição de Clientes",
     description: "Captação de leads, propostas comerciais e conversão para soluções solares e eficiência energética.",
-    color_code: "#10b981", // Mint Emerald
+    color_code: "#059669", // Deep Emerald
   },
 ];
 
@@ -48,38 +54,38 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
 };
 
 /**
- * Cores de prioridade: Teal Green Vibrante e Slate
+ * Cores de prioridade executivas e profissionais
  */
 export const PRIORITY_STYLES: Record<
   Priority,
   { badge: string; dot: string; border: string; text: string; label: string; }
 > = {
   URGENT: {
-    badge: "bg-[#0d9488] text-white border border-[#0f766e] font-extrabold shadow-xs",
-    dot: "bg-[#0d9488]",
-    border: "border-l-[#0d9488]",
-    text: "text-[#0d9488]",
+    badge: "bg-rose-600 text-white border border-rose-700 font-extrabold shadow-2xs",
+    dot: "bg-rose-600",
+    border: "border-l-rose-500",
+    text: "text-rose-600",
     label: "Urgente",
   },
   HIGH: {
-    badge: "bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4] font-bold",
-    dot: "bg-[#0d9488]",
-    border: "border-l-[#0d9488]",
-    text: "text-[#0d9488]",
+    badge: "bg-amber-500 text-white border border-amber-600 font-bold shadow-2xs",
+    dot: "bg-amber-500",
+    border: "border-l-amber-500",
+    text: "text-amber-700",
     label: "Alta",
   },
   MEDIUM: {
-    badge: "bg-slate-100 text-slate-800 border border-slate-300 font-semibold",
-    dot: "bg-slate-600",
-    border: "border-l-slate-400",
-    text: "text-slate-700",
+    badge: "bg-teal-50 text-teal-800 border border-teal-200 font-bold",
+    dot: "bg-teal-600",
+    border: "border-l-teal-500",
+    text: "text-teal-700",
     label: "Média",
   },
   LOW: {
-    badge: "bg-[#f8fafc] text-slate-500 border border-slate-200 font-medium",
-    dot: "bg-slate-400",
-    border: "border-l-slate-300",
-    text: "text-slate-500",
+    badge: "bg-slate-100 text-slate-700 border border-slate-300 font-semibold",
+    dot: "bg-slate-500",
+    border: "border-l-slate-400",
+    text: "text-slate-600",
     label: "Baixa",
   },
 };
@@ -121,3 +127,37 @@ export const EVENT_TYPE_LABELS: Record<string, string> = {
   CALL: "Chamada",
   OTHER: "Outro",
 };
+
+export const EVENT_TYPE_STYLES: Record<string, { label: string; badge: string; dot: string; border: string }> = {
+  MEETING: {
+    label: "Reunião",
+    badge: "bg-blue-50 text-blue-700 border-blue-200",
+    dot: "bg-blue-600",
+    border: "border-l-blue-500",
+  },
+  SITE_VISIT: {
+    label: "Visita a Obra",
+    badge: "bg-amber-50 text-amber-800 border-amber-200",
+    dot: "bg-amber-600",
+    border: "border-l-amber-500",
+  },
+  DEADLINE: {
+    label: "Prazo / Escritura",
+    badge: "bg-rose-50 text-rose-700 border-rose-200",
+    dot: "bg-rose-600",
+    border: "border-l-rose-500",
+  },
+  CALL: {
+    label: "Chamada",
+    badge: "bg-purple-50 text-purple-700 border-purple-200",
+    dot: "bg-purple-600",
+    border: "border-l-purple-500",
+  },
+  OTHER: {
+    label: "Outro",
+    badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    dot: "bg-emerald-600",
+    border: "border-l-emerald-500",
+  },
+};
+

@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { Header } from "@/components/layout/header";
 import { useCRM } from "@/components/layout/crm-shell";
-import { Task, TaskStatus } from "@/lib/types";
-import { api } from "@/lib/api-client";
+import { Task } from "@/lib/types";
 import { PRIORITY_STYLES } from "@/lib/constants";
-import { Plus, CheckCircle2, Circle, Search, Trash2, Edit2, Clock, AlertCircle } from "lucide-react";
+import {
+  Plus, CheckCircle2, Circle, Search, Trash2, Edit2,
+  Clock, AlertCircle, Layers, CheckSquare, Zap, Flame,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isTaskDueToday, isTaskOverdue } from "@/lib/task-utils";
 import { format, isTomorrow } from "date-fns";
@@ -47,180 +49,316 @@ export default function TasksPage() {
   const done = filtered.filter((t) => t.status === "DONE");
   const displayed = showDone ? filtered : pending;
 
+  // Global KPIs
+  const allPending = tasks.filter((t) => t.status !== "DONE");
+  const allUrgent = tasks.filter((t) => t.status !== "DONE" && (t.priority === "URGENT" || t.priority === "HIGH"));
+  const allDone = tasks.filter((t) => t.status === "DONE");
+
   return (
     <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] text-[#0f172a] min-h-screen">
       <Header
         title="Tarefas Executivas"
-        subtitle="Gestão centralizada de pendências de todos os negócios — 1 clique para concluir"
+        subtitle="Gestão centralizada de pendências de todas as frentes — 1 clique para concluir"
         onOpenMobileMenu={openMobileMenu}
-        onNewTaskClick={() => openNewTaskModal()}
+        onNewTaskClick={() => openNewTaskModal(filterBizId === "ALL" ? undefined : filterBizId)}
         onOpenSearch={onOpenCommandBar}
       />
 
-      <main className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-4">
-        {/* Controls */}
-        <div className="flex flex-col sm:flex-row gap-3 p-4 rounded-xl bg-white border border-[#e2e8f0] shadow-xs">
-          {/* Search */}
-          <div className="flex-1 relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Pesquisar tarefas..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-10 pl-10 pr-3 rounded-lg text-xs sm:text-sm font-medium focus:outline-none bg-[#f8fafc] border border-[#cbd5e1] text-slate-900 placeholder:text-slate-400 focus:border-[#0d9488]"
-            />
+      <main className="p-3 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-4 sm:space-y-6">
+        {/* ─── Executive Metric KPI Cards ─── */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {/* Card 1: Total */}
+          <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
+            <div className="h-1 w-full bg-gradient-to-r from-slate-700 to-slate-900 absolute top-0 left-0" />
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Registadas</span>
+              <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                <Layers className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="text-2xl sm:text-3xl font-black text-slate-900">{tasks.length}</span>
+              <span className="text-xs font-semibold text-slate-400">tarefas</span>
+            </div>
           </div>
 
-          {/* Business filter */}
-          <select
-            value={filterBizId}
-            onChange={(e) => setFilterBizId(e.target.value)}
-            className="h-10 px-3.5 rounded-lg text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer bg-[#f8fafc] border border-[#cbd5e1] text-slate-800 focus:border-[#0d9488]"
-          >
-            <option value="ALL" className="bg-white text-slate-900">Todos os negócios</option>
-            {businesses.map((b) => (
-              <option key={b.id} value={b.id} className="bg-white text-slate-900">
-                {b.name}
-              </option>
-            ))}
-          </select>
+          {/* Card 2: Pendentes */}
+          <div className="p-4 rounded-2xl bg-white border border-amber-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
+            <div className="h-1 w-full bg-gradient-to-r from-amber-500 to-orange-500 absolute top-0 left-0" />
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-amber-800 uppercase tracking-wider">Por Concluir</span>
+              <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                <Clock className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="text-2xl sm:text-3xl font-black text-amber-900">{allPending.length}</span>
+              <span className="text-xs font-semibold text-amber-700">ações ativas</span>
+            </div>
+          </div>
 
-          {/* New Task */}
-          <button
-            onClick={() => openNewTaskModal(filterBizId === "ALL" ? undefined : filterBizId)}
-            className="h-10 px-4 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap bg-[#0d9488] hover:bg-[#0f766e] text-white shadow-xs active:scale-98 transition-all border border-[#0d9488]"
-          >
-            <Plus className="w-4 h-4 text-white stroke-[3]" />
-            Nova Tarefa
-          </button>
+          {/* Card 3: Urgentes / Alta */}
+          <div className="p-4 rounded-2xl bg-white border border-rose-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
+            <div className="h-1 w-full bg-gradient-to-r from-rose-500 to-red-600 absolute top-0 left-0" />
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-rose-800 uppercase tracking-wider">Prioridade Alta</span>
+              <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
+                <Flame className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="text-2xl sm:text-3xl font-black text-rose-900">{allUrgent.length}</span>
+              <span className="text-xs font-semibold text-rose-700">críticas</span>
+            </div>
+          </div>
+
+          {/* Card 4: Concluídas */}
+          <div className="p-4 rounded-2xl bg-white border border-emerald-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
+            <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-teal-600 absolute top-0 left-0" />
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider">Concluídas</span>
+              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <CheckSquare className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="text-2xl sm:text-3xl font-black text-emerald-900">{allDone.length}</span>
+              <span className="text-xs font-semibold text-emerald-700">feitas</span>
+            </div>
+          </div>
         </div>
 
-        <div className="rounded-xl overflow-hidden bg-white border border-[#e2e8f0] shadow-xs relative">
-            {/* Straight accent header line */}
-            <div className="h-1.5 w-full bg-[#0d9488] absolute top-0 left-0" />
+        {/* ─── Search & Quick Action Controls ─── */}
+        <div className="p-3 sm:p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
+          <div className="flex flex-col sm:flex-row gap-3">
+            {/* Search */}
+            <div className="flex-1 relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Pesquisar tarefas por título..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full h-10 pl-10 pr-3 rounded-xl text-xs sm:text-sm font-medium focus:outline-none bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-slate-800 focus:bg-white transition-colors"
+              />
+            </div>
 
-            {/* Header */}
-            <div className="px-5 py-3.5 flex items-center justify-between border-b border-[#e2e8f0] bg-white pt-5">
-              <div>
-                <span className="text-sm font-extrabold text-[#0f172a]">
-                  Lista de Tarefas
-                </span>
-                <span className="text-xs ml-2 text-slate-500">
-                  {pending.length} por fazer · {done.length} feitas
-                </span>
-              </div>
-              {done.length > 0 && (
+            {/* New Task Button */}
+            <button
+              onClick={() => openNewTaskModal(filterBizId === "ALL" ? undefined : filterBizId)}
+              className="h-10 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 whitespace-nowrap bg-slate-900 hover:bg-slate-800 text-white shadow-xs active:scale-98 transition-all cursor-pointer touch-manipulation"
+            >
+              <Plus className="w-4 h-4 text-emerald-400 stroke-[3]" />
+              <span>Nova Tarefa</span>
+            </button>
+          </div>
+
+          {/* ─── Business Brand Filter Chips ─── */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 scrollbar-none">
+            <button
+              onClick={() => setFilterBizId("ALL")}
+              className={cn(
+                "h-8 px-3.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer touch-manipulation shrink-0",
+                filterBizId === "ALL"
+                  ? "bg-slate-900 text-white shadow-xs"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200"
+              )}
+            >
+              <span>Todos os Negócios</span>
+              <span className={cn(
+                "px-1.5 py-0.2 rounded-full text-[10px] font-mono",
+                filterBizId === "ALL" ? "bg-slate-700 text-slate-200" : "bg-white text-slate-600"
+              )}>
+                {tasks.length}
+              </span>
+            </button>
+
+            {businesses.map((b) => {
+              const isActive = filterBizId === b.id;
+              const count = tasks.filter((t) => t.business_id === b.id && t.status !== "DONE").length;
+              return (
                 <button
-                  onClick={() => setShowDone((v) => !v)}
-                  className="text-xs font-semibold text-[#0d9488] hover:underline transition-colors"
+                  key={b.id}
+                  onClick={() => setFilterBizId(b.id)}
+                  style={{
+                    backgroundColor: isActive ? b.color_code : undefined,
+                    borderColor: isActive ? b.color_code : undefined,
+                  }}
+                  className={cn(
+                    "h-8 px-3 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer touch-manipulation shrink-0 border",
+                    isActive
+                      ? "text-white shadow-xs"
+                      : "bg-white text-slate-700 hover:bg-slate-50 border-slate-200"
+                  )}
                 >
-                  {showDone ? "Ocultar concluídas" : `Ver ${done.length} concluídas`}
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: isActive ? "#ffffff" : b.color_code }}
+                  />
+                  <span>{b.name.split("—")[0].trim()}</span>
+                  <span
+                    className={cn(
+                      "px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold",
+                      isActive ? "bg-black/20 text-white" : "bg-slate-100 text-slate-600"
+                    )}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ─── Task List Table Card ─── */}
+        <div className="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-xs relative">
+          <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-blue-600 via-amber-500 via-purple-600 to-indigo-600 absolute top-0 left-0" />
+
+          {/* Table Header */}
+          <div className="px-5 py-4 flex items-center justify-between border-b border-slate-200 bg-white pt-5">
+            <div>
+              <span className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
+                Pendências Operacionais
+              </span>
+              <span className="text-xs ml-2 font-bold text-slate-500">
+                {pending.length} ativas · {done.length} concluídas
+              </span>
+            </div>
+            {done.length > 0 && (
+              <button
+                onClick={() => setShowDone((v) => !v)}
+                className="text-xs font-bold text-teal-700 hover:text-teal-900 transition-colors"
+              >
+                {showDone ? "Ocultar concluídas" : `Ver ${done.length} concluídas`}
+              </button>
+            )}
+          </div>
+
+          {/* Task rows */}
+          {displayed.length === 0 ? (
+            <div className="py-16 text-center text-xs text-slate-400 space-y-2">
+              <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto opacity-70" />
+              <p className="font-semibold text-slate-600 text-sm">
+                {pending.length === 0
+                  ? "Tudo em dia! Sem pendências nesta frente."
+                  : "Nenhuma tarefa encontrada para este filtro."}
+              </p>
+              {pending.length === 0 && done.length > 0 && (
+                <button
+                  onClick={() => setShowDone(true)}
+                  className="text-xs font-bold text-teal-600 hover:underline"
+                >
+                  Rever tarefas concluídas ({done.length})
                 </button>
               )}
             </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {displayed.map((task) => {
+                const isDone = task.status === "DONE";
+                const ps = PRIORITY_STYLES[task.priority];
+                const due = fmtDue(task.due_date);
+                const biz = businesses.find((b) => b.id === task.business_id);
 
-            {/* Task rows */}
-            {displayed.length === 0 ? (
-              <div className="py-16 text-center text-xs text-slate-400">
-                {pending.length === 0
-                  ? "Tudo feito! ✓ Clica em 'Ver concluídas' para rever o histórico."
-                  : "Nenhuma tarefa encontrada."}
-              </div>
-            ) : (
-              <div className="divide-y divide-[#e2e8f0]">
-                {displayed.map((task) => {
-                  const isDone = task.status === "DONE";
-                  const ps = PRIORITY_STYLES[task.priority];
-                  const due = fmtDue(task.due_date);
-                  const biz = businesses.find((b) => b.id === task.business_id);
-
-                  return (
-                    <div
-                      key={task.id}
-                      className={cn(
-                        "group flex items-center gap-3.5 px-5 py-3.5 transition-colors",
-                        isDone ? "bg-[#f8fafc]/50 opacity-50" : "hover:bg-[#f8fafc]"
-                      )}
+                return (
+                  <div
+                    key={task.id}
+                    style={{
+                      borderLeftColor: biz?.color_code || "#94a3b8",
+                      borderLeftWidth: "4px",
+                    }}
+                    className={cn(
+                      "group flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 transition-all",
+                      isDone ? "bg-slate-50/60 opacity-60" : "hover:bg-slate-50/80"
+                    )}
+                  >
+                    {/* Toggle Button */}
+                    <button
+                      onClick={() => handleToggle(task)}
+                      className="shrink-0 transition-transform active:scale-75 cursor-pointer touch-manipulation"
+                      title={isDone ? "Marcar como pendente" : "Marcar como concluída"}
                     >
-                      {/* Toggle */}
-                      <button
-                        onClick={() => handleToggle(task)}
-                        className="shrink-0 transition-transform active:scale-75"
-                        title={isDone ? "Marcar como não feita" : "Marcar como feita"}
-                      >
-                        {isDone ? (
-                          <CheckCircle2 className="w-5 h-5 text-[#0d9488]" />
-                        ) : (
-                          <Circle className="w-5 h-5 text-slate-400 hover:text-[#0d9488] transition-colors" />
-                        )}
-                      </button>
+                      {isDone ? (
+                        <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                      ) : (
+                        <Circle className="w-5 h-5 text-slate-300 hover:text-emerald-600 transition-colors" />
+                      )}
+                    </button>
 
-                      {/* Content */}
-                      <div className="min-w-0 flex-1">
+                    {/* Content */}
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className={cn(
+                          "text-xs sm:text-[13.5px] font-bold text-slate-900 block",
+                          isDone && "line-through text-slate-400 font-normal"
+                        )}
+                      >
+                        {task.title}
+                      </span>
+                      {task.description && !isDone && (
+                        <p className="text-[11px] mt-0.5 text-slate-500 line-clamp-1">
+                          {task.description}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Badges */}
+                    <div className="flex items-center gap-2 shrink-0">
+                      {biz && (
+                        <span
+                          className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-0.5 rounded-lg border shadow-2xs"
+                          style={{
+                            backgroundColor: `${biz.color_code}15`,
+                            color: biz.color_code,
+                            borderColor: `${biz.color_code}40`,
+                          }}
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: biz.color_code }} />
+                          <span className="max-w-[130px] truncate">{biz.name.split("—")[0].trim()}</span>
+                        </span>
+                      )}
+
+                      <span className={cn("px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider", ps.badge)}>
+                        {ps.label}
+                      </span>
+
+                      {due && !isDone && (
                         <span
                           className={cn(
-                            "text-[13.5px] font-semibold text-slate-900 block",
-                            isDone && "line-through text-slate-400"
+                            "flex items-center gap-1 text-[10.5px] font-bold px-2 py-0.5 rounded-md",
+                            due.isOverdue
+                              ? "bg-rose-50 text-rose-700 border border-rose-200"
+                              : due.isToday
+                              ? "bg-amber-50 text-amber-800 border border-amber-200"
+                              : "bg-slate-100 text-slate-700 border border-slate-200"
                           )}
                         >
-                          {task.title}
+                          {due.isOverdue ? <AlertCircle className="w-3 h-3 text-rose-600" /> : <Clock className="w-3 h-3 text-slate-500" />}
+                          <span>{due.text}</span>
                         </span>
-                        {task.description && !isDone && (
-                          <p className="text-[11px] mt-0.5 text-slate-500 line-clamp-1">
-                            {task.description}
-                          </p>
-                        )}
-                      </div>
+                      )}
 
-                      {/* Badges */}
-                      <div className="flex items-center gap-2 shrink-0">
-                        {biz && (
-                          <span className="flex items-center gap-1.5 text-xs font-semibold hidden sm:flex px-2 py-0.5 rounded-md bg-[#f8fafc] border border-[#e2e8f0] text-slate-600">
-                            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: biz.color_code }} />
-                            <span className="max-w-[120px] truncate">{biz.name.split(" ")[0]}</span>
-                          </span>
-                        )}
-
-                        <span className={cn("px-2 py-0.5 rounded text-[10px] font-semibold", ps.badge)}>
-                          {ps.label}
-                        </span>
-
-                        {due && !isDone && (
-                          <span
-                            className={cn(
-                              "flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded",
-                              due.isOverdue
-                                ? "bg-red-50 text-red-700 border border-red-200"
-                                : due.isToday
-                                ? "bg-[#f0fdfa] text-[#0d9488] border border-[#99f6e4]"
-                                : "bg-white text-slate-600 border border-[#e2e8f0]"
-                            )}
-                          >
-                            {due.isOverdue ? <AlertCircle className="w-3 h-3 text-[#0d9488]" /> : <Clock className="w-3 h-3 text-[#0d9488]" />}
-                            <span>{due.text}</span>
-                          </span>
-                        )}
-
-                        <button
-                          onClick={() => openEditTaskModal(task)}
-                          className="p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-slate-200 text-slate-500 hover:text-[#0d9488]"
-                        >
-                          <Edit2 className="w-3.5 h-3.5 text-[#0d9488]" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(task.id)}
-                          className="p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-50 text-red-600"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                      <button
+                        onClick={() => openEditTaskModal(task)}
+                        className="p-1.5 rounded-lg opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity hover:bg-slate-100 text-slate-400 hover:text-slate-800 cursor-pointer touch-manipulation"
+                        title="Editar tarefa"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(task.id)}
+                        className="p-1.5 rounded-lg opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity hover:bg-rose-50 text-slate-400 hover:text-rose-600 cursor-pointer touch-manipulation"
+                        title="Eliminar tarefa"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </main>
     </div>
   );

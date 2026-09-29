@@ -161,20 +161,30 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
         </div>
 
         {/* ═══ 1. PAINEL DE LEITURA EM 3 SEGUNDOS (INSTANT SNAPSHOT) ═══ */}
-        <div className="bg-white rounded-xl p-5 sm:p-6 border border-[#e2e8f0] shadow-xs relative overflow-hidden">
-          {/* Straight accent header line combining sharp and rounded design */}
-          <div className="h-1.5 w-full bg-[#0d9488] absolute top-0 left-0" />
+        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs relative overflow-hidden">
+          {/* Accent header line with business color */}
+          <div
+            className="h-1.5 w-full absolute top-0 left-0"
+            style={{ backgroundColor: bizColor }}
+          />
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#e2e8f0] pt-1">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 pt-1">
             <div className="flex items-start sm:items-center gap-3.5">
               <span
-                className="w-4 h-4 rounded-full mt-1 sm:mt-0 shrink-0 shadow-sm"
+                className="w-5 h-5 rounded-full mt-1 sm:mt-0 shrink-0 shadow-sm ring-4 ring-slate-100"
                 style={{ backgroundColor: bizColor }}
               />
               <div>
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <h2 className="text-lg sm:text-xl font-extrabold text-[#0f172a]">{bizName}</h2>
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#f0fdfa] text-[#0d9488] border border-[#99f6e4]">
+                  <h2 className="text-lg sm:text-xl font-black text-slate-900">{bizName}</h2>
+                  <span
+                    className="text-xs font-bold px-2.5 py-0.5 rounded-full border shadow-2xs"
+                    style={{
+                      backgroundColor: `${bizColor}15`,
+                      color: bizColor,
+                      borderColor: `${bizColor}40`,
+                    }}
+                  >
                     {pendingTasks.length} {pendingTasks.length === 1 ? "tarefa aberta" : "tarefas abertas"}
                   </span>
                 </div>
@@ -190,17 +200,18 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                   href={externalCrm.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-9 px-3.5 rounded-lg bg-[#f8fafc] hover:bg-[#f1f5f9] text-[#0d9488] border border-[#cbd5e1] text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs"
+                  className="h-9 px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs"
                   title={externalCrm.label}
                 >
                   <span>{externalCrm.label}</span>
-                  <ExternalLink className="w-4 h-4 text-[#0d9488]" />
+                  <ExternalLink className="w-4 h-4 text-slate-500" />
                 </a>
               )}
 
               <button
                 onClick={() => openNewTaskModal(id)}
-                className="h-9 px-4 rounded-lg bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-extrabold flex items-center gap-1.5 transition-all shadow-xs active:scale-98 border border-[#0d9488]"
+                style={{ backgroundColor: bizColor, borderColor: bizColor }}
+                className="h-9 px-4 rounded-xl text-white text-xs font-black flex items-center gap-1.5 transition-all shadow-xs active:scale-98 border cursor-pointer touch-manipulation"
               >
                 <Plus className="w-4 h-4 text-white stroke-[3]" />
                 <span>Nova Tarefa</span>

@@ -67,12 +67,33 @@ export async function checkDatabaseConnection(): Promise<boolean> {
 // ─── BUSINESSES ──────────────────────────────────────────────
 export async function getBusinesses(): Promise<Business[]> {
   try {
-    const rows = await withRetry(() =>
+    let rows = await withRetry(() =>
       prisma.business.findMany({
         include: { _count: { select: { tasks: true, events: true, notes: true } } },
         orderBy: { created_at: "asc" },
       })
     );
+
+    // If any preconfigured business is missing or needs updating, ensure it
+    const existingIds = new Set(rows.map((r) => r.id));
+    const missing = PRECONFIGURED_BUSINESSES.filter((b) => !existingIds.has(b.id));
+
+    if (missing.length > 0) {
+      for (const b of missing) {
+        await prisma.business.upsert({
+          where: { id: b.id },
+          update: { name: b.name, description: b.description, color_code: b.color_code },
+          create: { id: b.id, name: b.name, description: b.description, color_code: b.color_code },
+        });
+      }
+      // Re-fetch after upsert
+      rows = await withRetry(() =>
+        prisma.business.findMany({
+          include: { _count: { select: { tasks: true, events: true, notes: true } } },
+          orderBy: { created_at: "asc" },
+        })
+      );
+    }
 
     if (rows.length > 0) {
       return rows.map((b) => ({
@@ -83,15 +104,6 @@ export async function getBusinesses(): Promise<Business[]> {
         created_at: b.created_at.toISOString(),
         _count: b._count,
       }));
-    }
-
-    // Seed if empty
-    for (const b of PRECONFIGURED_BUSINESSES) {
-      await prisma.business.upsert({
-        where: { id: b.id },
-        update: { name: b.name, description: b.description, color_code: b.color_code },
-        create: { id: b.id, name: b.name, description: b.description, color_code: b.color_code },
-      });
     }
   } catch (e) {
     console.error("getBusinesses error:", e);

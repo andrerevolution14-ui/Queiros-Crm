@@ -144,10 +144,15 @@ export function Sidebar({
                   key={biz.id}
                   href={`/businesses/${biz.id}`}
                   onClick={onCloseMobile}
+                  style={{
+                    borderLeftColor: isActive ? biz.color_code : "transparent",
+                    borderLeftWidth: "3px",
+                    backgroundColor: isActive ? `${biz.color_code}15` : undefined,
+                  }}
                   className={cn(
-                    "flex items-center px-3.5 py-2 rounded-xl text-[13px] transition-all",
+                    "flex items-center px-3 py-2 rounded-xl text-[13px] transition-all",
                     isActive
-                      ? "bg-slate-100 text-slate-900 font-extrabold border border-slate-200 shadow-2xs"
+                      ? "text-slate-900 font-extrabold shadow-2xs"
                       : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium"
                   )}
                   title={biz.name}
@@ -157,7 +162,7 @@ export function Sidebar({
                       className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs"
                       style={{ backgroundColor: biz.color_code }}
                     />
-                    <span className="truncate">{biz.name}</span>
+                    <span className="truncate">{biz.name.split("—")[0].trim()}</span>
                   </div>
                 </Link>
               );

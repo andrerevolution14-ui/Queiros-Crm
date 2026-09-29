@@ -86,7 +86,20 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     badgeBorder: "border-amber-200",
     buttonBg: "bg-amber-600 hover:bg-amber-700",
     buttonHover: "hover:bg-amber-50 hover:text-amber-800",
-    tag: "Promocao & Licenciamento",
+    tag: "Moradias & Lotes",
+  },
+  "biz-predios": {
+    color: "#6366f1",
+    gradientBar: "from-indigo-600 via-violet-600 to-purple-600",
+    iconBg: "bg-indigo-50",
+    iconText: "text-indigo-700",
+    iconBorder: "border-indigo-200",
+    badgeBg: "bg-indigo-50",
+    badgeText: "text-indigo-700",
+    badgeBorder: "border-indigo-200",
+    buttonBg: "bg-indigo-600 hover:bg-indigo-700",
+    buttonHover: "hover:bg-indigo-50 hover:text-indigo-700",
+    tag: "Prédios & Edifícios",
   },
   "biz-fixflip": {
     color: "#7c3aed",
@@ -131,6 +144,8 @@ const DEFAULT_THEME = {
 };
 
 function getIcon(name: string) {
+  if (name.includes("Moradia")) return Home;
+  if (name.includes("Prédio") || name.includes("Predio")) return Building2;
   if (name.includes("Wholetailing")) return RefreshCw;
   if (name.includes("Promo")) return Building2;
   if (name.includes("Freitas") || name.includes("Constru")) return HardHat;
@@ -140,13 +155,15 @@ function getIcon(name: string) {
 }
 
 function getShortName(name: string) {
+  if (name.includes("Moradia")) return "Moradias";
+  if (name.includes("Prédio") || name.includes("Predio")) return "Prédios";
   if (name.includes("Wholetailing")) return "Wholetailing";
-  if (name.includes("Promo")) return "Promocao Imob.";
+  if (name.includes("Promo")) return "Moradias";
   if (name.includes("Freitas")) return "Freitas Renov.";
   if (name.includes("Constru")) return "Freitas Renov.";
   if (name.includes("Fix")) return "Fix & Flip";
-  if (name.includes("Aquisi")) return "Aquisicao Clientes";
-  if (name.includes("Renov")) return "Aquisicao Clientes";
+  if (name.includes("Aquisi")) return "Aquisição Clientes";
+  if (name.includes("Renov")) return "Aquisição Clientes";
   return name;
 }
 

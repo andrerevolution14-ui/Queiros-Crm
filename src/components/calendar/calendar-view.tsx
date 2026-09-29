@@ -106,9 +106,9 @@ export function CalendarView({
   });
 
   return (
-    <div className="bg-white rounded-xl border border-[#e2e8f0] shadow-xs overflow-hidden flex flex-col lg:flex-row min-h-[720px] text-slate-900 relative">
-      {/* Straight top accent bar combining sharp and rounded design */}
-      <div className="h-1.5 w-full bg-[#0d9488] absolute top-0 left-0 z-10" />
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col lg:flex-row min-h-[720px] text-slate-900 relative">
+      {/* Executive Multi-color Accent Bar */}
+      <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-blue-600 via-amber-500 via-purple-600 to-indigo-600 absolute top-0 left-0 z-10" />
 
       {/* Coluna Principal: Grelha do Calendário */}
       <div className="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-[#e2e8f0] pt-1">
@@ -251,34 +251,50 @@ export function CalendarView({
 
                 {/* Day preview pills */}
                 <div className="space-y-1 flex-1 overflow-hidden">
-                  {dayEvents.slice(0, 2).map((e) => (
-                    <div
-                      key={e.id}
-                      onClick={(ev) => {
-                        ev.stopPropagation();
-                        onEditEvent?.(e);
-                      }}
-                      className="px-1.5 py-0.5 rounded text-[10.5px] font-semibold bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0d9488] border border-[#99f6e4] truncate cursor-pointer transition-colors"
-                      title={`Clica para editar: ${e.title}`}
-                    >
-                      {e.start_time && `${e.start_time} `}
-                      {e.title}
-                    </div>
-                  ))}
+                  {dayEvents.slice(0, 2).map((e) => {
+                    const bizColor = e.business?.color_code || "#0284c7";
+                    return (
+                      <div
+                        key={e.id}
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          onEditEvent?.(e);
+                        }}
+                        style={{
+                          backgroundColor: `${bizColor}18`,
+                          color: bizColor,
+                          borderColor: `${bizColor}40`,
+                        }}
+                        className="px-1.5 py-0.5 rounded text-[10.5px] font-bold border truncate cursor-pointer transition-transform hover:scale-[1.02]"
+                        title={`Clica para editar: ${e.title}`}
+                      >
+                        {e.start_time && `${e.start_time} `}
+                        {e.title}
+                      </div>
+                    );
+                  })}
 
-                  {dayTasks.slice(0, 2).map((t) => (
-                    <div
-                      key={t.id}
-                      onClick={(ev) => {
-                        ev.stopPropagation();
-                        onEditTask?.(t);
-                      }}
-                      className="px-1.5 py-0.5 rounded text-[10.5px] font-semibold bg-[#f8fafc] hover:bg-[#f1f5f9] text-slate-800 border border-[#cbd5e1] truncate cursor-pointer transition-colors"
-                      title={`Clica para editar tarefa: ${t.title}`}
-                    >
-                      {t.title}
-                    </div>
-                  ))}
+                  {dayTasks.slice(0, 2).map((t) => {
+                    const biz = businesses.find((b) => b.id === t.business_id);
+                    const bizColor = biz?.color_code || "#475569";
+                    return (
+                      <div
+                        key={t.id}
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          onEditTask?.(t);
+                        }}
+                        style={{
+                          borderLeftColor: bizColor,
+                          borderLeftWidth: "3px",
+                        }}
+                        className="px-1.5 py-0.5 rounded text-[10.5px] font-semibold bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 truncate cursor-pointer transition-transform hover:scale-[1.02]"
+                        title={`Clica para editar tarefa: ${t.title}`}
+                      >
+                        {t.title}
+                      </div>
+                    );
+                  })}
 
                   {dayEvents.length + dayTasks.length > 4 && (
                     <span className="text-[10px] font-semibold text-slate-500 block pl-0.5">
@@ -327,71 +343,84 @@ export function CalendarView({
               </p>
             ) : (
               <div className="space-y-2.5">
-                {selectedDayEvents.map((evt) => (
-                  <div
-                    key={evt.id}
-                    onClick={() => onEditEvent?.(evt)}
-                    className="p-3.5 rounded-lg bg-white border border-[#e2e8f0] hover:border-[#0d9488] hover:shadow-2xs cursor-pointer transition-all space-y-1.5 shadow-2xs group"
-                    title="Clica para editar compromisso"
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <div className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#0d9488] transition-colors truncate">
-                        {evt.title}
+                {selectedDayEvents.map((evt) => {
+                  const bizColor = evt.business?.color_code || "#0284c7";
+                  return (
+                    <div
+                      key={evt.id}
+                      onClick={() => onEditEvent?.(evt)}
+                      style={{
+                        borderLeftColor: bizColor,
+                        borderLeftWidth: "4px",
+                      }}
+                      className="p-3.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:shadow-xs cursor-pointer transition-all space-y-1.5 shadow-2xs group"
+                      title="Clica para editar compromisso"
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <div className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-teal-700 transition-colors truncate">
+                          {evt.title}
+                        </div>
+                        <span className="text-[10px] font-bold text-teal-700 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                          Editar ✎
+                        </span>
                       </div>
-                      <span className="text-[10px] font-bold text-[#0d9488] opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                        Editar ✎
-                      </span>
-                    </div>
 
-                    <div className="flex items-center gap-2 text-xs text-slate-500">
-                      <Clock className="w-3.5 h-3.5 text-[#0d9488]" />
-                      <span className="font-semibold text-slate-800">
-                        {evt.start_time
-                          ? `${evt.start_time}${evt.end_time ? ` - ${evt.end_time}` : ""}`
-                          : "Dia inteiro"}
-                      </span>
-                      <span>•</span>
-                      <span>{EVENT_TYPE_LABELS[evt.type] || evt.type}</span>
-                    </div>
-
-                    {evt.business && (
-                      <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-slate-600">
-                        <span
-                          className="w-2 h-2 rounded-full"
-                          style={{ backgroundColor: evt.business.color_code }}
-                        />
-                        <span>{evt.business.name}</span>
+                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                        <Clock className="w-3.5 h-3.5 text-slate-400" />
+                        <span className="font-semibold text-slate-800">
+                          {evt.start_time
+                            ? `${evt.start_time}${evt.end_time ? ` - ${evt.end_time}` : ""}`
+                            : "Dia inteiro"}
+                        </span>
+                        <span>•</span>
+                        <span className="font-bold text-slate-600">{EVENT_TYPE_LABELS[evt.type] || evt.type}</span>
                       </div>
-                    )}
-                  </div>
-                ))}
+
+                      {evt.business && (
+                        <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-slate-600">
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: evt.business.color_code }}
+                          />
+                          <span className="truncate">{evt.business.name}</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
 
           {/* Seção Prazos de Tarefas */}
-          <div className="pt-2 border-t border-[#e2e8f0]">
+          <div className="pt-2 border-t border-slate-200">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-2.5">
               Prazos de Entrega / Ação
             </span>
 
             {selectedDayTasks.length === 0 ? (
-              <p className="text-xs italic p-3 rounded-lg bg-white border border-[#e2e8f0] text-slate-400">
+              <p className="text-xs italic p-3 rounded-xl bg-white border border-slate-200 text-slate-400">
                 Nenhum prazo a vencer neste dia.
               </p>
             ) : (
               <div className="space-y-2.5">
                 {selectedDayTasks.map((task) => {
                   const style = PRIORITY_STYLES[task.priority];
+                  const biz = businesses.find((b) => b.id === task.business_id);
+                  const bizColor = biz?.color_code || "#475569";
                   return (
                     <div
                       key={task.id}
                       onClick={() => onEditTask?.(task)}
-                      className="p-3.5 rounded-lg bg-white border border-[#e2e8f0] hover:border-[#0d9488] hover:shadow-2xs cursor-pointer transition-all space-y-1 shadow-2xs group"
+                      style={{
+                        borderLeftColor: bizColor,
+                        borderLeftWidth: "4px",
+                      }}
+                      className="p-3.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:shadow-xs cursor-pointer transition-all space-y-1 shadow-2xs group"
                       title="Clica para editar tarefa"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#0d9488] transition-colors truncate">
+                        <span className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-teal-700 transition-colors truncate">
                           {task.title}
                         </span>
                         <span className={cn("px-2 py-0.5 rounded text-[10px] font-semibold shrink-0", style.badge)}>
@@ -402,7 +431,7 @@ export function CalendarView({
                       {task.business && (
                         <div className="flex items-center gap-1.5 text-xs text-slate-600">
                           <span
-                            className="w-2 h-2 rounded-full"
+                            className="w-2 h-2 rounded-full shrink-0"
                             style={{ backgroundColor: task.business.color_code }}
                           />
                           <span className="truncate">{task.business.name}</span>
