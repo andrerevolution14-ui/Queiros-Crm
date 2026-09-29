@@ -1,9 +1,9 @@
-import { prisma } from "./prisma";
+import { prisma, withRetry } from "./prisma";
 import { PRECONFIGURED_BUSINESSES } from "./constants";
 import { Business, Task, Event, Note, TaskStatus, Priority } from "./types";
 import { sortTasksByPriorityAndDueDate } from "./task-utils";
 
-// ─── Helper: map Prisma task to our Task type ─────────────────
+// ─── Mappers ──────────────────────────────────────────────────
 function mapTask(t: any): Task {
   return {
     id: t.id,
@@ -14,12 +14,7 @@ function mapTask(t: any): Task {
     due_date: t.due_date ? t.due_date.toISOString() : null,
     business_id: t.business_id,
     business: t.business
-      ? {
-          id: t.business.id,
-          name: t.business.name,
-          color_code: t.business.color_code,
-          description: t.business.description,
-        }
+      ? { id: t.business.id, name: t.business.name, color_code: t.business.color_code, description: t.business.description }
       : undefined,
     created_at: t.created_at.toISOString(),
     updated_at: t.updated_at.toISOString(),
@@ -57,12 +52,12 @@ function mapNote(n: any): Note {
   };
 }
 
-// ─── Database connection check ───────────────────────────────
+// ─── DB connection check ──────────────────────────────────────
 export async function checkDatabaseConnection(): Promise<boolean> {
   const url = process.env.DATABASE_URL;
   if (!url || url.includes("ep-sample-crm-pooler")) return false;
   try {
-    await prisma.$queryRawUnsafe("SELECT 1 as connected");
+    await withRetry(() => prisma.$queryRawUnsafe("SELECT 1 as connected"), 2, 300);
     return true;
   } catch {
     return false;
@@ -72,10 +67,12 @@ export async function checkDatabaseConnection(): Promise<boolean> {
 // ─── BUSINESSES ──────────────────────────────────────────────
 export async function getBusinesses(): Promise<Business[]> {
   try {
-    const rows = await prisma.business.findMany({
-      include: { _count: { select: { tasks: true, events: true, notes: true } } },
-      orderBy: { created_at: "asc" },
-    });
+    const rows = await withRetry(() =>
+      prisma.business.findMany({
+        include: { _count: { select: { tasks: true, events: true, notes: true } } },
+        orderBy: { created_at: "asc" },
+      })
+    );
 
     if (rows.length > 0) {
       return rows.map((b) => ({
@@ -88,7 +85,7 @@ export async function getBusinesses(): Promise<Business[]> {
       }));
     }
 
-    // Seed businesses if table is empty
+    // Seed if empty
     for (const b of PRECONFIGURED_BUSINESSES) {
       await prisma.business.upsert({
         where: { id: b.id },
@@ -96,11 +93,12 @@ export async function getBusinesses(): Promise<Business[]> {
         create: { id: b.id, name: b.name, description: b.description, color_code: b.color_code },
       });
     }
-    return PRECONFIGURED_BUSINESSES.map((b) => ({ id: b.id, name: b.name, description: b.description, color_code: b.color_code }));
   } catch (e) {
     console.error("getBusinesses error:", e);
-    return PRECONFIGURED_BUSINESSES.map((b) => ({ id: b.id, name: b.name, description: b.description, color_code: b.color_code }));
   }
+  return PRECONFIGURED_BUSINESSES.map((b) => ({
+    id: b.id, name: b.name, description: b.description, color_code: b.color_code,
+  }));
 }
 
 // ─── TASKS ───────────────────────────────────────────────────
@@ -112,12 +110,13 @@ export async function getTasks(options?: {
   if (options?.business_id) where.business_id = options.business_id;
   if (options?.status) where.status = options.status;
 
-  const tasks = await prisma.task.findMany({
-    where,
-    include: { business: true },
-    orderBy: { created_at: "desc" },
-  });
-
+  const tasks = await withRetry(() =>
+    prisma.task.findMany({
+      where,
+      include: { business: true },
+      orderBy: { created_at: "desc" },
+    })
+  );
   return sortTasksByPriorityAndDueDate(tasks.map(mapTask));
 }
 
@@ -129,17 +128,19 @@ export async function createTask(data: {
   due_date?: string | null;
   business_id: string;
 }): Promise<Task> {
-  const created = await prisma.task.create({
-    data: {
-      title: data.title,
-      description: data.description ?? null,
-      priority: data.priority,
-      status: data.status ?? "TODO",
-      due_date: data.due_date ? new Date(data.due_date) : null,
-      business_id: data.business_id,
-    },
-    include: { business: true },
-  });
+  const created = await withRetry(() =>
+    prisma.task.create({
+      data: {
+        title: data.title,
+        description: data.description ?? null,
+        priority: data.priority,
+        status: data.status ?? "TODO",
+        due_date: data.due_date ? new Date(data.due_date) : null,
+        business_id: data.business_id,
+      },
+      include: { business: true },
+    })
+  );
   return mapTask(created);
 }
 
@@ -159,11 +160,9 @@ export async function updateTask(
     payload.due_date = data.due_date ? new Date(data.due_date) : null;
   }
   try {
-    const updated = await prisma.task.update({
-      where: { id },
-      data: payload,
-      include: { business: true },
-    });
+    const updated = await withRetry(() =>
+      prisma.task.update({ where: { id }, data: payload, include: { business: true } })
+    );
     return mapTask(updated);
   } catch {
     return null;
@@ -172,7 +171,7 @@ export async function updateTask(
 
 export async function deleteTask(id: string): Promise<boolean> {
   try {
-    await prisma.task.delete({ where: { id } });
+    await withRetry(() => prisma.task.delete({ where: { id } }));
     return true;
   } catch {
     return false;
@@ -181,11 +180,15 @@ export async function deleteTask(id: string): Promise<boolean> {
 
 // ─── EVENTS ──────────────────────────────────────────────────
 export async function getEvents(): Promise<Event[]> {
-  const events = await prisma.event.findMany({
-    include: { business: true },
-    orderBy: { date: "asc" },
-  });
-  return events.map(mapEvent);
+  try {
+    const events = await withRetry(() =>
+      prisma.event.findMany({ include: { business: true }, orderBy: { date: "asc" } })
+    );
+    return events.map(mapEvent);
+  } catch (e) {
+    console.error("getEvents error:", e);
+    return [];
+  }
 }
 
 export async function createEvent(data: {
@@ -196,17 +199,19 @@ export async function createEvent(data: {
   type?: string;
   business_id?: string | null;
 }): Promise<Event> {
-  const created = await prisma.event.create({
-    data: {
-      title: data.title,
-      date: new Date(data.date),
-      start_time: data.start_time ?? null,
-      end_time: data.end_time ?? null,
-      type: data.type ?? "MEETING",
-      business_id: data.business_id ?? null,
-    },
-    include: { business: true },
-  });
+  const created = await withRetry(() =>
+    prisma.event.create({
+      data: {
+        title: data.title,
+        date: new Date(data.date),
+        start_time: data.start_time ?? null,
+        end_time: data.end_time ?? null,
+        type: data.type ?? "MEETING",
+        business_id: data.business_id ?? null,
+      },
+      include: { business: true },
+    })
+  );
   return mapEvent(created);
 }
 
@@ -224,11 +229,9 @@ export async function updateEvent(
   try {
     const payload: Record<string, unknown> = { ...data };
     if (data.date) payload.date = new Date(data.date);
-    const updated = await prisma.event.update({
-      where: { id },
-      data: payload,
-      include: { business: true },
-    });
+    const updated = await withRetry(() =>
+      prisma.event.update({ where: { id }, data: payload, include: { business: true } })
+    );
     return mapEvent(updated);
   } catch {
     return null;
@@ -237,7 +240,7 @@ export async function updateEvent(
 
 export async function deleteEvent(id: string): Promise<boolean> {
   try {
-    await prisma.event.delete({ where: { id } });
+    await withRetry(() => prisma.event.delete({ where: { id } }));
     return true;
   } catch {
     return false;
@@ -249,22 +252,24 @@ export async function getNotes(options?: {
   business_id?: string | null;
   search?: string;
 }): Promise<Note[]> {
-  const where: any = {};
-  if (options?.business_id !== undefined) where.business_id = options.business_id;
-  if (options?.search) {
-    const s = options.search;
-    where.OR = [
-      { title: { contains: s, mode: "insensitive" } },
-      { content: { contains: s, mode: "insensitive" } },
-    ];
+  try {
+    const where: any = {};
+    if (options?.business_id !== undefined) where.business_id = options.business_id;
+    if (options?.search) {
+      const s = options.search;
+      where.OR = [
+        { title: { contains: s, mode: "insensitive" } },
+        { content: { contains: s, mode: "insensitive" } },
+      ];
+    }
+    const notes = await withRetry(() =>
+      prisma.note.findMany({ where, include: { business: true }, orderBy: { updated_at: "desc" } })
+    );
+    return notes.map(mapNote);
+  } catch (e) {
+    console.error("getNotes error:", e);
+    return [];
   }
-
-  const notes = await prisma.note.findMany({
-    where,
-    include: { business: true },
-    orderBy: { updated_at: "desc" },
-  });
-  return notes.map(mapNote);
 }
 
 export async function createNote(data: {
@@ -273,15 +278,12 @@ export async function createNote(data: {
   business_id?: string | null;
 }): Promise<Note> {
   const searchable_index = `${data.title} ${data.content}`.replace(/[#*`\n_-]/g, " ");
-  const created = await prisma.note.create({
-    data: {
-      title: data.title,
-      content: data.content,
-      searchable_index,
-      business_id: data.business_id ?? null,
-    },
-    include: { business: true },
-  });
+  const created = await withRetry(() =>
+    prisma.note.create({
+      data: { title: data.title, content: data.content, searchable_index, business_id: data.business_id ?? null },
+      include: { business: true },
+    })
+  );
   return mapNote(created);
 }
 
@@ -290,16 +292,18 @@ export async function updateNote(
   data: Partial<{ title: string; content: string; business_id: string | null }>
 ): Promise<Note | null> {
   try {
-    const existing = await prisma.note.findUnique({ where: { id } });
+    const existing = await withRetry(() => prisma.note.findUnique({ where: { id } }));
     if (!existing) return null;
     const title = data.title ?? existing.title;
     const content = data.content ?? existing.content;
     const searchable_index = `${title} ${content}`.replace(/[#*`\n_-]/g, " ");
-    const updated = await prisma.note.update({
-      where: { id },
-      data: { title: data.title, content: data.content, business_id: data.business_id, searchable_index },
-      include: { business: true },
-    });
+    const updated = await withRetry(() =>
+      prisma.note.update({
+        where: { id },
+        data: { title: data.title, content: data.content, business_id: data.business_id, searchable_index },
+        include: { business: true },
+      })
+    );
     return mapNote(updated);
   } catch {
     return null;
@@ -308,7 +312,7 @@ export async function updateNote(
 
 export async function deleteNote(id: string): Promise<boolean> {
   try {
-    await prisma.note.delete({ where: { id } });
+    await withRetry(() => prisma.note.delete({ where: { id } }));
     return true;
   } catch {
     return false;
