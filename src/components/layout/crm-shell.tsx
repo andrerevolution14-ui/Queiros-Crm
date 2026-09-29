@@ -15,6 +15,7 @@ interface CRMContextType {
   tasks: Task[];
   events: Event[];
   notes: Note[];
+  isLoading: boolean;
   refreshData: () => Promise<void>;
   toggleTask: (task: Task) => Promise<void>;
   deleteTask: (taskId: string) => Promise<void>;
@@ -34,7 +35,7 @@ export function useCRM() {
   return ctx;
 }
 
-const INITIAL_BUSINESSES_FALLBACK: Business[] = PRECONFIGURED_BUSINESSES.map((b) => ({
+const INITIAL_BUSINESSES: Business[] = PRECONFIGURED_BUSINESSES.map((b) => ({
   id: b.id,
   name: b.name,
   description: b.description,
@@ -42,11 +43,12 @@ const INITIAL_BUSINESSES_FALLBACK: Business[] = PRECONFIGURED_BUSINESSES.map((b)
 }));
 
 export function CRMShell({ children }: { children: ReactNode }) {
-  const [businesses, setBusinesses] = useState<Business[]>(INITIAL_BUSINESSES_FALLBACK);
+  const [businesses, setBusinesses] = useState<Business[]>(INITIAL_BUSINESSES);
   const [isDatabaseLive, setIsDatabaseLive] = useState(false);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
@@ -57,6 +59,7 @@ export function CRMShell({ children }: { children: ReactNode }) {
   const [modalDefaultBizId, setModalDefaultBizId] = useState<string | undefined>();
   const [modalDefaultDate, setModalDefaultDate] = useState<string | undefined>();
 
+  // ── Carrega todos os dados do servidor ────────────────────
   const loadData = useCallback(async () => {
     try {
       const [bData, tData, eData, nData] = await Promise.all([
@@ -74,22 +77,16 @@ export function CRMShell({ children }: { children: ReactNode }) {
       if (Array.isArray(nData)) setNotes(nData);
     } catch (e) {
       console.error("Erro ao carregar dados no CRMShell:", e);
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
     loadData();
-    const handleDataChanged = () => {
-      // Re-sincroniza o estado global sem piscar
-      api.getTasks().then(setTasks).catch(() => {});
-      api.getEvents().then(setEvents).catch(() => {});
-      api.getNotes().then(setNotes).catch(() => {});
-    };
-    window.addEventListener("crm:data-changed", handleDataChanged);
-    return () => window.removeEventListener("crm:data-changed", handleDataChanged);
   }, [loadData]);
 
-  // Global Cmd+K / Ctrl+K keyboard shortcut
+  // Keyboard shortcut Cmd+K / Ctrl+K
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -101,6 +98,7 @@ export function CRMShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  // ── Modal helpers ─────────────────────────────────────────
   const openNewTaskModal = (bizId?: string) => {
     setTaskToEdit(null);
     setModalDefaultBizId(bizId);
@@ -121,11 +119,16 @@ export function CRMShell({ children }: { children: ReactNode }) {
 
   const openEditEventModal = (event: Event) => {
     setEventToEdit(event);
-    const dateStr = typeof event.date === "string" ? event.date : event.date ? new Date(event.date).toISOString() : undefined;
+    const dateStr = typeof event.date === "string"
+      ? event.date
+      : event.date
+      ? new Date(event.date).toISOString()
+      : undefined;
     setModalDefaultDate(dateStr);
     setIsEventModalOpen(true);
   };
 
+  // ── Task mutations (optimistic UI + server sync) ──────────
   const handleSaveTask = async (data: {
     id?: string;
     title: string;
@@ -136,34 +139,53 @@ export function CRMShell({ children }: { children: ReactNode }) {
     business_id: string;
   }) => {
     if (data.id) {
-      // Otimista
+      // Optimistic update
       setTasks((prev) =>
         prev.map((t) => (t.id === data.id ? { ...t, ...data, updated_at: new Date().toISOString() } : t))
       );
-      const updated = await api.updateTask(data.id, data);
-      setTasks((prev) => prev.map((t) => (t.id === data.id ? updated : t)));
+      try {
+        const updated = await api.updateTask(data.id, data);
+        setTasks((prev) => prev.map((t) => (t.id === data.id ? updated : t)));
+      } catch (e) {
+        console.error("Erro ao actualizar tarefa:", e);
+        await loadData(); // rollback
+      }
     } else {
-      const created = await api.createTask(data);
-      setTasks((prev) => [created, ...prev.filter((t) => t.id !== created.id)]);
+      try {
+        const created = await api.createTask(data);
+        // Add to top of list immediately
+        setTasks((prev) => [created, ...prev]);
+      } catch (e) {
+        console.error("Erro ao criar tarefa:", e);
+        await loadData();
+      }
     }
-    window.dispatchEvent(new CustomEvent("crm:data-changed"));
   };
 
   const toggleTask = async (task: Task) => {
     const nextStatus: TaskStatus = task.status === "DONE" ? "TODO" : "DONE";
-    // Atualização otimista imediata 0ms
+    // Optimistic
     setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: nextStatus } : t)));
-    await api.updateTask(task.id, { status: nextStatus });
-    window.dispatchEvent(new CustomEvent("crm:data-changed"));
+    try {
+      await api.updateTask(task.id, { status: nextStatus });
+    } catch (e) {
+      console.error("Erro ao toggle tarefa:", e);
+      await loadData();
+    }
   };
 
   const deleteTask = async (taskId: string) => {
-    // Atualização otimista imediata 0ms
+    // Optimistic
     setTasks((prev) => prev.filter((t) => t.id !== taskId));
-    await api.deleteTask(taskId);
-    window.dispatchEvent(new CustomEvent("crm:data-changed"));
+    try {
+      await api.deleteTask(taskId);
+    } catch (e) {
+      console.error("Erro ao eliminar tarefa:", e);
+      await loadData();
+    }
   };
 
+  // ── Event mutations ───────────────────────────────────────
   const handleSaveEvent = async (data: {
     id?: string;
     title: string;
@@ -175,19 +197,32 @@ export function CRMShell({ children }: { children: ReactNode }) {
   }) => {
     if (data.id) {
       setEvents((prev) => prev.map((e) => (e.id === data.id ? { ...e, ...data } : e)));
-      const updated = await api.updateEvent(data.id, data);
-      setEvents((prev) => prev.map((e) => (e.id === data.id ? updated : e)));
+      try {
+        const updated = await api.updateEvent(data.id, data);
+        setEvents((prev) => prev.map((e) => (e.id === data.id ? updated : e)));
+      } catch (e) {
+        console.error("Erro ao actualizar evento:", e);
+        await loadData();
+      }
     } else {
-      const created = await api.createEvent(data);
-      setEvents((prev) => [...prev.filter((e) => e.id !== created.id), created]);
+      try {
+        const created = await api.createEvent(data);
+        setEvents((prev) => [...prev, created]);
+      } catch (e) {
+        console.error("Erro ao criar evento:", e);
+        await loadData();
+      }
     }
-    window.dispatchEvent(new CustomEvent("crm:data-changed"));
   };
 
   const handleDeleteEvent = async (id: string) => {
     setEvents((prev) => prev.filter((e) => e.id !== id));
-    await api.deleteEvent(id);
-    window.dispatchEvent(new CustomEvent("crm:data-changed"));
+    try {
+      await api.deleteEvent(id);
+    } catch (e) {
+      console.error("Erro ao eliminar evento:", e);
+      await loadData();
+    }
   };
 
   return (
@@ -198,6 +233,7 @@ export function CRMShell({ children }: { children: ReactNode }) {
         tasks,
         events,
         notes,
+        isLoading,
         refreshData: loadData,
         toggleTask,
         deleteTask,

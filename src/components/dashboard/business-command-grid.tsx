@@ -168,7 +168,7 @@ function QuickAddBar({
   bizId: string;
   buttonBg: string;
 }) {
-  const { openNewTaskModal } = useCRM();
+  const { refreshData } = useCRM();
   const [isOpen, setIsOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [saving, setSaving] = useState(false);
@@ -176,11 +176,22 @@ function QuickAddBar({
   const handleAdd = async () => {
     if (!title.trim() || saving) return;
     setSaving(true);
+    const taskTitle = title.trim();
+    setTitle("");
+    setIsOpen(false);
     try {
-      // Abre o modal pre-preenchido com o titulo e negocio — garante save via CRMShell
-      openNewTaskModal(bizId);
-      setTitle("");
-      setIsOpen(false);
+      await import("@/lib/api-client").then(({ api }) =>
+        api.createTask({
+          title: taskTitle,
+          business_id: bizId,
+          priority: "MEDIUM",
+          status: "TODO",
+        })
+      );
+      // Refresca dados do servidor para mostrar a tarefa nova
+      await refreshData();
+    } catch (e) {
+      console.error("Erro ao criar tarefa rapida:", e);
     } finally {
       setSaving(false);
     }
