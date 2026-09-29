@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Note, Business } from "@/lib/types";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
@@ -8,6 +8,7 @@ import {
   Search, Plus, Trash2, FileText, Save,
   Bold, Italic, List, CheckSquare, Heading,
   Clock, Layers, Globe, PanelLeftClose, PanelLeftOpen,
+  ArrowLeft, Folder, Edit3,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -36,15 +37,38 @@ export function NoteEditor({
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [isCategoryDrawerOpen, setIsCategoryDrawerOpen] = useState(true);
+
+  // Mobile mode: "NOTE" (default, starts directly with note), "LIST" (notes list), "FOLDERS" (categories)
+  const [mobileTab, setMobileTab] = useState<"NOTE" | "LIST" | "FOLDERS">("NOTE");
+
   const [activeNoteId, setActiveNoteId] = useState<string | null>(
     notes[0]?.id ?? null
   );
 
-  const [editingTitle, setEditingTitle] = useState("");
-  const [editingContent, setEditingContent] = useState("");
-  const [editingBizId, setEditingBizId] = useState<string | null>(null);
+  const [editingTitle, setEditingTitle] = useState(notes[0]?.title ?? "");
+  const [editingContent, setEditingContent] = useState(notes[0]?.content ?? "");
+  const [editingBizId, setEditingBizId] = useState<string | null>(
+    notes[0]?.business_id ?? null
+  );
   const [isSaving, setIsSaving] = useState(false);
-  const [isCreatingNew, setIsCreatingNew] = useState(false);
+  const [isCreatingNew, setIsCreatingNew] = useState(notes.length === 0);
+
+  // Update if active note changes from outside
+  useEffect(() => {
+    if (activeNoteId && !isCreatingNew) {
+      const found = notes.find((n) => n.id === activeNoteId);
+      if (found) {
+        setEditingTitle(found.title);
+        setEditingContent(found.content);
+        setEditingBizId(found.business_id ?? null);
+      }
+    } else if (notes.length > 0 && !activeNoteId && !isCreatingNew) {
+      setActiveNoteId(notes[0].id);
+      setEditingTitle(notes[0].title);
+      setEditingContent(notes[0].content);
+      setEditingBizId(notes[0].business_id ?? null);
+    }
+  }, [activeNoteId, notes, isCreatingNew]);
 
   // Filtrar notas
   const filteredNotes = notes.filter((n) => {
@@ -76,6 +100,7 @@ export function NoteEditor({
     setEditingTitle(note.title);
     setEditingContent(note.content);
     setEditingBizId(note.business_id ?? null);
+    setMobileTab("NOTE"); // On mobile, immediately open the note
   };
 
   const handleStartNewNote = () => {
@@ -88,6 +113,7 @@ export function NoteEditor({
         ? selectedCategory
         : null
     );
+    setMobileTab("NOTE"); // On mobile, immediately jump into writing
   };
 
   const handleSave = async () => {
@@ -136,30 +162,71 @@ export function NoteEditor({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col md:flex-row h-[780px] text-slate-900 relative">
-      {/* Executive Multi-color Accent Line */}
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col md:flex-row min-h-[640px] md:h-[780px] text-slate-900 relative w-full max-w-full">
+      {/* Executive Accent Line */}
       <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-blue-600 via-amber-500 via-purple-600 to-indigo-600 absolute top-0 left-0 z-10" />
 
-      {/* 1. Painel Lateral de Categorias & Negócios */}
+      {/* ─── MOBILE NAVIGATION SWITCHER (Só visível em telas pequenas) ─── */}
+      <div className="flex md:hidden items-center justify-between p-2 border-b border-slate-200 bg-slate-50 gap-1 pt-3.5">
+        <button
+          onClick={() => setMobileTab("NOTE")}
+          className={cn(
+            "flex-1 py-1.5 px-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5",
+            mobileTab === "NOTE"
+              ? "bg-slate-900 text-white shadow-xs"
+              : "text-slate-600 hover:text-slate-900"
+          )}
+        >
+          <Edit3 className="w-3.5 h-3.5 text-teal-400" />
+          <span className="truncate">{editingTitle.trim() ? editingTitle.slice(0, 15) : "Nota"}</span>
+        </button>
+
+        <button
+          onClick={() => setMobileTab("LIST")}
+          className={cn(
+            "flex-1 py-1.5 px-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5",
+            mobileTab === "LIST"
+              ? "bg-slate-900 text-white shadow-xs"
+              : "text-slate-600 hover:text-slate-900"
+          )}
+        >
+          <FileText className="w-3.5 h-3.5" />
+          <span>Notas ({filteredNotes.length})</span>
+        </button>
+
+        <button
+          onClick={() => setMobileTab("FOLDERS")}
+          className={cn(
+            "py-1.5 px-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1",
+            mobileTab === "FOLDERS"
+              ? "bg-slate-900 text-white shadow-xs"
+              : "text-slate-600 hover:text-slate-900"
+          )}
+        >
+          <Folder className="w-3.5 h-3.5 text-amber-500" />
+          <span>Pastas</span>
+        </button>
+      </div>
+
+      {/* ─── 1. Painel de Categorias & Negócios (Pastas) ─── */}
       <div
         className={cn(
-          "flex flex-col transition-all duration-200 ease-in-out shrink-0 border-r border-slate-200 bg-slate-50/70 pt-2",
-          isCategoryDrawerOpen ? "w-full md:w-60" : "w-14"
+          "flex-col transition-all duration-200 ease-in-out shrink-0 border-r border-slate-200 bg-slate-50/70 pt-2",
+          // Em desktop respeita o drawer; em mobile só aparece se mobileTab === "FOLDERS"
+          "hidden md:flex",
+          mobileTab === "FOLDERS" && "flex w-full md:w-60",
+          mobileTab !== "FOLDERS" && (isCategoryDrawerOpen ? "md:w-60" : "md:w-14")
         )}
       >
         <div className="p-3.5 flex items-center justify-between border-b border-slate-200">
-          {isCategoryDrawerOpen ? (
-            <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-800">
-              <Layers className="w-4 h-4 text-teal-600" />
-              <span>Frentes & Pastas</span>
-            </div>
-          ) : (
-            <Layers className="w-4 h-4 text-teal-600 mx-auto" />
-          )}
+          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-800">
+            <Layers className="w-4 h-4 text-teal-600" />
+            <span>Frentes & Pastas</span>
+          </div>
 
           <button
             onClick={() => setIsCategoryDrawerOpen(!isCategoryDrawerOpen)}
-            className="p-1 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer touch-manipulation"
+            className="p-1 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-colors hidden md:block cursor-pointer touch-manipulation"
             title={isCategoryDrawerOpen ? "Recolher painel" : "Expandir painel"}
           >
             {isCategoryDrawerOpen ? (
@@ -174,56 +241,56 @@ export function NoteEditor({
         <div className="p-2 space-y-1 flex-1 overflow-y-auto">
           {/* Todas */}
           <button
-            onClick={() => setSelectedCategory("ALL")}
+            onClick={() => {
+              setSelectedCategory("ALL");
+              setMobileTab("LIST");
+            }}
             className={cn(
               "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer touch-manipulation",
               selectedCategory === "ALL"
                 ? "bg-slate-900 text-white shadow-xs"
                 : "text-slate-700 hover:text-slate-900 hover:bg-slate-100"
             )}
-            title="Todas as Notas"
           >
             <div className="flex items-center gap-2.5 truncate">
               <FileText className="w-4 h-4 shrink-0 text-teal-400" />
-              {isCategoryDrawerOpen && <span className="truncate">Todas as Notas</span>}
+              <span>Todas as Notas</span>
             </div>
-            {isCategoryDrawerOpen && (
-              <span className={cn(
-                "text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold",
-                selectedCategory === "ALL" ? "bg-slate-800 text-slate-200" : "bg-white text-slate-600 border border-slate-200"
-              )}>
-                {getCategoryCount("ALL")}
-              </span>
-            )}
+            <span className={cn(
+              "text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold",
+              selectedCategory === "ALL" ? "bg-slate-800 text-slate-200" : "bg-white text-slate-600 border border-slate-200"
+            )}>
+              {getCategoryCount("ALL")}
+            </span>
           </button>
 
           {/* Globais / Inbox */}
           <button
-            onClick={() => setSelectedCategory("GLOBAL")}
+            onClick={() => {
+              setSelectedCategory("GLOBAL");
+              setMobileTab("LIST");
+            }}
             className={cn(
               "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer touch-manipulation",
               selectedCategory === "GLOBAL"
                 ? "bg-slate-900 text-white shadow-xs"
                 : "text-slate-700 hover:text-slate-900 hover:bg-slate-100"
             )}
-            title="Inbox Global & Brain Dump"
           >
             <div className="flex items-center gap-2.5 truncate">
               <Globe className="w-4 h-4 shrink-0 text-cyan-400" />
-              {isCategoryDrawerOpen && <span className="truncate">Inbox & Geral</span>}
+              <span>Inbox & Geral</span>
             </div>
-            {isCategoryDrawerOpen && (
-              <span className={cn(
-                "text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold",
-                selectedCategory === "GLOBAL" ? "bg-slate-800 text-slate-200" : "bg-white text-slate-600 border border-slate-200"
-              )}>
-                {getCategoryCount("GLOBAL")}
-              </span>
-            )}
+            <span className={cn(
+              "text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold",
+              selectedCategory === "GLOBAL" ? "bg-slate-800 text-slate-200" : "bg-white text-slate-600 border border-slate-200"
+            )}>
+              {getCategoryCount("GLOBAL")}
+            </span>
           </button>
 
           {/* Business categories */}
-          {businesses.length > 0 && isCategoryDrawerOpen && (
+          {businesses.length > 0 && (
             <div className="pt-3 pb-1 px-3 text-[10px] font-black uppercase tracking-wider text-slate-400">
               Por Negócio
             </div>
@@ -235,43 +302,48 @@ export function NoteEditor({
             return (
               <button
                 key={b.id}
-                onClick={() => setSelectedCategory(b.id)}
+                onClick={() => {
+                  setSelectedCategory(b.id);
+                  setMobileTab("LIST");
+                }}
                 className={cn(
                   "w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer touch-manipulation",
                   isSelected
                     ? "bg-white text-slate-900 border border-slate-300 shadow-xs"
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80"
                 )}
-                title={b.name}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
                     className="w-2.5 h-2.5 rounded-full shrink-0 shadow-2xs"
                     style={{ backgroundColor: b.color_code }}
                   />
-                  {isCategoryDrawerOpen && (
-                    <span className="truncate">{b.name.split("—")[0].trim()}</span>
-                  )}
+                  <span className="truncate">{b.name.split("—")[0].trim()}</span>
                 </div>
-                {isCategoryDrawerOpen && (
-                  <span
-                    className="text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold shrink-0"
-                    style={{
-                      backgroundColor: `${b.color_code}15`,
-                      color: b.color_code,
-                    }}
-                  >
-                    {count}
-                  </span>
-                )}
+                <span
+                  className="text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold shrink-0"
+                  style={{
+                    backgroundColor: `${b.color_code}15`,
+                    color: b.color_code,
+                  }}
+                >
+                  {count}
+                </span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* 2. Coluna Central: Lista de Notas */}
-      <div className="w-full md:w-80 flex flex-col h-full border-r border-slate-200 bg-white pt-2">
+      {/* ─── 2. Coluna Central: Lista de Notas ─── */}
+      <div
+        className={cn(
+          "w-full md:w-80 flex-col h-full border-r border-slate-200 bg-white pt-2",
+          // Em mobile só aparece se mobileTab === "LIST"
+          "hidden md:flex",
+          mobileTab === "LIST" && "flex"
+        )}
+      >
         <div className="p-3.5 space-y-2 border-b border-slate-200 bg-slate-50/50">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
@@ -302,7 +374,12 @@ export function NoteEditor({
             <div className="p-8 text-center text-xs text-slate-500">
               <FileText className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-400" />
               <p className="font-bold text-slate-800">Nenhuma nota encontrada.</p>
-              <p className="text-[11px] mt-1 text-slate-400">Clica em "Nova" para redigir uma ideia.</p>
+              <button
+                onClick={handleStartNewNote}
+                className="mt-2 text-xs font-bold text-teal-700 hover:underline"
+              >
+                + Criar primeira nota
+              </button>
             </div>
           ) : (
             filteredNotes.map((note) => {
@@ -366,10 +443,17 @@ export function NoteEditor({
         </div>
       </div>
 
-      {/* 3. Coluna Direita: Editor */}
-      <div className="flex-1 flex flex-col h-full bg-white pt-2">
+      {/* ─── 3. Coluna Direita: Editor de Nota (COMEÇA AQUI EM MOBILE) ─── */}
+      <div
+        className={cn(
+          "flex-1 flex-col h-full bg-white pt-2",
+          // Em mobile só aparece se mobileTab === "NOTE"
+          "hidden md:flex",
+          mobileTab === "NOTE" && "flex"
+        )}
+      >
         {/* Editor Toolbar */}
-        <div className="p-3 flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/50 flex-wrap">
+        <div className="p-3 flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/50 flex-wrap">
           <div className="flex items-center gap-1">
             <button
               onClick={() => insertMarkdown("### ")}
@@ -386,23 +470,9 @@ export function NoteEditor({
               <Bold className="w-4 h-4" />
             </button>
             <button
-              onClick={() => insertMarkdown("*", "*")}
-              className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 transition-colors"
-              title="Itálico"
-            >
-              <Italic className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => insertMarkdown("\n- ")}
-              className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 transition-colors"
-              title="Lista de Pontos"
-            >
-              <List className="w-4 h-4" />
-            </button>
-            <button
               onClick={() => insertMarkdown("\n- [ ] ")}
               className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 transition-colors"
-              title="Checklist de Tarefas"
+              title="Checklist"
             >
               <CheckSquare className="w-4 h-4" />
             </button>
@@ -413,9 +483,9 @@ export function NoteEditor({
             <select
               value={editingBizId || ""}
               onChange={(e) => setEditingBizId(e.target.value || null)}
-              className="h-8.5 px-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 focus:outline-none focus:border-slate-800 cursor-pointer"
+              className="h-8.5 px-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 focus:outline-none focus:border-slate-800 cursor-pointer max-w-[130px] sm:max-w-none truncate"
             >
-              <option value="">Geral / Sem Negócio</option>
+              <option value="">Geral / Inbox</option>
               {businesses.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name.split("—")[0].trim()}
@@ -436,7 +506,7 @@ export function NoteEditor({
             <button
               onClick={handleSave}
               disabled={isSaving}
-              className="h-8.5 px-4 rounded-xl text-xs font-black flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white shadow-xs disabled:opacity-50 transition-colors cursor-pointer touch-manipulation"
+              className="h-8.5 px-3.5 sm:px-4 rounded-xl text-xs font-black flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white shadow-xs disabled:opacity-50 transition-colors cursor-pointer touch-manipulation"
             >
               <Save className="w-3.5 h-3.5 text-emerald-400 stroke-[3]" />
               <span>{isSaving ? "A guardar..." : "Guardar"}</span>
@@ -445,21 +515,17 @@ export function NoteEditor({
         </div>
 
         {/* Note Content Inputs */}
-        <div className="p-5 sm:p-7 flex-1 flex flex-col space-y-4 overflow-y-auto bg-white">
+        <div className="p-4 sm:p-7 flex-1 flex flex-col space-y-3 sm:space-y-4 overflow-y-auto bg-white">
           <input
             type="text"
-            placeholder="Título da Nota ou Guião..."
+            placeholder="Título da Nota..."
             value={editingTitle}
             onChange={(e) => setEditingTitle(e.target.value)}
-            className="w-full text-xl sm:text-2xl font-black bg-transparent border-none focus:outline-none tracking-tight text-slate-900 placeholder:text-slate-400"
+            className="w-full text-lg sm:text-2xl font-black bg-transparent border-none focus:outline-none tracking-tight text-slate-900 placeholder:text-slate-400"
           />
 
           {activeNote && !isCreatingNew && (
-            <div className="flex items-center gap-4 text-xs font-medium pb-3 border-b border-slate-100 text-slate-400">
-              <span>
-                Criada: {format(new Date(activeNote.created_at), "dd/MM/yyyy HH:mm")}
-              </span>
-              <span>•</span>
+            <div className="flex items-center gap-3 text-[11px] font-medium pb-2 border-b border-slate-100 text-slate-400">
               <span>
                 Última edição: {format(new Date(activeNote.updated_at), "dd/MM/yyyy HH:mm")}
               </span>
@@ -468,10 +534,10 @@ export function NoteEditor({
 
           <textarea
             id="note-content-area"
-            placeholder="Escreve aqui notas executivas, guiões WhatsApp, orçamentos, fornecedores LGS ou estratégias fiscais..."
+            placeholder="Escreve aqui a tua nota, guião WhatsApp, fornecedores ou estratégias..."
             value={editingContent}
             onChange={(e) => setEditingContent(e.target.value)}
-            className="w-full flex-1 bg-transparent border-none text-sm focus:outline-none resize-none leading-relaxed text-slate-800 placeholder:text-slate-400 font-sans"
+            className="w-full flex-1 bg-transparent border-none text-xs sm:text-sm focus:outline-none resize-none leading-relaxed text-slate-800 placeholder:text-slate-400 font-sans min-h-[300px]"
           />
         </div>
       </div>

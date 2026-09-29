@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Task, Business } from "@/lib/types";
 import { PRIORITY_STYLES, STATUS_LABELS } from "@/lib/constants";
-import { isTaskDueToday, isTaskOverdue } from "@/lib/task-utils";
+import { isTaskDueToday, isTaskOverdue, sortTasksByPriorityAndDueDate } from "@/lib/task-utils";
 import { format, isTomorrow } from "date-fns";
 import { pt } from "date-fns/locale";
 import {
@@ -49,7 +49,9 @@ export function GlobalTaskList({
   const [showDone, setShowDone] = useState(false);
   const [activeMenuTaskId, setActiveMenuTaskId] = useState<string | null>(null);
 
-  const filteredTasks = tasks.filter((t) => {
+  const sortedTasks = sortTasksByPriorityAndDueDate(tasks);
+
+  const filteredTasks = sortedTasks.filter((t) => {
     if (!showDone && t.status === "DONE") return false;
     if (selectedBusiness !== "ALL" && t.business_id !== selectedBusiness) return false;
 

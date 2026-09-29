@@ -6,7 +6,7 @@ import { GlobalTaskList } from "@/components/dashboard/global-task-list";
 import { NoteEditor } from "@/components/notes/note-editor";
 import { useCRM } from "@/components/layout/crm-shell";
 import { Task, Note, Event, WeeklyProgress, Business, TaskStatus } from "@/lib/types";
-import { calculateWeeklyProgress } from "@/lib/task-utils";
+import { calculateWeeklyProgress, sortTasksByPriorityAndDueDate } from "@/lib/task-utils";
 import { api } from "@/lib/api-client";
 import { PRIORITY_STYLES, EVENT_TYPE_LABELS, PRECONFIGURED_BUSINESSES } from "@/lib/constants";
 import {
@@ -54,7 +54,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
   } = useCRM();
 
   const currentBusiness = businesses.find((b) => b.id === id) || initialBusiness;
-  const tasks = globalTasks.filter((t) => t.business_id === id);
+  const tasks = sortTasksByPriorityAndDueDate(globalTasks.filter((t) => t.business_id === id));
   const events = globalEvents.filter((e) => e.business_id === id);
   const notes = globalNotes.filter((n) => n.business_id === id);
   const progress = calculateWeeklyProgress(tasks);
@@ -64,7 +64,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
   const [newProjectName, setNewProjectName] = useState("");
   const [newProjectStatus, setNewProjectStatus] = useState("");
   const [newProjectValue, setNewProjectValue] = useState("");
-  const [activeTab, setActiveTab] = useState<"OVERVIEW" | "PROJECTS" | "ALL_TASKS" | "NOTES" | "AGENDA">("OVERVIEW");
+  const [activeTab, setActiveTab] = useState<"ALL_TASKS" | "PROJECTS" | "NOTES" | "AGENDA">("ALL_TASKS");
 
   const handleToggleTaskStatus = (task: Task) => toggleTask(task);
   const handleDeleteTask = (taskId: string) => deleteTask(taskId);
@@ -281,26 +281,35 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
         </div>
 
         {/* Tab Controls */}
-        <div className="flex items-center gap-2 border-b border-[#e2e8f0] pb-1 overflow-x-auto">
+        <div className="flex items-center gap-2 border-b border-slate-200 pb-1 overflow-x-auto">
           <button
-            onClick={() => setActiveTab("OVERVIEW")}
+            onClick={() => setActiveTab("ALL_TASKS")}
+            style={{
+              borderColor: activeTab === "ALL_TASKS" ? bizColor : "transparent",
+              color: activeTab === "ALL_TASKS" ? bizColor : undefined,
+            }}
             className={cn(
-              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0",
-              activeTab === "OVERVIEW"
-                ? "border-[#0d9488] text-[#0d9488]"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5 cursor-pointer touch-manipulation",
+              activeTab === "ALL_TASKS"
+                ? "font-black"
+                : "text-slate-500 hover:text-slate-900"
             )}
           >
-            Visão Geral Estratégica
+            <CheckSquare className="w-3.5 h-3.5" />
+            <span>Tarefas ({pendingTasks.length})</span>
           </button>
 
           <button
             onClick={() => setActiveTab("PROJECTS")}
+            style={{
+              borderColor: activeTab === "PROJECTS" ? bizColor : "transparent",
+              color: activeTab === "PROJECTS" ? bizColor : undefined,
+            }}
             className={cn(
-              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5",
+              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5 cursor-pointer touch-manipulation",
               activeTab === "PROJECTS"
-                ? "border-[#0d9488] text-[#0d9488]"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "font-black"
+                : "text-slate-500 hover:text-slate-900"
             )}
           >
             <FolderGit2 className="w-3.5 h-3.5" />
@@ -312,25 +321,16 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
           </button>
 
           <button
-            onClick={() => setActiveTab("ALL_TASKS")}
-            className={cn(
-              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5",
-              activeTab === "ALL_TASKS"
-                ? "border-[#0d9488] text-[#0d9488]"
-                : "border-transparent text-slate-500 hover:text-slate-900"
-            )}
-          >
-            <CheckSquare className="w-3.5 h-3.5" />
-            <span>Tarefas ({pendingTasks.length})</span>
-          </button>
-
-          <button
             onClick={() => setActiveTab("NOTES")}
+            style={{
+              borderColor: activeTab === "NOTES" ? bizColor : "transparent",
+              color: activeTab === "NOTES" ? bizColor : undefined,
+            }}
             className={cn(
-              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5",
+              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5 cursor-pointer touch-manipulation",
               activeTab === "NOTES"
-                ? "border-[#0d9488] text-[#0d9488]"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "font-black"
+                : "text-slate-500 hover:text-slate-900"
             )}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -339,11 +339,15 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
 
           <button
             onClick={() => setActiveTab("AGENDA")}
+            style={{
+              borderColor: activeTab === "AGENDA" ? bizColor : "transparent",
+              color: activeTab === "AGENDA" ? bizColor : undefined,
+            }}
             className={cn(
-              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5",
+              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5 cursor-pointer touch-manipulation",
               activeTab === "AGENDA"
-                ? "border-[#0d9488] text-[#0d9488]"
-                : "border-transparent text-slate-500 hover:text-slate-900"
+                ? "font-black"
+                : "text-slate-500 hover:text-slate-900"
             )}
           >
             <Calendar className="w-3.5 h-3.5" />
@@ -352,147 +356,17 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
         </div>
 
         {/* Tab Content */}
-        {activeTab === "OVERVIEW" ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-            <div className="lg:col-span-2 space-y-4">
-              <GlobalTaskList
-                tasks={tasks}
-                businesses={businesses}
-                onToggleStatus={handleToggleTaskStatus}
-                onEditTask={openEditTaskModal}
-                onDeleteTask={handleDeleteTask}
-                hideBusinessFilter={true}
-                activeBusinessId={id}
-                hideHeader={true}
-              />
-            </div>
-
-            <div className="lg:col-span-1 space-y-5">
-              {/* Projetos Abertos / Obras Card */}
-              <div className="bg-white rounded-xl p-5 border border-[#e2e8f0] shadow-xs space-y-3">
-                <div className="flex items-center justify-between pb-3.5 border-b border-[#e2e8f0]">
-                  <div className="flex items-center gap-2">
-                    <FolderGit2 className="w-4 h-4 text-[#0d9488]" />
-                    <h3 className="text-sm font-bold text-slate-900">
-                      {id === "biz-construcao" ? "Obras em Curso" : "Projetos & Oportunidades"}
-                    </h3>
-                  </div>
-                  <button
-                    onClick={() => setActiveTab("PROJECTS")}
-                    className="text-xs font-bold text-[#0d9488] hover:underline"
-                  >
-                    Ver Todos ({bizProjects.length})
-                  </button>
-                </div>
-
-                <div className="space-y-2">
-                  {bizProjects.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic py-2">Nenhum projeto em curso.</p>
-                  ) : (
-                    bizProjects.slice(0, 3).map((p) => (
-                      <div key={p.id} className="p-3 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] space-y-1">
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-bold text-slate-900 truncate">{p.name}</span>
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold border bg-[#f0fdfa] text-[#0d9488] border-[#99f6e4]">
-                            {p.status}
-                          </span>
-                        </div>
-                        {p.estimatedValue && (
-                          <div className="text-[11px] font-semibold text-[#0d9488]">
-                            {p.estimatedValue}
-                          </div>
-                        )}
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-
-              {/* Compromissos Card */}
-              <div className="bg-white rounded-xl p-5 border border-[#e2e8f0] shadow-xs">
-                <div className="flex items-center justify-between pb-3.5 border-b border-[#e2e8f0]">
-                  <div className="flex items-center gap-2">
-                    <CalendarDays className="w-4 h-4 text-[#0d9488]" />
-                    <h3 className="text-sm font-bold text-slate-900">
-                      Compromissos ({bizName})
-                    </h3>
-                  </div>
-                  <button
-                    onClick={() => openNewEventModal()}
-                    className="p-1 text-[#0d9488] hover:text-[#0f766e]"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="py-3 space-y-2.5">
-                  {events.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic py-4 text-center">
-                      Nenhum evento agendado para este negócio.
-                    </p>
-                  ) : (
-                    events.slice(0, 3).map((e) => (
-                      <div
-                        key={e.id}
-                        className="p-3 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] space-y-1"
-                      >
-                        <div className="text-xs font-bold text-slate-900">{e.title}</div>
-                        <div className="flex items-center gap-2 text-[11px] text-slate-500">
-                          <Clock className="w-3 h-3 text-[#0d9488]" />
-                          <span>{format(new Date(e.date), "dd MMM")}</span>
-                          <span>•</span>
-                          <span>{e.start_time || "Dia todo"}</span>
-                          <span>•</span>
-                          <span>{EVENT_TYPE_LABELS[e.type] || e.type}</span>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-
-              {/* Base de Conhecimento Card */}
-              <div className="bg-white rounded-xl p-5 border border-[#e2e8f0] shadow-xs">
-                <div className="flex items-center justify-between pb-3.5 border-b border-[#e2e8f0]">
-                  <div className="flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-[#0d9488]" />
-                    <h3 className="text-sm font-bold text-slate-900">
-                      Conhecimento & Recursos
-                    </h3>
-                  </div>
-                  <button
-                    onClick={() => setActiveTab("NOTES")}
-                    className="text-xs font-bold text-[#0d9488] hover:underline"
-                  >
-                    Ver Todas
-                  </button>
-                </div>
-
-                <div className="py-3 space-y-2.5">
-                  {notes.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic py-4 text-center">
-                      Nenhuma nota vinculada a este negócio.
-                    </p>
-                  ) : (
-                    notes.slice(0, 3).map((n) => (
-                      <div
-                        key={n.id}
-                        onClick={() => setActiveTab("NOTES")}
-                        className="p-3 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] cursor-pointer hover:border-[#0d9488]/50 transition-colors"
-                      >
-                        <div className="text-xs font-bold text-slate-900 truncate">
-                          {n.title}
-                        </div>
-                        <p className="text-xs text-slate-500 line-clamp-2 mt-1">
-                          {(n.content || "").replace(/[#*`-]/g, "")}
-                        </p>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
+        {activeTab === "ALL_TASKS" ? (
+          <GlobalTaskList
+            tasks={tasks}
+            businesses={businesses}
+            onToggleStatus={handleToggleTaskStatus}
+            onEditTask={openEditTaskModal}
+            onDeleteTask={handleDeleteTask}
+            hideBusinessFilter={true}
+            activeBusinessId={id}
+            hideHeader={true}
+          />
         ) : activeTab === "PROJECTS" ? (
           <div className="bg-white rounded-xl p-6 space-y-6 border border-[#e2e8f0] shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e2e8f0]">
@@ -623,17 +497,6 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
               ))}
             </div>
           </div>
-        ) : activeTab === "ALL_TASKS" ? (
-          <GlobalTaskList
-            tasks={tasks}
-            businesses={businesses}
-            onToggleStatus={handleToggleTaskStatus}
-            onEditTask={openEditTaskModal}
-            onDeleteTask={handleDeleteTask}
-            hideBusinessFilter={true}
-            activeBusinessId={id}
-            hideHeader={true}
-          />
         ) : activeTab === "NOTES" ? (
           <NoteEditor
             notes={notes}

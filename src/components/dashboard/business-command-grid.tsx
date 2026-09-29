@@ -2,7 +2,7 @@
 
 import { Task, Business, Note, Event } from "@/lib/types";
 import { PRIORITY_STYLES } from "@/lib/constants";
-import { isTaskDueToday, isTaskOverdue } from "@/lib/task-utils";
+import { isTaskDueToday, isTaskOverdue, sortTasksByPriorityAndDueDate } from "@/lib/task-utils";
 import {
   INITIAL_OPEN_PROJECTS,
   OpenProject,
@@ -455,7 +455,7 @@ export function BusinessCommandGrid({
             const BizIcon = getIcon(biz.name);
             const shortName = getShortName(biz.name);
             const bizTasks = tasks.filter((t) => t.business_id === biz.id);
-            const pendingTasks = bizTasks.filter((t) => t.status !== "DONE");
+            const pendingTasks = sortTasksByPriorityAndDueDate(bizTasks.filter((t) => t.status !== "DONE"));
             const topTasks = pendingTasks.slice(0, 3);
             const externalCrm = BUSINESS_EXTERNAL_CRM_LINKS[biz.id];
 
@@ -541,7 +541,7 @@ export function BusinessCommandGrid({
             const BizIcon = getIcon(biz.name);
             const shortName = getShortName(biz.name);
             const bizTasks = tasks.filter((t) => t.business_id === biz.id);
-            const pendingTasks = bizTasks.filter((t) => t.status !== "DONE");
+            const pendingTasks = sortTasksByPriorityAndDueDate(bizTasks.filter((t) => t.status !== "DONE"));
             const externalCrm = BUSINESS_EXTERNAL_CRM_LINKS[biz.id];
 
             return (
@@ -614,9 +614,9 @@ export function BusinessCommandGrid({
           const BizIcon = getIcon(biz.name);
           const bizTasks = tasks.filter((t) => t.business_id === biz.id);
           const doneTasks = bizTasks.filter((t) => t.status === "DONE");
-          const pendingTasks = bizTasks.filter((t) => t.status !== "DONE");
+          const pendingTasks = sortTasksByPriorityAndDueDate(bizTasks.filter((t) => t.status !== "DONE"));
           const isDoneVisible = showDone[biz.id] ?? false;
-          const displayed = isDoneVisible ? bizTasks : pendingTasks;
+          const displayed = isDoneVisible ? sortTasksByPriorityAndDueDate(bizTasks) : pendingTasks;
           const externalCrm = BUSINESS_EXTERNAL_CRM_LINKS[biz.id];
           const bizProjects = openProjects.filter((p) => p.businessId === biz.id);
 

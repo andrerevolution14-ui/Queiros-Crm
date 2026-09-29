@@ -10,7 +10,7 @@ import {
   Clock, AlertCircle, Layers, CheckSquare, Zap, Flame,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { isTaskDueToday, isTaskOverdue } from "@/lib/task-utils";
+import { isTaskDueToday, isTaskOverdue, sortTasksByPriorityAndDueDate } from "@/lib/task-utils";
 import { format, isTomorrow } from "date-fns";
 import { pt } from "date-fns/locale";
 
@@ -41,7 +41,10 @@ export default function TasksPage() {
   const handleToggle = (task: Task) => toggleTask(task);
   const handleDelete = (id: string) => deleteTask(id);
 
-  const filtered = tasks
+  // Ordenação estrita: prioridade mais alta primeiro (Urgente -> Alta -> Média -> Baixa)
+  const sortedTasks = sortTasksByPriorityAndDueDate(tasks);
+
+  const filtered = sortedTasks
     .filter((t) => filterBizId === "ALL" || t.business_id === filterBizId)
     .filter((t) => !search || t.title.toLowerCase().includes(search.toLowerCase()));
 
