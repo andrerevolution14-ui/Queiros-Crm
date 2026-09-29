@@ -39,92 +39,35 @@ interface BusinessClientViewProps {
 }
 
 export function BusinessClientView({ id, initialBusiness }: BusinessClientViewProps) {
-  const { businesses, openNewTaskModal, openEditTaskModal, openNewEventModal, openMobileMenu, onOpenCommandBar } = useCRM();
+  const {
+    businesses,
+    tasks: globalTasks,
+    events: globalEvents,
+    notes: globalNotes,
+    toggleTask,
+    deleteTask,
+    openNewTaskModal,
+    openEditTaskModal,
+    openNewEventModal,
+    openMobileMenu,
+    onOpenCommandBar,
+  } = useCRM();
 
-  const [currentBusiness, setCurrentBusiness] = useState<Business | null>(initialBusiness);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [notes, setNotes] = useState<Note[]>([]);
-  const [events, setEvents] = useState<Event[]>([]);
+  const currentBusiness = businesses.find((b) => b.id === id) || initialBusiness;
+  const tasks = globalTasks.filter((t) => t.business_id === id);
+  const events = globalEvents.filter((e) => e.business_id === id);
+  const notes = globalNotes.filter((n) => n.business_id === id);
+  const progress = calculateWeeklyProgress(tasks);
+
   const [openProjects, setOpenProjects] = useState<OpenProject[]>(INITIAL_OPEN_PROJECTS);
   const [isAddingProject, setIsAddingProject] = useState(false);
   const [newProjectName, setNewProjectName] = useState("");
   const [newProjectStatus, setNewProjectStatus] = useState("");
   const [newProjectValue, setNewProjectValue] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"OVERVIEW" | "PROJECTS" | "ALL_TASKS" | "NOTES" | "AGENDA">("OVERVIEW");
 
-  const [progress, setProgress] = useState<WeeklyProgress>({
-    total: 0,
-    completed: 0,
-    inProgress: 0,
-    percentage: 0,
-    urgentsRemaining: 0,
-    streakDays: 0,
-    xpPoints: 0,
-    level: 1,
-  });
-
-  const loadBusinessData = useCallback(async () => {
-    try {
-      const [fetchedTasks, fetchedNotes, fetchedEvents] = await Promise.all([
-        api.getTasks({ business_id: id }),
-        api.getNotes({ business_id: id }),
-        api.getEvents(),
-      ]);
-
-      const bizEvents = fetchedEvents.filter((e) => e.business_id === id);
-      setTasks(fetchedTasks);
-      setNotes(fetchedNotes);
-      setEvents(bizEvents);
-      setProgress(calculateWeeklyProgress(fetchedTasks));
-    } catch (e) {
-      console.error("Erro ao carregar dados do negócio:", e);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [id]);
-
-  useEffect(() => {
-    const biz = businesses.find((b) => b.id === id);
-    if (biz) {
-      setCurrentBusiness(biz);
-    } else if (initialBusiness) {
-      setCurrentBusiness(initialBusiness);
-    }
-    loadBusinessData();
-
-    const handleDataChange = () => loadBusinessData();
-    window.addEventListener("crm:data-changed", handleDataChange);
-    return () => window.removeEventListener("crm:data-changed", handleDataChange);
-  }, [businesses, id, initialBusiness, loadBusinessData]);
-
-  // 1-click toggle: TODO ↔ DONE
-  const handleToggleTaskStatus = async (task: Task) => {
-    const nextStatus: TaskStatus = task.status === "DONE" ? "TODO" : "DONE";
-
-    const updatedTasks = tasks.map((t) =>
-      t.id === task.id ? { ...t, status: nextStatus } : t
-    );
-    setTasks(updatedTasks);
-    setProgress(calculateWeeklyProgress(updatedTasks));
-
-    try {
-      await api.updateTask(task.id, { status: nextStatus });
-      window.dispatchEvent(new CustomEvent("crm:data-changed"));
-    } catch {
-      loadBusinessData();
-    }
-  };
-
-  const handleDeleteTask = async (taskId: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== taskId));
-    try {
-      await api.deleteTask(taskId);
-      window.dispatchEvent(new CustomEvent("crm:data-changed"));
-    } catch {
-      loadBusinessData();
-    }
-  };
+  const handleToggleTaskStatus = (task: Task) => toggleTask(task);
+  const handleDeleteTask = (taskId: string) => deleteTask(taskId);
 
   const handleSaveNote = async (data: {
     id?: string;
@@ -141,12 +84,12 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
         business_id: id,
       });
     }
-    await loadBusinessData();
+    window.dispatchEvent(new CustomEvent("crm:data-changed"));
   };
 
   const handleDeleteNote = async (noteId: string) => {
     await api.deleteNote(noteId);
-    await loadBusinessData();
+    window.dispatchEvent(new CustomEvent("crm:data-changed"));
   };
 
   const matchedBusiness =
@@ -398,11 +341,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
         </div>
 
         {/* Tab Content */}
-        {isLoading ? (
-          <div className="p-12 text-center text-xs text-slate-500 rounded-xl bg-white border border-[#e2e8f0] shadow-xs">
-            A carregar dados do negócio...
-          </div>
-        ) : activeTab === "OVERVIEW" ? (
+        {activeTab === "OVERVIEW" ? (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
             <div className="lg:col-span-2 space-y-4">
               <GlobalTaskList
@@ -413,8 +352,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                 onDeleteTask={handleDeleteTask}
                 hideBusinessFilter={true}
                 activeBusinessId={id}
-                title={`Tarefas Prioritárias de ${bizName}`}
-                subtitle="Ordenadas por urgência e prazo"
+                hideHeader={true}
               />
             </div>
 
@@ -683,8 +621,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
             onDeleteTask={handleDeleteTask}
             hideBusinessFilter={true}
             activeBusinessId={id}
-            title={`Lista Completa de Tarefas (${bizName})`}
-            subtitle="Todas as tarefas concluídas e por concluir"
+            hideHeader={true}
           />
         ) : activeTab === "NOTES" ? (
           <NoteEditor

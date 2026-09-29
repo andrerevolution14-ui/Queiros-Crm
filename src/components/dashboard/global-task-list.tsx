@@ -28,6 +28,7 @@ interface GlobalTaskListProps {
   title?: string;
   subtitle?: string;
   hideBusinessFilter?: boolean;
+  hideHeader?: boolean;
   activeBusinessId?: string;
 }
 
@@ -40,6 +41,7 @@ export function GlobalTaskList({
   title = "Tarefas Prioritárias",
   subtitle = "Ordenadas estritamente por Prioridade e Data Limite",
   hideBusinessFilter = false,
+  hideHeader = false,
   activeBusinessId,
 }: GlobalTaskListProps) {
   const [searchTerm, setSearchTerm] = useState("");
@@ -84,12 +86,17 @@ export function GlobalTaskList({
       {/* Accent header line */}
       <div className="h-1 w-full bg-gradient-to-r from-slate-900 via-teal-600 to-slate-900 absolute top-0 left-0" />
 
-      {/* Header */}
-      <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 bg-white pt-5">
-        <div>
-          <h2 className="text-[15px] font-bold text-slate-900 tracking-tight">{title}</h2>
-          <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
-        </div>
+      {/* Header (optional based on hideHeader) */}
+      <div className={cn(
+        "p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 bg-white pt-5",
+        hideHeader && "justify-end py-3"
+      )}>
+        {!hideHeader && (
+          <div>
+            <h2 className="text-[15px] font-bold text-slate-900 tracking-tight">{title}</h2>
+            <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+          </div>
+        )}
 
         {/* Filters and Search Bar */}
         <div className="flex items-center gap-2 flex-wrap">

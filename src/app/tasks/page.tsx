@@ -21,50 +21,23 @@ function fmtDue(d?: string | Date | null) {
 }
 
 export default function TasksPage() {
-  const { businesses, openNewTaskModal, openEditTaskModal, openMobileMenu, onOpenCommandBar } = useCRM();
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const {
+    businesses,
+    tasks,
+    toggleTask,
+    deleteTask,
+    openNewTaskModal,
+    openEditTaskModal,
+    openMobileMenu,
+    onOpenCommandBar,
+  } = useCRM();
+
   const [filterBizId, setFilterBizId] = useState("ALL");
   const [search, setSearch] = useState("");
   const [showDone, setShowDone] = useState(false);
 
-  const loadTasks = useCallback(async () => {
-    try {
-      setTasks(await api.getTasks());
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadTasks();
-    const h = () => loadTasks();
-    window.addEventListener("crm:data-changed", h);
-    return () => window.removeEventListener("crm:data-changed", h);
-  }, [loadTasks]);
-
-  const handleToggle = async (task: Task) => {
-    const next: TaskStatus = task.status === "DONE" ? "TODO" : "DONE";
-    setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: next } : t)));
-    try {
-      await api.updateTask(task.id, { status: next });
-      window.dispatchEvent(new CustomEvent("crm:data-changed"));
-    } catch {
-      loadTasks();
-    }
-  };
-
-  const handleDelete = async (id: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== id));
-    try {
-      await api.deleteTask(id);
-      window.dispatchEvent(new CustomEvent("crm:data-changed"));
-    } catch {
-      loadTasks();
-    }
-  };
+  const handleToggle = (task: Task) => toggleTask(task);
+  const handleDelete = (id: string) => deleteTask(id);
 
   const filtered = tasks
     .filter((t) => filterBizId === "ALL" || t.business_id === filterBizId)
@@ -123,12 +96,7 @@ export default function TasksPage() {
           </button>
         </div>
 
-        {isLoading ? (
-          <div className="p-12 text-center text-xs text-slate-500 rounded-xl bg-white border border-[#e2e8f0]">
-            A carregar tarefas...
-          </div>
-        ) : (
-          <div className="rounded-xl overflow-hidden bg-white border border-[#e2e8f0] shadow-xs relative">
+        <div className="rounded-xl overflow-hidden bg-white border border-[#e2e8f0] shadow-xs relative">
             {/* Straight accent header line */}
             <div className="h-1.5 w-full bg-[#0d9488] absolute top-0 left-0" />
 
@@ -253,7 +221,6 @@ export default function TasksPage() {
               </div>
             )}
           </div>
-        )}
       </main>
     </div>
   );

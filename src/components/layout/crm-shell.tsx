@@ -1,19 +1,23 @@
 "use client";
 
-import { useState, useEffect, createContext, useContext, ReactNode } from "react";
+import { useState, useEffect, useCallback, createContext, useContext, ReactNode } from "react";
 import { Sidebar } from "./sidebar";
 import { TaskModal } from "../tasks/task-modal";
 import { EventModal } from "../events/event-modal";
 import { CommandBar } from "../search/command-bar";
-import { Business, Task, Priority, TaskStatus, Event } from "@/lib/types";
+import { Business, Task, Priority, TaskStatus, Event, Note } from "@/lib/types";
 import { api } from "@/lib/api-client";
-
 import { PRECONFIGURED_BUSINESSES } from "@/lib/constants";
 
 interface CRMContextType {
   businesses: Business[];
   isDatabaseLive: boolean;
+  tasks: Task[];
+  events: Event[];
+  notes: Note[];
   refreshData: () => Promise<void>;
+  toggleTask: (task: Task) => Promise<void>;
+  deleteTask: (taskId: string) => Promise<void>;
   openNewTaskModal: (defaultBizId?: string) => void;
   openEditTaskModal: (task: Task) => void;
   openNewEventModal: (defaultDate?: string) => void;
@@ -40,6 +44,10 @@ const INITIAL_BUSINESSES_FALLBACK: Business[] = PRECONFIGURED_BUSINESSES.map((b)
 export function CRMShell({ children }: { children: ReactNode }) {
   const [businesses, setBusinesses] = useState<Business[]>(INITIAL_BUSINESSES_FALLBACK);
   const [isDatabaseLive, setIsDatabaseLive] = useState(false);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [events, setEvents] = useState<Event[]>([]);
+  const [notes, setNotes] = useState<Note[]>([]);
+
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
   const [isCommandBarOpen, setIsCommandBarOpen] = useState(false);
@@ -49,21 +57,37 @@ export function CRMShell({ children }: { children: ReactNode }) {
   const [modalDefaultBizId, setModalDefaultBizId] = useState<string | undefined>();
   const [modalDefaultDate, setModalDefaultDate] = useState<string | undefined>();
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
-      const data = await api.getBusinesses();
-      if (data.businesses && data.businesses.length > 0) {
-        setBusinesses(data.businesses);
+      const [bData, tData, eData, nData] = await Promise.all([
+        api.getBusinesses(),
+        api.getTasks(),
+        api.getEvents(),
+        api.getNotes(),
+      ]);
+      if (bData.businesses && bData.businesses.length > 0) {
+        setBusinesses(bData.businesses);
       }
-      setIsDatabaseLive(data.isLive);
+      setIsDatabaseLive(bData.isLive);
+      if (Array.isArray(tData)) setTasks(tData);
+      if (Array.isArray(eData)) setEvents(eData);
+      if (Array.isArray(nData)) setNotes(nData);
     } catch (e) {
-      console.error(e);
+      console.error("Erro ao carregar dados no CRMShell:", e);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadData();
-  }, []);
+    const handleDataChanged = () => {
+      // Re-sincroniza o estado global sem piscar
+      api.getTasks().then(setTasks).catch(() => {});
+      api.getEvents().then(setEvents).catch(() => {});
+      api.getNotes().then(setNotes).catch(() => {});
+    };
+    window.addEventListener("crm:data-changed", handleDataChanged);
+    return () => window.removeEventListener("crm:data-changed", handleDataChanged);
+  }, [loadData]);
 
   // Global Cmd+K / Ctrl+K keyboard shortcut
   useEffect(() => {
@@ -111,10 +135,33 @@ export function CRMShell({ children }: { children: ReactNode }) {
     due_date?: string | null;
     business_id: string;
   }) => {
-    if (data.id) await api.updateTask(data.id, data);
-    else await api.createTask(data);
+    if (data.id) {
+      // Otimista
+      setTasks((prev) =>
+        prev.map((t) => (t.id === data.id ? { ...t, ...data, updated_at: new Date().toISOString() } : t))
+      );
+      const updated = await api.updateTask(data.id, data);
+      setTasks((prev) => prev.map((t) => (t.id === data.id ? updated : t)));
+    } else {
+      const created = await api.createTask(data);
+      setTasks((prev) => [created, ...prev.filter((t) => t.id !== created.id)]);
+    }
     window.dispatchEvent(new CustomEvent("crm:data-changed"));
-    await loadData();
+  };
+
+  const toggleTask = async (task: Task) => {
+    const nextStatus: TaskStatus = task.status === "DONE" ? "TODO" : "DONE";
+    // Atualização otimista imediata 0ms
+    setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: nextStatus } : t)));
+    await api.updateTask(task.id, { status: nextStatus });
+    window.dispatchEvent(new CustomEvent("crm:data-changed"));
+  };
+
+  const deleteTask = async (taskId: string) => {
+    // Atualização otimista imediata 0ms
+    setTasks((prev) => prev.filter((t) => t.id !== taskId));
+    await api.deleteTask(taskId);
+    window.dispatchEvent(new CustomEvent("crm:data-changed"));
   };
 
   const handleSaveEvent = async (data: {
@@ -126,16 +173,21 @@ export function CRMShell({ children }: { children: ReactNode }) {
     type: string;
     business_id?: string | null;
   }) => {
-    if (data.id) await api.updateEvent(data.id, data);
-    else await api.createEvent(data);
+    if (data.id) {
+      setEvents((prev) => prev.map((e) => (e.id === data.id ? { ...e, ...data } : e)));
+      const updated = await api.updateEvent(data.id, data);
+      setEvents((prev) => prev.map((e) => (e.id === data.id ? updated : e)));
+    } else {
+      const created = await api.createEvent(data);
+      setEvents((prev) => [...prev.filter((e) => e.id !== created.id), created]);
+    }
     window.dispatchEvent(new CustomEvent("crm:data-changed"));
-    await loadData();
   };
 
   const handleDeleteEvent = async (id: string) => {
+    setEvents((prev) => prev.filter((e) => e.id !== id));
     await api.deleteEvent(id);
     window.dispatchEvent(new CustomEvent("crm:data-changed"));
-    await loadData();
   };
 
   return (
@@ -143,7 +195,12 @@ export function CRMShell({ children }: { children: ReactNode }) {
       value={{
         businesses,
         isDatabaseLive,
+        tasks,
+        events,
+        notes,
         refreshData: loadData,
+        toggleTask,
+        deleteTask,
         openNewTaskModal,
         openEditTaskModal,
         openNewEventModal,
