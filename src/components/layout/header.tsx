@@ -41,8 +41,9 @@ export function Header({
       <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
         {onOpenMobileMenu && (
           <button
+            type="button"
             onClick={onOpenMobileMenu}
-            className="p-1.5 sm:p-2 rounded-lg lg:hidden text-slate-500 hover:bg-[#f1f5f9] hover:text-[#0d9488] transition-colors"
+            className="p-1.5 sm:p-2 rounded-lg lg:hidden text-slate-500 hover:bg-[#f1f5f9] hover:text-[#0d9488] transition-colors cursor-pointer touch-manipulation"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -62,8 +63,9 @@ export function Header({
       {/* Center: Global Search Bar (Cmd+K / Ctrl+K) */}
       {onOpenSearch && (
         <button
+          type="button"
           onClick={onOpenSearch}
-          className="hidden md:flex items-center gap-2.5 h-9 px-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-500 text-xs font-medium transition-all w-72 lg:w-96 shadow-xs group"
+          className="hidden md:flex items-center gap-2.5 h-9 px-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-500 text-xs font-medium transition-all w-72 lg:w-96 shadow-xs group cursor-pointer touch-manipulation"
         >
           <Search className="w-4 h-4 text-slate-400 group-hover:text-slate-600 transition-colors" />
           <span className="flex-1 text-left text-slate-500 group-hover:text-slate-900 transition-colors">
@@ -86,8 +88,9 @@ export function Header({
         <div className="flex items-center gap-1.5 sm:gap-2">
           {onNewNoteClick && (
             <button
+              type="button"
               onClick={onNewNoteClick}
-              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
+              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer touch-manipulation active:opacity-80"
             >
               <FileEdit className="w-3.5 h-3.5 text-slate-500" />
               <span className="hidden sm:inline">Nota</span>
@@ -96,8 +99,9 @@ export function Header({
 
           {onNewEventClick && (
             <button
+              type="button"
               onClick={onNewEventClick}
-              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
+              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer touch-manipulation active:opacity-80"
             >
               <CalendarPlus className="w-3.5 h-3.5 text-slate-500" />
               <span className="hidden sm:inline">Evento</span>
@@ -106,8 +110,9 @@ export function Header({
 
           {onNewTaskClick && (
             <button
+              type="button"
               onClick={onNewTaskClick}
-              className="h-8.5 sm:h-9 px-3.5 sm:px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm active:scale-95 border border-slate-800"
+              className="h-8.5 sm:h-9 px-3.5 sm:px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm active:opacity-85 border border-slate-800 cursor-pointer touch-manipulation"
             >
               <Plus className="w-4 h-4 text-emerald-400 stroke-[3]" />
               <span className="hidden sm:inline">Nova Tarefa</span>

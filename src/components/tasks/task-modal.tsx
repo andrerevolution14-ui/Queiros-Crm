@@ -67,10 +67,15 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs animate-in overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="dialog"
+      aria-modal="true"
     >
       <div
-        className="w-full max-w-lg rounded-xl p-6 bg-white border border-[#e2e8f0] shadow-2xl relative text-slate-900 overflow-hidden"
+        className="w-full max-w-lg rounded-xl p-5 sm:p-6 bg-white border border-[#e2e8f0] shadow-2xl relative text-slate-900 max-h-[92vh] overflow-y-auto my-auto"
       >
         {/* Straight accent header line combining sharp and rounded design */}
         <div className="h-1.5 w-full bg-[#0d9488] absolute top-0 left-0" />
@@ -85,7 +90,11 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
               Associa a um negócio para controlo diário
             </p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer touch-manipulation"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -171,13 +180,17 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
 
           {/* Footer buttons */}
           <div className="pt-4 flex items-center justify-end gap-2.5 border-t border-[#e2e8f0]">
-            <button type="button" onClick={onClose}
-              className="h-10 px-4 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-[#cbd5e1] transition-colors"
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-10 px-4 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-[#cbd5e1] transition-colors cursor-pointer touch-manipulation"
             >
               Cancelar
             </button>
-            <button type="submit" disabled={isSubmitting}
-              className="h-10 px-5 rounded-lg text-xs font-extrabold bg-[#0d9488] hover:bg-[#0f766e] text-white shadow-xs disabled:opacity-50 active:scale-98 transition-all border border-[#0d9488]"
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="h-10 px-5 rounded-lg text-xs font-extrabold bg-[#0d9488] hover:bg-[#0f766e] text-white shadow-xs disabled:opacity-50 active:opacity-85 transition-all border border-[#0d9488] cursor-pointer touch-manipulation"
             >
               {isSubmitting ? "A guardar..." : initialTask ? "Atualizar" : "Criar Tarefa"}
             </button>

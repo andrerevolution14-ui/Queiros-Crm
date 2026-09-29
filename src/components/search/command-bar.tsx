@@ -80,12 +80,14 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 animate-in"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-3 sm:p-4 animate-in cursor-pointer touch-manipulation overflow-y-auto"
       style={{ background: "rgba(15, 23, 42, 0.45)", backdropFilter: "blur(8px)" }}
-      onClick={onClose}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      role="dialog"
+      aria-modal="true"
     >
       <div
-        className="w-full max-w-2xl bg-white rounded-xl shadow-2xl border border-[#e2e8f0] overflow-hidden flex flex-col max-h-[80vh] text-slate-900 relative"
+        className="w-full max-w-2xl bg-white rounded-xl shadow-2xl border border-[#e2e8f0] overflow-hidden flex flex-col max-h-[85vh] text-slate-900 relative cursor-default my-auto sm:my-0"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Straight accent header line */}

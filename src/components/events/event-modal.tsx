@@ -115,8 +115,15 @@ export function EventModal({
     "w-full h-10 px-3.5 rounded-lg text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0d9488] focus:bg-white transition-colors bg-[#f8fafc] border border-[#cbd5e1] text-slate-900 placeholder:text-slate-400";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in">
-      <div className="w-full max-w-md rounded-xl p-6 bg-white border border-[#e2e8f0] shadow-2xl relative text-slate-900 overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs animate-in overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className="w-full max-w-md rounded-xl p-5 sm:p-6 bg-white border border-[#e2e8f0] shadow-2xl relative text-slate-900 max-h-[92vh] overflow-y-auto my-auto">
         {/* Straight accent header line combining sharp and rounded design */}
         <div className="h-1.5 w-full bg-[#0d9488] absolute top-0 left-0" />
 
@@ -130,7 +137,11 @@ export function EventModal({
               {initialEvent ? "Atualiza os detalhes do evento ou elimina-o" : "Reunião, visita a obra ou call executiva"}
             </p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer touch-manipulation"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -240,7 +251,7 @@ export function EventModal({
                 type="button"
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="h-10 px-3.5 rounded-lg text-xs font-bold text-red-600 hover:bg-red-50 border border-red-200 transition-colors"
+                className="h-10 px-3.5 rounded-lg text-xs font-bold text-red-600 hover:bg-red-50 border border-red-200 transition-colors cursor-pointer touch-manipulation active:opacity-80"
               >
                 {isDeleting ? "A eliminar..." : "Eliminar"}
               </button>
@@ -250,14 +261,14 @@ export function EventModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-10 px-4 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-[#cbd5e1] transition-colors"
+                className="h-10 px-4 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-[#cbd5e1] transition-colors cursor-pointer touch-manipulation"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="h-10 px-5 rounded-lg text-xs font-extrabold bg-[#0d9488] hover:bg-[#0f766e] text-white shadow-xs disabled:opacity-50 active:scale-98 transition-all border border-[#0d9488]"
+                className="h-10 px-5 rounded-lg text-xs font-extrabold bg-[#0d9488] hover:bg-[#0f766e] text-white shadow-xs disabled:opacity-50 active:opacity-85 transition-all border border-[#0d9488] cursor-pointer touch-manipulation"
               >
                 {isSubmitting ? "A guardar..." : initialEvent ? "Atualizar" : "Agendar"}
               </button>

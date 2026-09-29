@@ -44,9 +44,15 @@
   --cyan-border:    #a5f3fc;
 }
 
-/* ═══ BASE STYLES ═══ */
+/* ═══ BASE STYLES & IOS SAFARI FIXES ═══ */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
 html { 
-  color-scheme: light; 
+  color-scheme: light;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -56,6 +62,19 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   letter-spacing: -0.011em;
+  touch-action: manipulation;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Ensure all buttons and interactive controls register clicks on iOS Safari without delay */
+button, a, [role="button"], input, select, textarea {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+button, [role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* ═══ SCROLLBAR ═══ */

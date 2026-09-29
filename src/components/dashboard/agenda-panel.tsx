@@ -110,8 +110,9 @@ export function AgendaPanel({ events, onAddEvent, onEditEvent }: AgendaPanelProp
           </div>
 
           <button
+            type="button"
             onClick={onAddEvent}
-            className="h-8 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1 transition-all shadow-xs active:scale-95"
+            className="h-8 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1 transition-all shadow-xs active:opacity-85 touch-manipulation cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>Evento</span>
@@ -131,8 +132,9 @@ export function AgendaPanel({ events, onAddEvent, onEditEvent }: AgendaPanelProp
               <p className="text-[11px] text-slate-400 mt-0.5">Sem reuniões ou visitas agendadas hoje.</p>
             </div>
             <button
+              type="button"
               onClick={onAddEvent}
-              className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all inline-block shadow-xs active:scale-95"
+              className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all inline-block shadow-xs active:opacity-85 touch-manipulation cursor-pointer"
             >
               + Agendar Reunião ou Visita
             </button>

@@ -42,16 +42,22 @@ export function Sidebar({
       {isOpenMobile && (
         <div
           onClick={onCloseMobile}
-          className="fixed inset-0 z-40 lg:hidden bg-black/40 backdrop-blur-xs transition-opacity"
+          role="button"
+          tabIndex={0}
+          aria-label="Fechar menu"
+          className="fixed inset-0 z-40 lg:hidden bg-slate-950/40 backdrop-blur-xs transition-opacity cursor-pointer touch-manipulation"
         />
       )}
 
       <aside
+        aria-hidden={!isOpenMobile}
         className={cn(
-          "w-64 flex flex-col h-screen select-none shrink-0 z-50 bg-white border-r border-[#e2e8f0]",
+          "w-64 flex flex-col h-screen shrink-0 z-50 bg-white border-r border-[#e2e8f0]",
           "fixed top-0 bottom-0 left-0 lg:sticky",
-          "transition-transform duration-300 ease-in-out shadow-xl lg:shadow-none",
-          isOpenMobile ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          "transition-all duration-300 ease-in-out shadow-xl lg:shadow-none",
+          isOpenMobile
+            ? "translate-x-0 opacity-100 pointer-events-auto visible"
+            : "-translate-x-full opacity-0 pointer-events-none invisible lg:translate-x-0 lg:opacity-100 lg:pointer-events-auto lg:visible"
         )}
       >
         {/* Brand Area with Prominent Centenario Logo */}
@@ -60,8 +66,9 @@ export function Sidebar({
             <CentenarioLogo size="xl" />
           </Link>
           <button
+            type="button"
             onClick={onCloseMobile}
-            className="p-1.5 rounded-lg lg:hidden text-slate-500 hover:bg-[#f1f5f9] hover:text-[#0d9488]"
+            className="p-1.5 rounded-lg lg:hidden text-slate-500 hover:bg-[#f1f5f9] hover:text-[#0d9488] cursor-pointer touch-manipulation"
           >
             <X className="w-5 h-5" />
           </button>
@@ -71,8 +78,9 @@ export function Sidebar({
         <div className="p-4 space-y-2 border-b border-slate-200/80">
           {onOpenCommandBar && (
             <button
+              type="button"
               onClick={() => { onCloseMobile(); onOpenCommandBar(); }}
-              className="w-full h-9.5 px-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-between transition-colors shadow-2xs"
+              className="w-full h-9.5 px-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-between transition-colors shadow-2xs cursor-pointer touch-manipulation"
             >
               <div className="flex items-center gap-2">
                 <Search className="w-3.5 h-3.5 text-slate-400" />
@@ -86,8 +94,9 @@ export function Sidebar({
 
           {onOpenNewTaskModal && (
             <button
+              type="button"
               onClick={() => { onCloseMobile(); onOpenNewTaskModal(); }}
-              className="w-full h-10 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-98"
+              className="w-full h-10 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:opacity-85 cursor-pointer touch-manipulation"
             >
               <Plus className="w-4 h-4 text-emerald-400 stroke-[2.5]" />
               <span>Nova Tarefa</span>

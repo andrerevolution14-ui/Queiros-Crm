@@ -261,7 +261,7 @@ export function BusinessCommandGrid({
               <button
                 type="button"
                 onClick={onAddEvent}
-                className="h-7.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 shadow-xs active:scale-95 transition-all"
+                className="h-7.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 shadow-xs active:opacity-85 touch-manipulation cursor-pointer transition-all"
               >
                 <Plus className="w-3.5 h-3.5 text-emerald-400 stroke-[2.5]" />
                 <span>Evento</span>
@@ -459,10 +459,11 @@ export function BusinessCommandGrid({
 
                 <div className="pt-2.5 mt-2 border-t border-slate-100">
                   <button
+                    type="button"
                     onClick={() => onNewTask(biz.id)}
-                    className={cn("w-full py-1.5 px-2 rounded-xl text-white text-[11px] font-bold flex items-center justify-center gap-1 transition-all shadow-xs active:scale-95", theme.buttonBg)}
+                    className={cn("w-full py-2 px-2.5 rounded-xl text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all shadow-xs active:opacity-85 touch-manipulation cursor-pointer", theme.buttonBg)}
                   >
-                    <Plus className="w-3 h-3 stroke-[2.5]" />
+                    <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                     <span>Nova Tarefa</span>
                   </button>
                 </div>
@@ -517,8 +518,9 @@ export function BusinessCommandGrid({
                       </a>
                     )}
                     <button
+                      type="button"
                       onClick={() => onNewTask(biz.id)}
-                      className={cn("h-8 px-3 rounded-xl text-white text-xs font-bold shadow-xs active:scale-95", theme.buttonBg)}
+                      className={cn("h-8 px-3 rounded-xl text-white text-xs font-bold shadow-xs active:opacity-85 touch-manipulation cursor-pointer", theme.buttonBg)}
                     >
                       + Tarefa
                     </button>
@@ -615,8 +617,9 @@ export function BusinessCommandGrid({
                     )}
 
                     <button
+                      type="button"
                       onClick={() => onNewTask(biz.id)}
-                      className={cn("h-8 px-3 rounded-xl text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs active:scale-95", theme.buttonBg)}
+                      className={cn("h-8 px-3 rounded-xl text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs active:opacity-85 touch-manipulation cursor-pointer", theme.buttonBg)}
                       title="Nova Tarefa"
                     >
                       <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -767,8 +770,9 @@ export function BusinessCommandGrid({
                           >
                             {/* Checkbox toggle */}
                             <button
+                              type="button"
                               onClick={() => onToggleTask(task)}
-                              className="shrink-0 transition-transform active:scale-75 text-slate-400 hover:text-slate-800"
+                              className="shrink-0 transition-opacity active:opacity-60 text-slate-400 hover:text-slate-800 touch-manipulation cursor-pointer p-0.5"
                               title={isDone ? "Marcar como a fazer" : "Marcar como feita"}
                             >
                               {isDone ? (
@@ -869,23 +873,26 @@ export function BusinessCommandGrid({
                         className="flex-1 h-8.5 px-3 rounded-xl text-xs font-medium bg-slate-50 border border-slate-300 focus:outline-none focus:border-slate-800 text-slate-900 focus:bg-white transition-colors"
                       />
                       <button
+                        type="button"
                         onClick={() => handleQuickAdd(biz.id)}
                         disabled={isSubmittingQuick || !quickTitle.trim()}
-                        className={cn("h-8.5 px-3 rounded-xl text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50", theme.buttonBg)}
+                        className={cn("h-8.5 px-3 rounded-xl text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 active:opacity-85 touch-manipulation cursor-pointer", theme.buttonBg)}
                       >
                         {isSubmittingQuick ? "..." : "Adicionar"}
                       </button>
                       <button
+                        type="button"
                         onClick={() => { setQuickInputBizId(null); setQuickTitle(""); }}
-                        className="h-8.5 px-2.5 rounded-lg text-xs text-slate-400 hover:text-slate-700"
+                        className="h-8.5 px-2.5 rounded-lg text-xs text-slate-400 hover:text-slate-700 cursor-pointer touch-manipulation"
                       >
                         ✕
                       </button>
                     </div>
                   ) : (
                     <button
+                      type="button"
                       onClick={() => { setQuickInputBizId(biz.id); setQuickTitle(""); }}
-                      className="w-full py-2 px-3 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-all flex items-center justify-center gap-2 group"
+                      className="w-full py-2 px-3 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-all flex items-center justify-center gap-2 group active:opacity-85 touch-manipulation cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-800 transition-colors" />
                       <span>Adicionar tarefa rápida</span>
@@ -901,8 +908,10 @@ export function BusinessCommandGrid({
       {/* Note preview modal */}
       {selectedNotePreview && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in cursor-pointer touch-manipulation"
           onClick={() => setSelectedNotePreview(null)}
+          role="button"
+          tabIndex={0}
         >
           <div
             className="w-full max-w-lg bg-white rounded-2xl p-6 border border-slate-200 shadow-2xl space-y-4 text-slate-900"
