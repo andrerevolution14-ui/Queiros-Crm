@@ -43,11 +43,11 @@ function EventItem({ evt, onEdit }: { evt: Event; onEdit?: (evt: Event) => void 
   return (
     <div
       onClick={() => onEdit?.(evt)}
-      className="p-3 rounded-xl bg-white border border-slate-200/90 hover:border-slate-300 hover:shadow-sm transition-all cursor-pointer group shadow-2xs"
+      className="p-3 rounded-none border-l-2 border-l-teal-600 bg-white border-y border-r border-slate-200/90 hover:border-slate-300 hover:shadow-sm transition-all cursor-pointer group shadow-2xs"
       title="Clica para ver ou editar evento"
     >
       <div className="flex items-start gap-2.5">
-        <div className="w-8 h-8 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 shrink-0 mt-0.5 shadow-2xs group-hover:bg-teal-100 transition-colors">
+        <div className="w-8 h-8 rounded-none border-l-2 border-teal-600 bg-teal-50 border-y border-r border-teal-200 flex items-center justify-center text-teal-700 shrink-0 mt-0.5 shadow-2xs group-hover:bg-teal-100 transition-colors">
           <Icon className="w-4 h-4" />
         </div>
         <div className="min-w-0 flex-1">
@@ -90,7 +90,7 @@ export function AgendaPanel({ events, onAddEvent, onEditEvent }: AgendaPanelProp
   const weekdayName = format(now, "EEEE", { locale: pt });
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.05),0_1px_3px_rgba(15,23,42,0.02)] overflow-hidden flex flex-col relative">
+    <div className="bg-white rounded-t-none rounded-b-2xl border border-slate-200/90 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.05),0_1px_3px_rgba(15,23,42,0.02)] overflow-hidden flex flex-col relative">
       {/* Straight jewel gradient header line */}
       <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-teal-500 to-emerald-500 absolute top-0 left-0" />
 
@@ -98,7 +98,7 @@ export function AgendaPanel({ events, onAddEvent, onEditEvent }: AgendaPanelProp
       <div className="p-4 sm:p-5 border-b border-slate-100 bg-white pt-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 font-black text-sm shadow-2xs">
+            <div className="w-10 h-10 rounded-none bg-blue-50 border-l-2 border-blue-600 border-y border-r border-blue-200 flex items-center justify-center text-blue-700 font-mono font-black text-sm shadow-2xs">
               {dayNumber}
             </div>
             <div>
@@ -111,7 +111,7 @@ export function AgendaPanel({ events, onAddEvent, onEditEvent }: AgendaPanelProp
 
           <button
             onClick={onAddEvent}
-            className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center gap-1 transition-all shadow-xs active:scale-95"
+            className="h-8 px-3 rounded-none bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-1 transition-all shadow-xs active:scale-95 border-l-2 border-white/40"
           >
             <Plus className="w-3.5 h-3.5 stroke-[3]" />
             <span>Evento</span>
@@ -122,8 +122,8 @@ export function AgendaPanel({ events, onAddEvent, onEditEvent }: AgendaPanelProp
       {/* Content */}
       <div className="p-4 space-y-4 max-h-[500px] overflow-y-auto flex-1 bg-slate-50/40">
         {!hasAnything ? (
-          <div className="py-8 px-4 text-center space-y-3 bg-white rounded-xl border border-dashed border-slate-200 shadow-2xs">
-            <div className="w-10 h-10 rounded-xl mx-auto flex items-center justify-center bg-blue-50 text-blue-600 border border-blue-100">
+          <div className="py-8 px-4 text-center space-y-3 bg-white rounded-none border-l-2 border-l-blue-600 border-y border-r border-slate-200 shadow-2xs">
+            <div className="w-10 h-10 rounded-none mx-auto flex items-center justify-center bg-blue-50 text-blue-600 border border-blue-100">
               <Calendar className="w-5 h-5" />
             </div>
             <div>
@@ -132,7 +132,7 @@ export function AgendaPanel({ events, onAddEvent, onEditEvent }: AgendaPanelProp
             </div>
             <button
               onClick={onAddEvent}
-              className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors inline-block"
+              className="px-3.5 py-1.5 rounded-none bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider transition-colors inline-block"
             >
               + Agendar Reunião ou Visita
             </button>
