@@ -61,17 +61,17 @@ export default function NotesPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-black text-white min-h-screen">
+    <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] text-[#0f172a] min-h-screen">
       <Header
         title="Base de Conhecimento & Notas"
-        subtitle="Repositório interligado aos negócios — guiões WhatsApp, estratégias Meta, fornecedores LGS e fiscalidade"
+        subtitle="Repositório de ideias, guiões WhatsApp, materiais e estratégias de negócios"
         onOpenMobileMenu={openMobileMenu}
         onOpenSearch={onOpenCommandBar}
       />
 
       <main className="p-4 sm:p-6 lg:p-8 space-y-6 flex-1 max-w-[1600px] mx-auto w-full">
         {isLoading ? (
-          <div className="p-12 text-center text-xs text-[#a1a1aa] rounded-2xl bg-[#0d0d12] border border-[#1f1f26]">
+          <div className="p-12 text-center text-xs text-slate-500 rounded-xl bg-white border border-[#e2e8f0]">
             A carregar base de conhecimento...
           </div>
         ) : (

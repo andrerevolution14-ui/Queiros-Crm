@@ -152,7 +152,7 @@ export function CRMShell({ children }: { children: ReactNode }) {
         onOpenCommandBar: () => setIsCommandBarOpen(true),
       }}
     >
-      <div className="flex min-h-screen bg-black">
+      <div className="flex min-h-screen bg-[#f8fafc]">
         <Sidebar
           businesses={businesses}
           isDatabaseLive={isDatabaseLive}
@@ -161,7 +161,7 @@ export function CRMShell({ children }: { children: ReactNode }) {
           onOpenNewTaskModal={() => openNewTaskModal()}
           onOpenCommandBar={() => setIsCommandBarOpen(true)}
         />
-        <div className="flex-1 flex flex-col min-w-0 bg-black">
+        <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc]">
           {children}
         </div>
 

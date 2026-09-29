@@ -90,7 +90,7 @@ export default function DashboardPage() {
   });
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-black text-white min-h-screen">
+    <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] text-[#0f172a] min-h-screen">
       <Header
         title="Dashboard Executivo"
         subtitle="Segundo cérebro empresarial — visão analítica, negócios e foco diário"
@@ -104,16 +104,16 @@ export default function DashboardPage() {
       <main className="p-3 sm:p-6 lg:p-8 flex-1 max-w-[1600px] mx-auto w-full space-y-3.5 sm:space-y-6">
         {/* Faixa Rápida de Compromissos de Hoje para Mobile */}
         {todayEvents.length > 0 && (
-          <div className="xl:hidden p-3 rounded-2xl bg-[#0d0d12] border border-[#f59e0b]/40 flex items-center justify-between gap-3 shadow-lg">
+          <div className="xl:hidden p-3 rounded-xl bg-white border border-[#fed7aa] flex items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-[#2a1705] border border-[#f59e0b]/50 flex items-center justify-center text-[#f59e0b] shrink-0 text-sm">
+              <div className="w-8 h-8 rounded-lg bg-[#fff7ed] border border-[#fed7aa] flex items-center justify-center text-[#ea580c] shrink-0 text-sm">
                 📅
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] font-bold text-[#f59e0b] uppercase tracking-wider block">
+                <span className="text-[10px] font-bold text-[#ea580c] uppercase tracking-wider block">
                   Hoje ({todayEvents.length} compromisso{todayEvents.length === 1 ? "" : "s"}):
                 </span>
-                <p className="text-xs font-bold text-white truncate">
+                <p className="text-xs font-bold text-slate-900 truncate">
                   {todayEvents[0].title}
                   {todayEvents[0].start_time ? ` às ${todayEvents[0].start_time}` : ""}
                 </p>
@@ -121,7 +121,7 @@ export default function DashboardPage() {
             </div>
             <button
               onClick={() => openEditEventModal(todayEvents[0])}
-              className="text-xs font-bold text-black shrink-0 bg-[#f59e0b] hover:bg-[#ea580c] px-3 py-1.5 rounded-xl shadow-xs transition-colors"
+              className="text-xs font-extrabold text-white shrink-0 bg-[#ea580c] hover:bg-[#c2410c] px-3 py-1.5 rounded-lg shadow-2xs transition-colors"
             >
               Ver ↗
             </button>

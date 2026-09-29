@@ -81,30 +81,33 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
   return (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 animate-in"
-      style={{ background: "rgba(0, 0, 0, 0.75)", backdropFilter: "blur(8px)" }}
+      style={{ background: "rgba(15, 23, 42, 0.45)", backdropFilter: "blur(8px)" }}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-[#0d0d12] rounded-2xl shadow-2xl border border-[#1f1f26] overflow-hidden flex flex-col max-h-[80vh] text-white"
+        className="w-full max-w-2xl bg-white rounded-xl shadow-2xl border border-[#e2e8f0] overflow-hidden flex flex-col max-h-[80vh] text-slate-900 relative"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Straight accent header line */}
+        <div className="h-1.5 w-full bg-[#ea580c] absolute top-0 left-0" />
+
         {/* Search Input Bar */}
-        <div className="p-4 border-b border-[#1f1f26] flex items-center gap-3 bg-[#09090b]">
-          <Search className="w-5 h-5 text-[#f59e0b] shrink-0" />
+        <div className="p-4 border-b border-[#e2e8f0] flex items-center gap-3 bg-[#f8fafc] pt-5">
+          <Search className="w-5 h-5 text-[#ea580c] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             placeholder="Pesquisar em tudo... negócios, tarefas, notas, cláusulas, fornecedores LGS..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 text-[15px] font-medium bg-transparent border-none focus:outline-none text-white placeholder:text-[#71717a]"
+            className="flex-1 text-[15px] font-medium bg-transparent border-none focus:outline-none text-slate-900 placeholder:text-slate-400"
           />
           {query ? (
-            <button onClick={() => setQuery("")} className="p-1 rounded-lg hover:bg-[#141419] text-[#a1a1aa]">
+            <button onClick={() => setQuery("")} className="p-1 rounded-lg hover:bg-slate-200 text-slate-500">
               <X className="w-4 h-4" />
             </button>
           ) : (
-            <span className="text-[11px] font-semibold text-[#f59e0b] bg-black px-2 py-0.5 rounded-md border border-[#272732]">
+            <span className="text-[11px] font-bold text-[#ea580c] bg-[#fff7ed] px-2 py-0.5 rounded-md border border-[#fed7aa]">
               ESC
             </span>
           )}
@@ -112,34 +115,34 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
 
         {/* Quick Actions if query is empty */}
         {!query && (
-          <div className="p-4 bg-[#09090b] border-b border-[#1f1f26]">
-            <span className="text-[10px] font-bold text-[#71717a] tracking-wider uppercase block mb-2">
+          <div className="p-4 bg-[#f8fafc] border-b border-[#e2e8f0]">
+            <span className="text-[10px] font-bold text-slate-500 tracking-wider uppercase block mb-2">
               Ações Rápidas
             </span>
             <div className="flex items-center gap-2 flex-wrap">
               {onOpenNewTaskModal && (
                 <button
                   onClick={() => { onClose(); onOpenNewTaskModal(); }}
-                  className="px-3 py-1.5 rounded-xl bg-[#141419] border border-[#272732] hover:border-[#f59e0b] text-xs font-semibold text-white flex items-center gap-1.5 transition-colors shadow-xs"
+                  className="px-3 py-1.5 rounded-lg bg-white border border-[#cbd5e1] hover:border-[#ea580c] text-xs font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1.5 transition-colors shadow-2xs"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#f59e0b]" />
+                  <Plus className="w-3.5 h-3.5 text-[#ea580c]" />
                   <span>Nova Tarefa</span>
                 </button>
               )}
               {onOpenNewEventModal && (
                 <button
                   onClick={() => { onClose(); onOpenNewEventModal(); }}
-                  className="px-3 py-1.5 rounded-xl bg-[#141419] border border-[#272732] hover:border-[#f59e0b] text-xs font-semibold text-white flex items-center gap-1.5 transition-colors shadow-xs"
+                  className="px-3 py-1.5 rounded-lg bg-white border border-[#cbd5e1] hover:border-[#ea580c] text-xs font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1.5 transition-colors shadow-2xs"
                 >
-                  <Calendar className="w-3.5 h-3.5 text-[#f59e0b]" />
+                  <Calendar className="w-3.5 h-3.5 text-[#ea580c]" />
                   <span>Agendar Evento</span>
                 </button>
               )}
               <button
                 onClick={() => { onClose(); router.push("/notes"); }}
-                className="px-3 py-1.5 rounded-xl bg-[#141419] border border-[#272732] hover:border-[#f59e0b] text-xs font-semibold text-white flex items-center gap-1.5 transition-colors shadow-xs"
+                className="px-3 py-1.5 rounded-lg bg-white border border-[#cbd5e1] hover:border-[#ea580c] text-xs font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1.5 transition-colors shadow-2xs"
               >
-                <FileText className="w-3.5 h-3.5 text-[#f59e0b]" />
+                <FileText className="w-3.5 h-3.5 text-[#ea580c]" />
                 <span>Base de Conhecimento</span>
               </button>
             </div>
@@ -149,7 +152,7 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
         {/* Results List */}
         <div className="overflow-y-auto p-3 space-y-4 flex-1">
           {isLoading && (
-            <div className="py-8 text-center text-xs text-[#a1a1aa]">
+            <div className="py-8 text-center text-xs text-slate-500">
               A carregar base de dados...
             </div>
           )}
@@ -157,7 +160,7 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
           {/* Negócios */}
           {filteredBusinesses.length > 0 && (
             <div>
-              <div className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#71717a] flex items-center justify-between">
+              <div className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center justify-between">
                 <span>Negócios ({filteredBusinesses.length})</span>
               </div>
               <div className="space-y-1">
@@ -165,20 +168,20 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
                   <button
                     key={b.id}
                     onClick={() => { onClose(); router.push(`/businesses/${b.id}`); }}
-                    className="w-full p-2.5 rounded-xl hover:bg-[#141419] text-left flex items-center justify-between group transition-colors"
+                    className="w-full p-2.5 rounded-lg hover:bg-[#f8fafc] text-left flex items-center justify-between group transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
                       <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: b.color_code }} />
                       <div>
-                        <span className="text-sm font-bold text-white group-hover:text-[#f59e0b] transition-colors">
+                        <span className="text-sm font-bold text-slate-900 group-hover:text-[#ea580c] transition-colors">
                           {b.name}
                         </span>
                         {b.description && (
-                          <p className="text-xs text-[#a1a1aa] line-clamp-1">{b.description}</p>
+                          <p className="text-xs text-slate-500 line-clamp-1">{b.description}</p>
                         )}
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-[#f59e0b] opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <ArrowRight className="w-4 h-4 text-[#ea580c] opacity-0 group-hover:opacity-100 transition-opacity" />
                   </button>
                 ))}
               </div>
@@ -188,7 +191,7 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
           {/* Tarefas */}
           {filteredTasks.length > 0 && (
             <div>
-              <div className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#71717a]">
+              <div className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <span>Tarefas ({filteredTasks.length})</span>
               </div>
               <div className="space-y-1">
@@ -196,20 +199,20 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
                   <button
                     key={t.id}
                     onClick={() => { onClose(); router.push("/tasks"); }}
-                    className="w-full p-2.5 rounded-xl hover:bg-[#141419] text-left flex items-center justify-between group transition-colors"
+                    className="w-full p-2.5 rounded-lg hover:bg-[#f8fafc] text-left flex items-center justify-between group transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <CheckSquare className="w-4 h-4 text-[#f59e0b] shrink-0" />
+                      <CheckSquare className="w-4 h-4 text-[#ea580c] shrink-0" />
                       <div className="min-w-0">
-                        <span className={cn("text-xs sm:text-sm font-semibold text-white block truncate", t.status === "DONE" && "line-through text-[#71717a]")}>
+                        <span className={cn("text-xs sm:text-sm font-semibold text-slate-900 block truncate", t.status === "DONE" && "line-through text-slate-400")}>
                           {t.title}
                         </span>
                         {t.description && (
-                          <p className="text-[11px] text-[#a1a1aa] truncate">{t.description}</p>
+                          <p className="text-[11px] text-slate-500 truncate">{t.description}</p>
                         )}
                       </div>
                     </div>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#141419] text-[#f59e0b] border border-[#272732] shrink-0">
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#f8fafc] text-slate-700 border border-[#cbd5e1] shrink-0">
                       {t.status === "DONE" ? "Feita" : "Pendente"}
                     </span>
                   </button>
@@ -221,7 +224,7 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
           {/* Notas & Recursos */}
           {filteredNotes.length > 0 && (
             <div>
-              <div className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#71717a]">
+              <div className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <span>Notas & Recursos ({filteredNotes.length})</span>
               </div>
               <div className="space-y-1">
@@ -229,25 +232,25 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
                   <button
                     key={n.id}
                     onClick={() => { onClose(); router.push("/notes"); }}
-                    className="w-full p-2.5 rounded-xl hover:bg-[#141419] text-left flex items-center justify-between group transition-colors"
+                    className="w-full p-2.5 rounded-lg hover:bg-[#f8fafc] text-left flex items-center justify-between group transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <FileText className="w-4 h-4 text-[#f59e0b] shrink-0" />
+                      <FileText className="w-4 h-4 text-[#ea580c] shrink-0" />
                       <div className="min-w-0">
-                        <span className="text-xs sm:text-sm font-bold text-white block truncate">
+                        <span className="text-xs sm:text-sm font-bold text-slate-900 block truncate">
                           {n.title || "Sem título"}
                         </span>
-                        <p className="text-[11px] text-[#a1a1aa] line-clamp-1">
+                        <p className="text-[11px] text-slate-500 line-clamp-1">
                           {(n.content || "").replace(/[#*`-]/g, "")}
                         </p>
                       </div>
                     </div>
                     {n.business ? (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#2a1705] text-[#f59e0b] border border-[#f59e0b]/40 shrink-0">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#fff7ed] text-[#ea580c] border border-[#fed7aa] shrink-0">
                         {n.business.name.split(" ")[0]}
                       </span>
                     ) : (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#141419] text-[#a1a1aa] border border-[#272732] shrink-0">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#f8fafc] text-slate-600 border border-[#cbd5e1] shrink-0">
                         Inbox Global
                       </span>
                     )}
@@ -260,7 +263,7 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
           {/* Eventos */}
           {filteredEvents.length > 0 && (
             <div>
-              <div className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#71717a]">
+              <div className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <span>Agenda & Eventos ({filteredEvents.length})</span>
               </div>
               <div className="space-y-1">
@@ -268,15 +271,15 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
                   <button
                     key={e.id}
                     onClick={() => { onClose(); router.push("/calendar"); }}
-                    className="w-full p-2.5 rounded-xl hover:bg-[#141419] text-left flex items-center justify-between group transition-colors"
+                    className="w-full p-2.5 rounded-lg hover:bg-[#f8fafc] text-left flex items-center justify-between group transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
-                      <Calendar className="w-4 h-4 text-[#f59e0b] shrink-0" />
+                      <Calendar className="w-4 h-4 text-[#ea580c] shrink-0" />
                       <div>
-                        <span className="text-xs sm:text-sm font-semibold text-white">
+                        <span className="text-xs sm:text-sm font-semibold text-slate-900">
                           {e.title}
                         </span>
-                        <p className="text-[11px] text-[#a1a1aa]">
+                        <p className="text-[11px] text-slate-500">
                           {new Date(e.date).toLocaleDateString("pt-PT")} • {e.start_time || "Dia todo"}
                         </p>
                       </div>
@@ -288,17 +291,17 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
           )}
 
           {query && totalResults === 0 && !isLoading && (
-            <div className="py-12 text-center text-xs text-[#a1a1aa]">
-              <Sparkles className="w-6 h-6 mx-auto mb-2 text-[#f59e0b] opacity-40" />
+            <div className="py-12 text-center text-xs text-slate-500">
+              <Sparkles className="w-6 h-6 mx-auto mb-2 text-[#ea580c] opacity-40" />
               Nenhum resultado encontrado para "{query}".
             </div>
           )}
         </div>
 
         {/* Footer shortcuts */}
-        <div className="px-4 py-2.5 bg-[#09090b] border-t border-[#1f1f26] flex items-center justify-between text-[11px] text-[#a1a1aa]">
+        <div className="px-4 py-2.5 bg-[#f8fafc] border-t border-[#e2e8f0] flex items-center justify-between text-[11px] text-slate-500">
           <span>Navega com clique ou Enter</span>
-          <span className="font-semibold text-[#f59e0b]">Segundo Cérebro Queirós</span>
+          <span className="font-bold text-[#ea580c]">Centenario CRM</span>
         </div>
       </div>
     </div>

@@ -43,32 +43,32 @@ function EventItem({ evt, onEdit }: { evt: Event; onEdit?: (evt: Event) => void 
   return (
     <div
       onClick={() => onEdit?.(evt)}
-      className="p-3 rounded-xl bg-[#141419] border border-[#272732] hover:border-[#f59e0b]/60 hover:bg-[#1a1a22] transition-all cursor-pointer group shadow-2xs"
+      className="p-3 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] hover:border-[#ea580c]/50 hover:bg-white transition-all cursor-pointer group shadow-2xs"
       title="Clica para ver ou editar evento"
     >
       <div className="flex items-start gap-2.5">
-        <div className="w-7 h-7 rounded-lg bg-[#2a1705] border border-[#f59e0b]/40 flex items-center justify-center text-[#f59e0b] shrink-0 mt-0.5 shadow-2xs group-hover:bg-[#3d2008] transition-colors">
+        <div className="w-7 h-7 rounded-md bg-[#fff7ed] border border-[#fed7aa] flex items-center justify-center text-[#ea580c] shrink-0 mt-0.5 shadow-2xs group-hover:bg-[#ffedd5] transition-colors">
           <Icon className="w-3.5 h-3.5" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-1">
-            <p className="text-[13px] font-bold text-white truncate group-hover:text-[#f59e0b] transition-colors">
+            <p className="text-[13px] font-bold text-slate-900 truncate group-hover:text-[#ea580c] transition-colors">
               {evt.title}
             </p>
-            <span className="text-[10px] font-semibold text-[#f59e0b] opacity-0 group-hover:opacity-100 transition-opacity">
+            <span className="text-[10px] font-semibold text-[#ea580c] opacity-0 group-hover:opacity-100 transition-opacity">
               Editar ✎
             </span>
           </div>
           <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-            <span className="text-[11px] font-bold text-[#f59e0b]">{time}</span>
-            <span className="text-[#3f3f46]">·</span>
-            <span className="text-[11px] text-[#a1a1aa]">
+            <span className="text-[11px] font-bold text-[#ea580c]">{time}</span>
+            <span className="text-slate-300">·</span>
+            <span className="text-[11px] text-slate-500">
               {EVENT_TYPE_LABELS[evt.type] || evt.type}
             </span>
             {evt.business && (
               <>
-                <span className="text-[#3f3f46]">·</span>
-                <span className="flex items-center gap-1 text-[11px] text-[#a1a1aa]">
+                <span className="text-slate-300">·</span>
+                <span className="flex items-center gap-1 text-[11px] text-slate-500">
                   <span className="w-2 h-2 rounded-full" style={{ backgroundColor: evt.business.color_code }} />
                   <span className="truncate max-w-[90px]">{evt.business.name}</span>
                 </span>
@@ -86,23 +86,26 @@ export function AgendaPanel({ events, onAddEvent, onEditEvent }: AgendaPanelProp
   const hasAnything = today.length + tomorrow.length + upcoming.length > 0;
 
   return (
-    <div className="bg-[#0d0d12] rounded-2xl border border-[#1f1f26] shadow-md overflow-hidden flex flex-col">
+    <div className="bg-white rounded-xl border border-[#e2e8f0] shadow-xs overflow-hidden flex flex-col relative">
+      {/* Straight accent header line */}
+      <div className="h-1.5 w-full bg-[#ea580c] absolute top-0 left-0" />
+
       {/* Header */}
-      <div className="p-4 sm:px-5 sm:py-4 flex items-center justify-between border-b border-[#1f1f26] bg-[#0d0d12]">
+      <div className="p-4 sm:px-5 sm:py-4 flex items-center justify-between border-b border-[#e2e8f0] bg-white pt-5">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#2a1705] border border-[#f59e0b]/40 flex items-center justify-center text-[#f59e0b] shadow-2xs">
+          <div className="w-8 h-8 rounded-lg bg-[#fff7ed] border border-[#fed7aa] flex items-center justify-center text-[#ea580c] shadow-2xs">
             <Calendar className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white">Agenda & Prazos</h3>
-            <p className="text-[11px] text-[#a1a1aa]">Reuniões e visitas</p>
+            <h3 className="text-sm font-extrabold text-[#0f172a]">Agenda & Prazos</h3>
+            <p className="text-[11px] text-slate-500">Reuniões e visitas</p>
           </div>
         </div>
         <button
           onClick={onAddEvent}
-          className="h-8 px-3 rounded-xl bg-[#f59e0b] hover:bg-[#ea580c] text-black text-xs font-black flex items-center gap-1 transition-colors shadow-2xs border border-[#f59e0b]"
+          className="h-8 px-3 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-white text-xs font-extrabold flex items-center gap-1 transition-colors shadow-2xs border border-[#ea580c]"
         >
-          <Plus className="w-3.5 h-3.5 text-black stroke-[3]" />
+          <Plus className="w-3.5 h-3.5 text-white stroke-[3]" />
           <span>Evento</span>
         </button>
       </div>
@@ -111,17 +114,17 @@ export function AgendaPanel({ events, onAddEvent, onEditEvent }: AgendaPanelProp
       <div className="p-4 space-y-4 max-h-[500px] overflow-y-auto flex-1">
         {!hasAnything ? (
           <div className="py-10 text-center">
-            <div className="w-10 h-10 rounded-2xl mx-auto mb-2 flex items-center justify-center bg-[#141419] text-[#71717a] border border-[#272732]">
+            <div className="w-10 h-10 rounded-xl mx-auto mb-2 flex items-center justify-center bg-[#f8fafc] text-slate-400 border border-[#e2e8f0]">
               <Calendar className="w-5 h-5" />
             </div>
-            <p className="text-xs font-bold text-[#d4d4d8]">Sem compromissos hoje</p>
-            <p className="text-[11px] text-[#71717a] mt-0.5">Agenda livre para foco total</p>
+            <p className="text-xs font-bold text-slate-700">Sem compromissos hoje</p>
+            <p className="text-[11px] text-slate-400 mt-0.5">Agenda livre para foco total</p>
           </div>
         ) : (
           <>
             {today.length > 0 && (
               <div>
-                <span className="text-[10px] font-bold text-[#f59e0b] tracking-wider uppercase block mb-2">
+                <span className="text-[10px] font-bold text-[#ea580c] tracking-wider uppercase block mb-2">
                   Hoje
                 </span>
                 <div className="space-y-2">
@@ -131,7 +134,7 @@ export function AgendaPanel({ events, onAddEvent, onEditEvent }: AgendaPanelProp
             )}
             {tomorrow.length > 0 && (
               <div>
-                <span className="text-[10px] font-bold text-[#a1a1aa] tracking-wider uppercase block mb-2">
+                <span className="text-[10px] font-bold text-slate-500 tracking-wider uppercase block mb-2">
                   Amanhã
                 </span>
                 <div className="space-y-2">
@@ -141,7 +144,7 @@ export function AgendaPanel({ events, onAddEvent, onEditEvent }: AgendaPanelProp
             )}
             {upcoming.length > 0 && (
               <div>
-                <span className="text-[10px] font-bold text-[#a1a1aa] tracking-wider uppercase block mb-2">
+                <span className="text-[10px] font-bold text-slate-500 tracking-wider uppercase block mb-2">
                   Próximos Dias
                 </span>
                 <div className="space-y-2">
@@ -154,13 +157,13 @@ export function AgendaPanel({ events, onAddEvent, onEditEvent }: AgendaPanelProp
       </div>
 
       {/* Footer */}
-      <div className="px-4 py-3 border-t border-[#1f1f26] bg-[#09090b]">
+      <div className="px-4 py-3 border-t border-[#e2e8f0] bg-[#f8fafc]">
         <Link
           href="/calendar"
-          className="text-xs font-bold text-[#a1a1aa] hover:text-[#f59e0b] flex items-center justify-between group transition-colors"
+          className="text-xs font-bold text-slate-600 hover:text-[#ea580c] flex items-center justify-between group transition-colors"
         >
           <span>Ver calendário completo</span>
-          <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform text-[#f59e0b]" />
+          <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform text-[#ea580c]" />
         </Link>
       </div>
     </div>
