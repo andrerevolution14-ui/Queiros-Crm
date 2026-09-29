@@ -1,55 +1,55 @@
 @import "tailwindcss";
 
 :root {
-  /* ═══ EXECUTIVE SERIOUS DARK PALETTE ═══ */
-  --bg-app:        #09090b;   /* deep rich obsidian zinc */
-  --bg-sidebar:    #0c0c0e;   /* pure executive dark sidebar */
-  --bg-card:       #121215;   /* deep carbon cards */
-  --bg-card-subtle:#18181c;   /* subtle card surface */
-  --bg-card-hover: #1f1f25;   /* card hover */
-  --bg-elevated:   #18181c;   /* modals, dropdowns */
-  --bg-input:      #141418;   /* inputs */
+  /* ═══ WHITE BACKGROUND WITH BLACK & ORANGE EXECUTIVE PALETTE ═══ */
+  --bg-app:        #f8fafc;   /* clean executive crisp white/slate-50 */
+  --bg-sidebar:    #ffffff;   /* pure white sidebar */
+  --bg-card:       #ffffff;   /* pure white cards */
+  --bg-card-subtle:#f4f4f5;   /* subtle zinc-100 surface */
+  --bg-card-hover: #f1f5f9;   /* card hover */
+  --bg-elevated:   #ffffff;   /* modals, dropdowns */
+  --bg-input:      #f4f4f5;   /* inputs */
 
-  /* ═══ BORDERS (serious, precise, crisp) ═══ */
-  --border-1: #222226;   /* subtle dark border */
-  --border-2: #27272a;   /* defined card border */
-  --border-3: #3f3f46;   /* elevated/input border */
-  --border-gold: #f59e0b40;
+  /* ═══ BORDERS (crisp, precise, modern) ═══ */
+  --border-1: #e4e4e7;   /* subtle zinc-200 border */
+  --border-2: #d4d4d8;   /* defined card border */
+  --border-3: #18181b;   /* black accent border */
+  --border-gold: #f59e0b60;
 
-  /* ═══ TYPOGRAPHY (High-contrast, elegant, executive) ═══ */
-  --text-primary:   #f4f4f6;  /* crisp white-silver */
-  --text-secondary: #a1a1aa;  /* refined zinc silver */
-  --text-muted:     #71717a;  /* muted slate */
+  /* ═══ TYPOGRAPHY (High-contrast black & dark zinc) ═══ */
+  --text-primary:   #09090b;  /* solid black */
+  --text-secondary: #52525b;  /* refined zinc-600 */
+  --text-muted:     #71717a;  /* muted zinc-500 */
   --text-white:     #ffffff;
 
-  /* ═══ HONEY GOLD & WARM AMBER ACCENTS ═══ */
-  --gold-primary: #f59e0b;  /* vibrant gold */
-  --gold-vivid:   #fbbf24;  /* bright gold */
-  --gold-light:   #261c06;  /* dark amber gold pill background */
-  --gold-border:  #784805;  /* amber border */
+  /* ═══ VIBRANT ORANGE & BLACK ACCENTS ═══ */
+  --gold-primary: #d97706;  /* executive rich amber */
+  --gold-vivid:   #f59e0b;  /* vibrant orange */
+  --gold-light:   #fffbeb;  /* amber-50 background */
+  --gold-border:  #fde68a;  /* amber border */
   --gold-gradient: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
 
   /* ═══ SEMANTIC COLORS ═══ */
-  --success:     #10b981;
-  --success-bg:  #06281e;
-  --success-border: #047857;
+  --success:     #059669;
+  --success-bg:  #ecfdf5;
+  --success-border: #a7f3d0;
   
-  --danger:      #ef4444;
-  --danger-bg:   #2d0e0e;
-  --danger-border: #991b1b;
+  --danger:      #dc2626;
+  --danger-bg:   #fef2f2;
+  --danger-border: #fecaca;
   
-  --warning:     #f59e0b;
-  --warning-bg:  #261c06;
-  --warning-border: #784805;
+  --warning:     #d97706;
+  --warning-bg:  #fffbeb;
+  --warning-border: #fde68a;
 
-  --info:        #38bdf8;
-  --info-bg:     #082f49;
-  --info-border: #0369a1;
+  --info:        #0284c7;
+  --info-bg:     #f0f9ff;
+  --info-border: #bae6fd;
 }
 
 /* ═══ BASE STYLES ═══ */
 html { 
-  color-scheme: dark; 
+  color-scheme: light; 
 }
 
 body {
