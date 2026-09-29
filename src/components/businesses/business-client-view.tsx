@@ -250,21 +250,21 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
 
           {/* Alerta de Ação Imediata */}
           {mostUrgentTask && (mostUrgentTask.priority === "URGENT" || mostUrgentTask.priority === "HIGH") && mostUrgentTask.status !== "DONE" && (
-            <div className="mt-4 p-4 rounded-lg bg-[#f0fdfa] border border-[#99f6e4] flex items-start sm:items-center justify-between gap-3">
-              <div className="flex items-start sm:items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-[#ccfbf1] border border-[#5eead4] flex items-center justify-center shrink-0">
-                  <AlertTriangle className="w-4 h-4 text-[#0d9488]" />
+            <div className="mt-4 p-3 sm:p-4 rounded-xl bg-amber-50/80 border border-amber-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <div className="w-7 h-7 rounded-lg bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0 text-amber-800">
+                  <AlertTriangle className="w-3.5 h-3.5" />
                 </div>
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#0d9488] block">
-                    Atenção Imediata Necessária
+                <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 bg-amber-200/70 border border-amber-300 px-1.5 py-0.5 rounded shrink-0">
+                    Atenção Imediata
                   </span>
-                  <span className="text-[13px] font-bold text-[#0f172a]">
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 truncate">
                     {mostUrgentTask.title}
                   </span>
                   {mostUrgentTask.due_date && (
-                    <span className="text-xs text-[#0d9488] ml-2 font-medium">
-                      (Prazo: {format(new Date(mostUrgentTask.due_date), "dd 'de' MMMM")})
+                    <span className="text-[11px] font-semibold text-amber-900 shrink-0">
+                      • {format(new Date(mostUrgentTask.due_date), "dd MMM")}
                     </span>
                   )}
                 </div>
@@ -272,9 +272,10 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
 
               <button
                 onClick={() => handleToggleTaskStatus(mostUrgentTask)}
-                className="h-8 px-3.5 rounded-lg bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-bold shrink-0 transition-colors shadow-xs"
+                className="h-7 sm:h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition-all shadow-2xs active:scale-95 cursor-pointer touch-manipulation self-end sm:self-auto flex items-center gap-1"
               >
-                Marcar Feita ✓
+                <CheckSquare className="w-3 h-3 text-emerald-400" />
+                <span>Feita ✓</span>
               </button>
             </div>
           )}
