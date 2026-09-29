@@ -72,6 +72,11 @@ export function BusinessCommandGrid({
   const [newProjectStatus, setNewProjectStatus] = useState("");
   const [newProjectValue, setNewProjectValue] = useState("");
 
+  const [selectedMobileBizId, setSelectedMobileBizId] = useState<string>(
+    businesses[0]?.id || "biz-wholetailing"
+  );
+  const [mobileViewAll, setMobileViewAll] = useState(false);
+
   const handleQuickAdd = async (bizId: string) => {
     if (!quickTitle.trim() || isSubmittingQuick) return;
     try {
@@ -115,29 +120,86 @@ export function BusinessCommandGrid({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:px-6 rounded-2xl border border-[#eae5dc] shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white p-3.5 sm:px-6 rounded-2xl border border-[#eae5dc] shadow-sm">
         <div className="flex items-center gap-3">
           <div className="w-2.5 h-6 rounded-full bg-gradient-to-b from-[#d97706] to-[#f59e0b]" />
           <div>
-            <h2 className="text-base font-bold text-[#1c1917]">
+            <h2 className="text-sm sm:text-base font-bold text-[#1c1917]">
               Os Meus Negócios & Foco Estratégico
             </h2>
-            <p className="text-xs text-[#78716c]">
+            <p className="text-[11px] sm:text-xs text-[#78716c] hidden xs:block">
               Projetos abertos, obras em curso, tarefas e CRM integrado
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-bold text-[#78716c]">
+        <div className="flex items-center gap-2 text-[11px] sm:text-xs font-bold text-[#78716c]">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           <span>{businesses.length} Frentes Ativas</span>
         </div>
       </div>
 
-      {/* Grid of Business Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      {/* ═══ MOBILE INSTANT SNAPSHOT & SELECTOR (SEM SCROLL) ═══ */}
+      <div className="lg:hidden space-y-2">
+        <div className="flex items-center justify-between px-1">
+          <span className="text-[11px] font-bold text-[#8c827a] uppercase tracking-wider">
+            Toque Direto — Vista Rápida:
+          </span>
+          <button
+            onClick={() => setMobileViewAll(!mobileViewAll)}
+            className="text-xs font-bold text-[#d97706] hover:text-[#b45309] transition-colors"
+          >
+            {mobileViewAll ? "Modo 1 Ecrã (Focado)" : "Ver Todos (Lista)"}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-none snap-x">
+          {businesses.map((b) => {
+            const bTasks = tasks.filter((t) => t.business_id === b.id && t.status !== "DONE");
+            const bProjects = openProjects.filter((p) => p.businessId === b.id);
+            const isSelected = selectedMobileBizId === b.id && !mobileViewAll;
+            const shortName = b.name.includes("Construção")
+              ? "Construção"
+              : b.name.includes("Promoção")
+              ? "Promoção"
+              : b.name.includes("Fix")
+              ? "Fix & Flip"
+              : b.name.includes("Renováveis")
+              ? "Renováveis"
+              : "Wholetailing";
+
+            return (
+              <button
+                key={b.id}
+                onClick={() => {
+                  setSelectedMobileBizId(b.id);
+                  setMobileViewAll(false);
+                }}
+                className={cn(
+                  "flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold shrink-0 transition-all shadow-2xs snap-start",
+                  isSelected
+                    ? "bg-white text-[#1c1917] border-[#d97706] shadow-xs ring-2 ring-[#d97706]/20"
+                    : "bg-[#faf8f5] text-[#78716c] border-[#eae5dc] hover:bg-white"
+                )}
+              >
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  style={{ backgroundColor: b.color_code }}
+                />
+                <span className="font-bold">{shortName}</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[#f0ece4] text-[#57534e]">
+                  {bProjects.length}d • {bTasks.length}t
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Grid of Business Cards (Filtered to 1 on mobile unless View All is enabled) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
         {businesses.map((biz) => {
           const BizIcon = getIcon(biz.name);
           const bizTasks = tasks.filter((t) => t.business_id === biz.id);
@@ -157,10 +219,15 @@ export function BusinessCommandGrid({
           // Linked knowledge notes for this business
           const bizNotes = notes.filter((n) => n.business_id === biz.id);
 
+          const isVisibleOnMobile = mobileViewAll || selectedMobileBizId === biz.id;
+
           return (
             <div
               key={biz.id}
-              className="bg-white rounded-2xl border border-[#eae5dc] shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col"
+              className={cn(
+                "bg-white rounded-2xl border border-[#eae5dc] shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col",
+                !isVisibleOnMobile && "hidden lg:flex"
+              )}
             >
               {/* Colored accent line */}
               <div className="h-1.5 w-full" style={{ backgroundColor: biz.color_code }} />

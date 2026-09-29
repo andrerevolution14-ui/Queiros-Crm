@@ -6,6 +6,7 @@ import { useCRM } from "@/components/layout/crm-shell";
 import { Task, Event, TaskStatus, Note } from "@/lib/types";
 import { api } from "@/lib/api-client";
 import { useRouter } from "next/navigation";
+import { isToday } from "date-fns";
 import { BusinessCommandGrid } from "@/components/dashboard/business-command-grid";
 import { AgendaPanel } from "@/components/dashboard/agenda-panel";
 
@@ -68,6 +69,14 @@ export default function DashboardPage() {
     }
   };
 
+  const todayEvents = events.filter((e) => {
+    try {
+      return isToday(new Date(e.date));
+    } catch {
+      return false;
+    }
+  });
+
   return (
     <div className="flex-1 flex flex-col min-w-0 bg-[#f7f5f0]">
       <Header
@@ -80,7 +89,7 @@ export default function DashboardPage() {
         onOpenSearch={onOpenCommandBar}
       />
 
-      <main className="p-4 sm:p-6 lg:p-8 flex-1 max-w-[1600px] mx-auto w-full space-y-5">
+      <main className="p-3 sm:p-6 lg:p-8 flex-1 max-w-[1600px] mx-auto w-full space-y-3.5 sm:space-y-6">
         {isLoading ? (
           <div className="flex items-center justify-center h-64 rounded-2xl bg-white border border-[#eae5dc] shadow-sm">
             <div className="text-center">
@@ -93,8 +102,35 @@ export default function DashboardPage() {
             </div>
           </div>
         ) : (
-          /* Grade Principal: Negócios & Agenda */
-          <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6 items-start">
+          <>
+            {/* Faixa Rápida de Compromissos de Hoje para Mobile (sem scroll) */}
+            {todayEvents.length > 0 && (
+              <div className="xl:hidden p-3 rounded-2xl bg-gradient-to-r from-[#fef3c7] via-[#fffbeb] to-white border border-[#fde68a] flex items-center justify-between gap-3 shadow-2xs">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#92400e] shrink-0 text-sm">
+                    📅
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold text-[#b45309] uppercase tracking-wider block">
+                      Hoje ({todayEvents.length} compromisso{todayEvents.length === 1 ? "" : "s"}):
+                    </span>
+                    <p className="text-xs font-bold text-[#1c1917] truncate">
+                      {todayEvents[0].title}
+                      {todayEvents[0].start_time ? ` às ${todayEvents[0].start_time}` : ""}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => openEditEventModal(todayEvents[0])}
+                  className="text-xs font-bold text-[#92400e] hover:text-[#b45309] shrink-0 bg-white/90 px-3 py-1.5 rounded-xl border border-[#fde68a] shadow-2xs transition-colors"
+                >
+                  Ver ↗
+                </button>
+              </div>
+            )}
+
+            {/* Grade Principal: Negócios & Agenda */}
+            <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-4 sm:gap-6 items-start">
             {/* Meus Negócios */}
             <BusinessCommandGrid
               businesses={businesses}
@@ -117,7 +153,8 @@ export default function DashboardPage() {
               />
             </div>
           </div>
-        )}
+        </>
+      )}
       </main>
     </div>
   );
