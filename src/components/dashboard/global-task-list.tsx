@@ -80,14 +80,14 @@ export function GlobalTaskList({
   };
 
   return (
-    <div className="bg-white rounded-xl border border-[#e2e8f0] shadow-xs overflow-hidden text-slate-900 relative">
-      {/* Straight accent header line */}
-      <div className="h-1.5 w-full bg-[#0d9488] absolute top-0 left-0" />
+    <div className="luxury-card rounded-2xl overflow-hidden text-slate-900 relative">
+      {/* Accent header line */}
+      <div className="h-1 w-full bg-gradient-to-r from-slate-900 via-teal-600 to-slate-900 absolute top-0 left-0" />
 
       {/* Header */}
-      <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#e2e8f0] bg-white pt-5">
+      <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 bg-white pt-5">
         <div>
-          <h2 className="text-[15px] font-extrabold text-[#0f172a]">{title}</h2>
+          <h2 className="text-[15px] font-bold text-slate-900 tracking-tight">{title}</h2>
           <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
         </div>
 
@@ -101,7 +101,7 @@ export function GlobalTaskList({
               placeholder="Pesquisar tarefas..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-8.5 pl-9 pr-3 rounded-lg text-xs font-medium focus:outline-none w-40 sm:w-48 bg-[#f8fafc] border border-[#cbd5e1] text-slate-900 placeholder:text-slate-400 focus:border-[#0d9488]"
+              className="h-8.5 pl-9 pr-3 rounded-lg text-xs font-medium focus:outline-none w-40 sm:w-48 bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white transition-colors"
             />
           </div>
 
@@ -111,7 +111,7 @@ export function GlobalTaskList({
               <select
                 value={selectedBusiness}
                 onChange={(e) => setSelectedBusiness(e.target.value)}
-                className="h-8.5 pl-3 pr-7 rounded-lg text-xs font-semibold focus:outline-none appearance-none cursor-pointer bg-[#f8fafc] border border-[#cbd5e1] text-slate-700 focus:border-[#0d9488]"
+                className="h-8.5 pl-3 pr-7 rounded-lg text-xs font-medium focus:outline-none appearance-none cursor-pointer bg-slate-50 border border-slate-200 text-slate-700 focus:border-teal-600 focus:bg-white transition-colors"
               >
                 <option value="ALL" className="bg-white text-slate-900">Todos os Negócios</option>
                 {businesses.map((b) => (
@@ -128,10 +128,10 @@ export function GlobalTaskList({
           <button
             onClick={() => setShowDone(!showDone)}
             className={cn(
-              "h-8.5 px-3 rounded-lg text-xs font-semibold transition-colors",
+              "h-8.5 px-3 rounded-lg text-xs font-medium transition-colors",
               showDone
-                ? "bg-[#f0fdfa] text-[#0d9488] border border-[#99f6e4]"
-                : "bg-white text-slate-600 border border-[#cbd5e1] hover:text-slate-900"
+                ? "bg-teal-50 text-teal-700 border border-teal-200"
+                : "bg-white text-slate-600 border border-slate-200 hover:text-slate-900 hover:border-slate-300"
             )}
           >
             {showDone ? "Ocultar Concluídas" : "Ver Concluídas"}
@@ -140,7 +140,7 @@ export function GlobalTaskList({
       </div>
 
       {/* Task list rows */}
-      <div className="divide-y divide-[#e2e8f0]">
+      <div className="divide-y divide-slate-100">
         {filteredTasks.length === 0 ? (
           <div className="p-12 text-center">
             <CheckCircle2 className="w-9 h-9 mx-auto mb-2 text-[#0d9488] opacity-40" />
@@ -217,22 +217,22 @@ export function GlobalTaskList({
                     {priorityStyle.label}
                   </span>
 
-                  {/* Due Date Indicator */}
-                  {dueInfo && !isDone && (
-                    <div
-                      className={cn(
-                        "flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded",
-                        dueInfo.isOverdue
-                          ? "bg-red-50 text-red-700 border border-red-200"
-                          : dueInfo.isToday
-                          ? "bg-[#f0fdfa] text-[#0d9488] border border-[#99f6e4]"
-                          : "bg-white text-slate-600 border border-[#e2e8f0]"
-                      )}
-                    >
-                      {dueInfo.isOverdue ? <AlertCircle className="w-3 h-3 text-[#0d9488]" /> : <Clock className="w-3 h-3 text-[#0d9488]" />}
-                      <span>{dueInfo.text}</span>
-                    </div>
-                  )}
+                    {/* Due Date Indicator */}
+                    {dueInfo && !isDone && (
+                      <div
+                        className={cn(
+                          "flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded",
+                          dueInfo.isOverdue
+                            ? "bg-rose-50 text-rose-700 border border-rose-200"
+                            : dueInfo.isToday
+                            ? "bg-teal-50 text-teal-800 border border-teal-200"
+                            : "bg-slate-50 text-slate-600 border border-slate-200"
+                        )}
+                      >
+                        {dueInfo.isOverdue ? <AlertCircle className="w-3 h-3 text-rose-600" /> : <Clock className="w-3 h-3 text-slate-500" />}
+                        <span>{dueInfo.text}</span>
+                      </div>
+                    )}
 
                   {/* Context Menu Button */}
                   <div className="relative">

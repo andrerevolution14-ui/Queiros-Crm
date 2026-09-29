@@ -68,17 +68,17 @@ export function Sidebar({
         </div>
 
         {/* Quick Search & New Task Buttons */}
-        <div className="p-4 space-y-2 border-b border-[#e2e8f0]">
+        <div className="p-4 space-y-2 border-b border-slate-200/80">
           {onOpenCommandBar && (
             <button
               onClick={() => { onCloseMobile(); onOpenCommandBar(); }}
-              className="w-full h-9 px-3 rounded-lg bg-[#f8fafc] border border-[#cbd5e1] hover:border-[#0d9488] text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-between transition-colors shadow-2xs"
+              className="w-full h-9.5 px-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-between transition-colors shadow-2xs"
             >
               <div className="flex items-center gap-2">
-                <Search className="w-3.5 h-3.5 text-[#0d9488]" />
+                <Search className="w-3.5 h-3.5 text-slate-400" />
                 <span>Pesquisa Global...</span>
               </div>
-              <span className="text-[10px] font-bold text-[#0d9488] bg-white px-1.5 py-0.5 rounded border border-[#cbd5e1]">
+              <span className="text-[10px] font-bold text-slate-500 bg-white px-1.5 py-0.5 rounded border border-slate-200 shadow-2xs">
                 ⌘K
               </span>
             </button>
@@ -87,7 +87,7 @@ export function Sidebar({
           {onOpenNewTaskModal && (
             <button
               onClick={() => { onCloseMobile(); onOpenNewTaskModal(); }}
-              className="w-full h-10 px-3 rounded-lg bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-all shadow-xs active:scale-98 border border-[#0d9488]"
+              className="w-full h-10 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black flex items-center justify-center gap-2 transition-all shadow-sm active:scale-98"
             >
               <Plus className="w-4 h-4 text-white stroke-[3]" />
               <span>Nova Tarefa</span>
@@ -97,7 +97,7 @@ export function Sidebar({
 
         {/* Navigation Items */}
         <nav className="p-3 space-y-1">
-          <div className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="px-3 pb-1.5 text-[11px] font-black uppercase tracking-wider text-slate-400">
             Menu Principal
           </div>
           {navItems.map((item) => {
@@ -109,13 +109,13 @@ export function Sidebar({
                 href={item.href}
                 onClick={onCloseMobile}
                 className={cn(
-                  "flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13px] font-semibold transition-all",
+                  "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] transition-all",
                   isActive
-                    ? "bg-[#f0fdfa] text-[#0d9488] font-bold border border-[#99f6e4] shadow-xs"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-[#f1f5f9]"
+                    ? "bg-slate-900 text-white font-extrabold shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium"
                 )}
               >
-                <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-[#0d9488]" : "text-slate-400")} />
+                <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-teal-400" : "text-slate-400")} />
                 <span>{item.label}</span>
               </Link>
             );
@@ -123,9 +123,9 @@ export function Sidebar({
         </nav>
 
         {/* Businesses List */}
-        <div className="px-3 py-2 flex-1 overflow-y-auto border-t border-[#e2e8f0]">
-          <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            Negócios
+        <div className="px-3 py-2 flex-1 overflow-y-auto border-t border-slate-200/80">
+          <div className="px-3 py-2 text-[11px] font-black uppercase tracking-wider text-slate-400">
+            Frentes de Negócio
           </div>
           <div className="space-y-0.5">
             {businesses.map((biz) => {
@@ -136,10 +136,10 @@ export function Sidebar({
                   href={`/businesses/${biz.id}`}
                   onClick={onCloseMobile}
                   className={cn(
-                    "flex items-center px-3.5 py-2 rounded-lg text-[13px] transition-all",
+                    "flex items-center px-3.5 py-2 rounded-xl text-[13px] transition-all",
                     isActive
-                      ? "bg-[#f0fdfa] text-[#0d9488] font-bold border border-[#99f6e4]"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-[#f1f5f9] font-medium"
+                      ? "bg-slate-100 text-slate-900 font-extrabold border border-slate-200 shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium"
                   )}
                   title={biz.name}
                 >
@@ -157,15 +157,15 @@ export function Sidebar({
         </div>
 
         {/* Footer with Database Status */}
-        <div className="p-3.5 border-t border-[#e2e8f0] bg-[#f8fafc]">
+        <div className="p-3.5 border-t border-slate-200/80 bg-slate-50/50">
           <div className="flex items-center justify-between px-1.5 text-xs text-slate-600">
             <div className="flex items-center gap-1.5 font-medium">
-              <Database className="w-3.5 h-3.5 text-[#0d9488]" />
+              <Database className="w-3.5 h-3.5 text-slate-400" />
               <span>Base de Dados</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className={cn("w-2 h-2 rounded-full", isDatabaseLive ? "bg-[#0d9488] animate-pulse" : "bg-slate-400")} />
-              <span className="font-bold text-[11px] text-slate-900">
+              <span className={cn("w-2 h-2 rounded-full", isDatabaseLive ? "bg-emerald-500 animate-pulse" : "bg-slate-400")} />
+              <span className="font-extrabold text-[11px] text-slate-900">
                 {isDatabaseLive ? "Neon Cloud" : "Local"}
               </span>
             </div>
