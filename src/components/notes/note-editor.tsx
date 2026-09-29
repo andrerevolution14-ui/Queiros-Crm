@@ -150,27 +150,27 @@ export function NoteEditor({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-[#e4e4e7] shadow-sm overflow-hidden flex flex-col md:flex-row h-[760px] text-[#09090b]">
+    <div className="bg-[#0d0d12] rounded-2xl border border-[#1f1f26] shadow-md overflow-hidden flex flex-col md:flex-row h-[760px] text-white">
       {/* 1. Painel Lateral de Categorias */}
       <div
         className={cn(
-          "flex flex-col transition-all duration-200 ease-in-out shrink-0 border-r border-[#e4e4e7] bg-[#fafafa]",
+          "flex flex-col transition-all duration-200 ease-in-out shrink-0 border-r border-[#1f1f26] bg-[#09090b]",
           isCategoryDrawerOpen ? "w-full md:w-60" : "w-14"
         )}
       >
-        <div className="p-3.5 flex items-center justify-between border-b border-[#e4e4e7]">
+        <div className="p-3.5 flex items-center justify-between border-b border-[#1f1f26]">
           {isCategoryDrawerOpen ? (
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#d97706]">
-              <Layers className="w-4 h-4 text-[#d97706]" />
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#f59e0b]">
+              <Layers className="w-4 h-4 text-[#f59e0b]" />
               <span>Categorias</span>
             </div>
           ) : (
-            <Layers className="w-4 h-4 text-[#d97706] mx-auto" />
+            <Layers className="w-4 h-4 text-[#f59e0b] mx-auto" />
           )}
 
           <button
             onClick={() => setIsCategoryDrawerOpen(!isCategoryDrawerOpen)}
-            className="p-1 rounded-lg hover:bg-[#f4f4f5] text-[#71717a] hover:text-[#09090b] transition-colors"
+            className="p-1 rounded-lg hover:bg-[#141419] text-[#a1a1aa] hover:text-[#f59e0b] transition-colors"
             title={isCategoryDrawerOpen ? "Recolher categorias" : "Expandir categorias"}
           >
             {isCategoryDrawerOpen ? (
@@ -189,17 +189,17 @@ export function NoteEditor({
             className={cn(
               "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors",
               selectedCategory === "ALL"
-                ? "bg-amber-50 text-[#d97706] border border-amber-200 shadow-xs font-bold"
-                : "text-[#52525b] hover:text-[#09090b] hover:bg-[#f4f4f5]"
+                ? "bg-[#2a1705] text-[#f59e0b] border border-[#f59e0b]/40 shadow-xs font-bold"
+                : "text-[#a1a1aa] hover:text-white hover:bg-[#141419]"
             )}
             title="Todas as Notas"
           >
             <div className="flex items-center gap-2.5 truncate">
-              <FileText className="w-4 h-4 shrink-0" />
+              <FileText className="w-4 h-4 shrink-0 text-[#f59e0b]" />
               {isCategoryDrawerOpen && <span className="truncate">Todas as Notas</span>}
             </div>
             {isCategoryDrawerOpen && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-[#71717a] border border-[#e4e4e7]">
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#141419] text-[#f59e0b] border border-[#272732]">
                 {getCategoryCount("ALL")}
               </span>
             )}
@@ -211,24 +211,24 @@ export function NoteEditor({
             className={cn(
               "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors",
               selectedCategory === "GLOBAL"
-                ? "bg-amber-50 text-[#d97706] border border-amber-200 shadow-xs font-bold"
-                : "text-[#52525b] hover:text-[#09090b] hover:bg-[#f4f4f5]"
+                ? "bg-[#2a1705] text-[#f59e0b] border border-[#f59e0b]/40 shadow-xs font-bold"
+                : "text-[#a1a1aa] hover:text-white hover:bg-[#141419]"
             )}
             title="Inbox Global & Brain Dump"
           >
             <div className="flex items-center gap-2.5 truncate">
-              <Globe className="w-4 h-4 shrink-0 text-[#d97706]" />
+              <Globe className="w-4 h-4 shrink-0 text-[#f59e0b]" />
               {isCategoryDrawerOpen && <span className="truncate">Inbox Global</span>}
             </div>
             {isCategoryDrawerOpen && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-[#71717a] border border-[#e4e4e7]">
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#141419] text-[#f59e0b] border border-[#272732]">
                 {getCategoryCount("GLOBAL")}
               </span>
             )}
           </button>
 
           {isCategoryDrawerOpen && (
-            <div className="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-[#a1a1aa]">
+            <div className="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-[#71717a]">
               Por Negócio
             </div>
           )}
@@ -241,8 +241,8 @@ export function NoteEditor({
               className={cn(
                 "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors",
                 selectedCategory === b.id
-                  ? "bg-amber-50 text-[#d97706] border border-amber-200 shadow-xs font-bold"
-                  : "text-[#52525b] hover:text-[#09090b] hover:bg-[#f4f4f5]"
+                  ? "bg-[#2a1705] text-[#f59e0b] border border-[#f59e0b]/40 shadow-xs font-bold"
+                  : "text-[#a1a1aa] hover:text-white hover:bg-[#141419]"
               )}
               title={b.name}
             >
@@ -254,7 +254,7 @@ export function NoteEditor({
                 {isCategoryDrawerOpen && <span className="truncate">{b.name}</span>}
               </div>
               {isCategoryDrawerOpen && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-[#71717a] border border-[#e4e4e7]">
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#141419] text-[#f59e0b] border border-[#272732]">
                   {getCategoryCount(b.id)}
                 </span>
               )}
@@ -264,37 +264,37 @@ export function NoteEditor({
       </div>
 
       {/* 2. Coluna Central: Lista de Notas */}
-      <div className="w-full md:w-80 flex flex-col h-full border-r border-[#e4e4e7] bg-[#fcfcfc]">
-        <div className="p-3.5 space-y-2 border-b border-[#e4e4e7] bg-white">
+      <div className="w-full md:w-80 flex flex-col h-full border-r border-[#1f1f26] bg-[#0d0d12]">
+        <div className="p-3.5 space-y-2 border-b border-[#1f1f26] bg-[#09090b]">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#a1a1aa]" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#71717a]" />
               <input
                 type="text"
                 placeholder="Pesquisar notas..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full h-8.5 pl-9 pr-3 rounded-xl text-xs font-medium focus:outline-none bg-[#f4f4f5] border border-[#e4e4e7] text-[#09090b] placeholder:text-[#a1a1aa] focus:border-[#d97706]"
+                className="w-full h-8.5 pl-9 pr-3 rounded-xl text-xs font-medium focus:outline-none bg-[#141419] border border-[#272732] text-white placeholder:text-[#71717a] focus:border-[#f59e0b]"
               />
             </div>
 
             <button
               onClick={handleStartNewNote}
-              className="h-8.5 px-3 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0 bg-black hover:bg-zinc-800 text-white shadow-xs"
+              className="h-8.5 px-3 rounded-xl text-xs font-black flex items-center gap-1 shrink-0 bg-[#f59e0b] hover:bg-[#ea580c] text-black shadow-xs transition-colors"
               title="Nova Nota"
             >
-              <Plus className="w-3.5 h-3.5 text-[#f59e0b]" />
+              <Plus className="w-3.5 h-3.5 text-black stroke-[3]" />
               <span>Nova</span>
             </button>
           </div>
         </div>
 
         {/* Lista de Notas */}
-        <div className="flex-1 overflow-y-auto divide-y divide-[#e4e4e7]">
+        <div className="flex-1 overflow-y-auto divide-y divide-[#1f1f26]">
           {filteredNotes.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#71717a]">
-              <FileText className="w-8 h-8 mx-auto mb-2 opacity-40 text-[#d97706]" />
-              <p className="font-semibold text-[#09090b]">Nenhuma nota nesta categoria.</p>
+            <div className="p-8 text-center text-xs text-[#a1a1aa]">
+              <FileText className="w-8 h-8 mx-auto mb-2 opacity-40 text-[#f59e0b]" />
+              <p className="font-semibold text-white">Nenhuma nota nesta categoria.</p>
               <p className="text-[11px] mt-1 text-[#71717a]">Clica em "Nova" para redigir.</p>
             </div>
           ) : (
@@ -311,12 +311,12 @@ export function NoteEditor({
                   className={cn(
                     "p-3.5 cursor-pointer transition-colors text-left group relative",
                     isSelected
-                      ? "bg-amber-50/60 border-l-4 border-l-[#d97706]"
-                      : "hover:bg-[#f4f4f5]"
+                      ? "bg-[#2a1705]/60 border-l-4 border-l-[#f59e0b]"
+                      : "hover:bg-[#141419]"
                   )}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <h4 className="text-xs sm:text-sm font-bold truncate flex-1 text-[#09090b]">
+                    <h4 className="text-xs sm:text-sm font-bold truncate flex-1 text-white">
                       {note.title || "Sem título"}
                     </h4>
                     {note.business ? (
@@ -326,19 +326,19 @@ export function NoteEditor({
                         title={note.business.name}
                       />
                     ) : (
-                      <span className="text-[9.5px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#f4f4f5] text-[#71717a]">
+                      <span className="text-[9.5px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#141419] text-[#f59e0b] border border-[#272732]">
                         Global
                       </span>
                     )}
                   </div>
 
-                  <p className="text-xs text-[#52525b] line-clamp-2 leading-relaxed font-normal">
+                  <p className="text-xs text-[#a1a1aa] line-clamp-2 leading-relaxed font-normal">
                     {(note.content || "").replace(/[#*`-]/g, "") || "Nota em branco..."}
                   </p>
 
                   <div className="flex items-center justify-between text-[11px] font-medium mt-2 text-[#71717a]">
                     <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-[#d97706]" />
+                      <Clock className="w-3 h-3 text-[#f59e0b]" />
                       {formattedDate}
                     </span>
                   </div>
@@ -350,41 +350,41 @@ export function NoteEditor({
       </div>
 
       {/* 3. Coluna Direita: Editor */}
-      <div className="flex-1 flex flex-col h-full bg-white">
+      <div className="flex-1 flex flex-col h-full bg-[#0d0d12]">
         {/* Editor Toolbar */}
-        <div className="p-3 flex items-center justify-between gap-3 border-b border-[#e4e4e7] bg-[#fafafa]">
+        <div className="p-3 flex items-center justify-between gap-3 border-b border-[#1f1f26] bg-[#09090b]">
           <div className="flex items-center gap-1">
             <button
               onClick={() => insertMarkdown("### ")}
-              className="p-1.5 rounded-lg hover:bg-[#f4f4f5] text-[#71717a] hover:text-[#09090b] transition-colors"
+              className="p-1.5 rounded-lg hover:bg-[#141419] text-[#a1a1aa] hover:text-[#f59e0b] transition-colors"
               title="Título"
             >
               <Heading className="w-4 h-4" />
             </button>
             <button
               onClick={() => insertMarkdown("**", "**")}
-              className="p-1.5 rounded-lg hover:bg-[#f4f4f5] text-[#71717a] hover:text-[#09090b] transition-colors"
+              className="p-1.5 rounded-lg hover:bg-[#141419] text-[#a1a1aa] hover:text-[#f59e0b] transition-colors"
               title="Negrito"
             >
               <Bold className="w-4 h-4" />
             </button>
             <button
               onClick={() => insertMarkdown("*", "*")}
-              className="p-1.5 rounded-lg hover:bg-[#f4f4f5] text-[#71717a] hover:text-[#09090b] transition-colors"
+              className="p-1.5 rounded-lg hover:bg-[#141419] text-[#a1a1aa] hover:text-[#f59e0b] transition-colors"
               title="Itálico"
             >
               <Italic className="w-4 h-4" />
             </button>
             <button
               onClick={() => insertMarkdown("\n- ")}
-              className="p-1.5 rounded-lg hover:bg-[#f4f4f5] text-[#71717a] hover:text-[#09090b] transition-colors"
+              className="p-1.5 rounded-lg hover:bg-[#141419] text-[#a1a1aa] hover:text-[#f59e0b] transition-colors"
               title="Lista de Pontos"
             >
               <List className="w-4 h-4" />
             </button>
             <button
               onClick={() => insertMarkdown("\n- [ ] ")}
-              className="p-1.5 rounded-lg hover:bg-[#f4f4f5] text-[#71717a] hover:text-[#09090b] transition-colors"
+              className="p-1.5 rounded-lg hover:bg-[#141419] text-[#a1a1aa] hover:text-[#f59e0b] transition-colors"
               title="Checklist de Tarefas"
             >
               <CheckSquare className="w-4 h-4" />
@@ -395,11 +395,11 @@ export function NoteEditor({
             <select
               value={editingBusinessId}
               onChange={(e) => setEditingBusinessId(e.target.value)}
-              className="h-8.5 px-3 rounded-xl text-xs font-semibold focus:outline-none cursor-pointer bg-white border border-[#e4e4e7] text-[#09090b]"
+              className="h-8.5 px-3 rounded-xl text-xs font-semibold focus:outline-none cursor-pointer bg-[#141419] border border-[#272732] text-white focus:border-[#f59e0b]"
             >
-              <option value="NONE" className="bg-white text-[#09090b]">Nota Global / Inbox</option>
+              <option value="NONE" className="bg-[#141419] text-white">Nota Global / Inbox</option>
               {businesses.map((b) => (
-                <option key={b.id} value={b.id} className="bg-white text-[#09090b]">
+                <option key={b.id} value={b.id} className="bg-[#141419] text-white">
                   {b.name}
                 </option>
               ))}
@@ -408,7 +408,7 @@ export function NoteEditor({
             {activeNote && !isCreatingNew && (
               <button
                 onClick={() => onDeleteNote(activeNote.id)}
-                className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors"
+                className="p-1.5 rounded-lg text-[#ea580c] hover:bg-[#2a1705] transition-colors"
                 title="Eliminar Nota"
               >
                 <Trash2 className="w-4 h-4" />
@@ -418,26 +418,26 @@ export function NoteEditor({
             <button
               onClick={handleSave}
               disabled={isSaving}
-              className="h-8.5 px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-black hover:bg-zinc-800 text-white shadow-xs disabled:opacity-50"
+              className="h-8.5 px-4 rounded-xl text-xs font-black flex items-center gap-1.5 bg-[#f59e0b] hover:bg-[#ea580c] text-black shadow-xs disabled:opacity-50 transition-colors"
             >
-              <Save className="w-3.5 h-3.5 text-[#f59e0b]" />
+              <Save className="w-3.5 h-3.5 text-black stroke-[3]" />
               <span>{isSaving ? "A guardar..." : "Guardar"}</span>
             </button>
           </div>
         </div>
 
         {/* Note Content Inputs */}
-        <div className="p-6 sm:p-8 flex-1 flex flex-col space-y-4 overflow-y-auto">
+        <div className="p-6 sm:p-8 flex-1 flex flex-col space-y-4 overflow-y-auto bg-[#0d0d12]">
           <input
             type="text"
             placeholder="Título da Nota ou Guião..."
             value={editingTitle}
             onChange={(e) => setEditingTitle(e.target.value)}
-            className="w-full text-xl sm:text-2xl font-bold bg-transparent border-none focus:outline-none tracking-tight text-[#09090b] placeholder:text-[#a1a1aa]"
+            className="w-full text-xl sm:text-2xl font-bold bg-transparent border-none focus:outline-none tracking-tight text-white placeholder:text-[#71717a]"
           />
 
           {activeNote && !isCreatingNew && (
-            <div className="flex items-center gap-4 text-xs font-medium pb-3 border-b border-[#e4e4e7] text-[#71717a]">
+            <div className="flex items-center gap-4 text-xs font-medium pb-3 border-b border-[#1f1f26] text-[#a1a1aa]">
               <span>
                 Criada: {format(new Date(activeNote.created_at), "dd/MM/yyyy HH:mm")}
               </span>
@@ -453,7 +453,7 @@ export function NoteEditor({
             placeholder="Escreve aqui notas executivas, guiões WhatsApp, orçamentos, fornecedores LGS ou estratégias fiscais..."
             value={editingContent}
             onChange={(e) => setEditingContent(e.target.value)}
-            className="w-full flex-1 bg-transparent border-none text-sm focus:outline-none resize-none leading-relaxed text-[#09090b] placeholder:text-[#a1a1aa]"
+            className="w-full flex-1 bg-transparent border-none text-sm focus:outline-none resize-none leading-relaxed text-[#d4d4d8] placeholder:text-[#71717a]"
           />
         </div>
       </div>

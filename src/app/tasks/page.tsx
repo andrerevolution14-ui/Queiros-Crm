@@ -75,7 +75,7 @@ export default function TasksPage() {
   const displayed = showDone ? filtered : pending;
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] text-[#09090b] min-h-screen">
+    <div className="flex-1 flex flex-col min-w-0 bg-black text-white min-h-screen">
       <Header
         title="Tarefas Executivas"
         subtitle="Gestão centralizada de pendências de todos os negócios — 1 clique para concluir"
@@ -86,7 +86,7 @@ export default function TasksPage() {
 
       <main className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-4">
         {/* Controls */}
-        <div className="flex flex-col sm:flex-row gap-3 p-4 rounded-2xl bg-white border border-[#e4e4e7] shadow-xs">
+        <div className="flex flex-col sm:flex-row gap-3 p-4 rounded-2xl bg-[#0d0d12] border border-[#1f1f26] shadow-md">
           {/* Search */}
           <div className="flex-1 relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#71717a]" />
@@ -95,7 +95,7 @@ export default function TasksPage() {
               placeholder="Pesquisar tarefas..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-10 pl-10 pr-3 rounded-xl text-xs sm:text-sm font-medium focus:outline-none bg-[#f4f4f5] border border-[#e4e4e7] text-[#09090b] placeholder:text-[#71717a] focus:border-[#d97706]"
+              className="w-full h-10 pl-10 pr-3 rounded-xl text-xs sm:text-sm font-medium focus:outline-none bg-[#141419] border border-[#272732] text-white placeholder:text-[#71717a] focus:border-[#f59e0b]"
             />
           </div>
 
@@ -103,11 +103,11 @@ export default function TasksPage() {
           <select
             value={filterBizId}
             onChange={(e) => setFilterBizId(e.target.value)}
-            className="h-10 px-3.5 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer bg-[#f4f4f5] border border-[#e4e4e7] text-[#09090b]"
+            className="h-10 px-3.5 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer bg-[#141419] border border-[#272732] text-white focus:border-[#f59e0b]"
           >
-            <option value="ALL">Todos os negócios</option>
+            <option value="ALL" className="bg-[#141419] text-white">Todos os negócios</option>
             {businesses.map((b) => (
-              <option key={b.id} value={b.id}>
+              <option key={b.id} value={b.id} className="bg-[#141419] text-white">
                 {b.name}
               </option>
             ))}
@@ -116,33 +116,33 @@ export default function TasksPage() {
           {/* New Task */}
           <button
             onClick={() => openNewTaskModal(filterBizId === "ALL" ? undefined : filterBizId)}
-            className="h-10 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-black hover:bg-zinc-800 text-white shadow-sm active:scale-98 transition-all border border-black"
+            className="h-10 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 whitespace-nowrap bg-[#f59e0b] hover:bg-[#ea580c] text-black shadow-sm active:scale-98 transition-all border border-[#f59e0b]"
           >
-            <Plus className="w-4 h-4 text-[#f59e0b]" />
+            <Plus className="w-4 h-4 text-black stroke-[3]" />
             Nova Tarefa
           </button>
         </div>
 
         {isLoading ? (
-          <div className="p-12 text-center text-xs text-[#71717a] rounded-2xl bg-white border border-[#e4e4e7]">
+          <div className="p-12 text-center text-xs text-[#a1a1aa] rounded-2xl bg-[#0d0d12] border border-[#1f1f26]">
             A carregar tarefas...
           </div>
         ) : (
-          <div className="rounded-2xl overflow-hidden bg-white border border-[#e4e4e7] shadow-xs">
+          <div className="rounded-2xl overflow-hidden bg-[#0d0d12] border border-[#1f1f26] shadow-md">
             {/* Header */}
-            <div className="px-5 py-3.5 flex items-center justify-between border-b border-[#f4f4f5] bg-white">
+            <div className="px-5 py-3.5 flex items-center justify-between border-b border-[#1f1f26] bg-[#0d0d12]">
               <div>
-                <span className="text-sm font-bold text-[#09090b]">
+                <span className="text-sm font-bold text-white">
                   Lista de Tarefas
                 </span>
-                <span className="text-xs ml-2 text-[#71717a]">
+                <span className="text-xs ml-2 text-[#a1a1aa]">
                   {pending.length} por fazer · {done.length} feitas
                 </span>
               </div>
               {done.length > 0 && (
                 <button
                   onClick={() => setShowDone((v) => !v)}
-                  className="text-xs font-semibold text-[#d97706] hover:underline transition-colors"
+                  className="text-xs font-semibold text-[#f59e0b] hover:underline transition-colors"
                 >
                   {showDone ? "Ocultar concluídas" : `Ver ${done.length} concluídas`}
                 </button>
@@ -151,13 +151,13 @@ export default function TasksPage() {
 
             {/* Task rows */}
             {displayed.length === 0 ? (
-              <div className="py-16 text-center text-xs text-[#71717a]">
+              <div className="py-16 text-center text-xs text-[#a1a1aa]">
                 {pending.length === 0
                   ? "Tudo feito! ✓ Clica em 'Ver concluídas' para rever o histórico."
                   : "Nenhuma tarefa encontrada."}
               </div>
             ) : (
-              <div className="divide-y divide-[#f4f4f5]">
+              <div className="divide-y divide-[#1f1f26]">
                 {displayed.map((task) => {
                   const isDone = task.status === "DONE";
                   const ps = PRIORITY_STYLES[task.priority];
@@ -169,7 +169,7 @@ export default function TasksPage() {
                       key={task.id}
                       className={cn(
                         "group flex items-center gap-3.5 px-5 py-3.5 transition-colors",
-                        isDone ? "bg-[#f4f4f5]/60 opacity-60" : "hover:bg-[#f8fafc]"
+                        isDone ? "bg-[#141419]/40 opacity-50" : "hover:bg-[#141419]"
                       )}
                     >
                       {/* Toggle */}
@@ -179,9 +179,9 @@ export default function TasksPage() {
                         title={isDone ? "Marcar como não feita" : "Marcar como feita"}
                       >
                         {isDone ? (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-600 fill-emerald-50" />
+                          <CheckCircle2 className="w-5 h-5 text-[#f59e0b] fill-[#2a1705]" />
                         ) : (
-                          <Circle className="w-5 h-5 text-zinc-300 hover:text-[#d97706] transition-colors" />
+                          <Circle className="w-5 h-5 text-zinc-600 hover:text-[#f59e0b] transition-colors" />
                         )}
                       </button>
 
@@ -189,14 +189,14 @@ export default function TasksPage() {
                       <div className="min-w-0 flex-1">
                         <span
                           className={cn(
-                            "text-[13.5px] font-semibold text-[#09090b] block",
+                            "text-[13.5px] font-semibold text-white block",
                             isDone && "line-through text-[#71717a]"
                           )}
                         >
                           {task.title}
                         </span>
                         {task.description && !isDone && (
-                          <p className="text-[11px] mt-0.5 text-[#71717a] line-clamp-1">
+                          <p className="text-[11px] mt-0.5 text-[#a1a1aa] line-clamp-1">
                             {task.description}
                           </p>
                         )}
@@ -205,7 +205,7 @@ export default function TasksPage() {
                       {/* Badges */}
                       <div className="flex items-center gap-2 shrink-0">
                         {biz && (
-                          <span className="flex items-center gap-1.5 text-xs font-semibold hidden sm:flex px-2 py-0.5 rounded-md bg-[#f4f4f5] border border-[#e4e4e7] text-[#52525b]">
+                          <span className="flex items-center gap-1.5 text-xs font-semibold hidden sm:flex px-2 py-0.5 rounded-md bg-[#141419] border border-[#272732] text-[#a1a1aa]">
                             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: biz.color_code }} />
                             <span className="max-w-[120px] truncate">{biz.name.split(" ")[0]}</span>
                           </span>
@@ -220,26 +220,26 @@ export default function TasksPage() {
                             className={cn(
                               "flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded",
                               due.isOverdue
-                                ? "bg-rose-50 text-rose-700 border border-rose-200"
+                                ? "bg-[#2a1705] text-[#ea580c] border border-[#ea580c]/50"
                                 : due.isToday
-                                ? "bg-amber-50 text-amber-800 border border-amber-200"
-                                : "bg-[#f4f4f5] text-[#52525b] border border-[#e4e4e7]"
+                                ? "bg-[#2a1705] text-[#f59e0b] border border-[#f59e0b]/50"
+                                : "bg-[#141419] text-[#a1a1aa] border border-[#272732]"
                             )}
                           >
-                            {due.isOverdue ? <AlertCircle className="w-3 h-3 text-rose-600" /> : <Clock className="w-3 h-3 text-[#d97706]" />}
+                            {due.isOverdue ? <AlertCircle className="w-3 h-3 text-[#ea580c]" /> : <Clock className="w-3 h-3 text-[#f59e0b]" />}
                             <span>{due.text}</span>
                           </span>
                         )}
 
                         <button
                           onClick={() => openEditTaskModal(task)}
-                          className="p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[#f4f4f5] text-[#71717a]"
+                          className="p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[#141419] text-[#a1a1aa] hover:text-[#f59e0b]"
                         >
-                          <Edit2 className="w-3.5 h-3.5 text-[#d97706]" />
+                          <Edit2 className="w-3.5 h-3.5 text-[#f59e0b]" />
                         </button>
                         <button
                           onClick={() => handleDelete(task.id)}
-                          className="p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-rose-50 text-rose-600"
+                          className="p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[#2a1705] text-[#ea580c]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

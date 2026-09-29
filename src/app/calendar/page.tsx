@@ -51,7 +51,7 @@ export default function CalendarPage() {
   }, [loadCalendarData]);
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] text-[#09090b] min-h-screen">
+    <div className="flex-1 flex flex-col min-w-0 bg-black text-white min-h-screen">
       <Header
         title="Agenda & Calendário"
         subtitle="Sincronização de reuniões, visitas a obras e prazos de todos os negócios"
@@ -63,7 +63,7 @@ export default function CalendarPage() {
 
       <main className="p-4 sm:p-6 lg:p-8 space-y-6 flex-1 max-w-[1600px] mx-auto w-full">
         {isLoading ? (
-          <div className="p-12 text-center text-xs text-[#71717a] rounded-2xl bg-white border border-[#e4e4e7]">
+          <div className="p-12 text-center text-xs text-[#a1a1aa] rounded-2xl bg-[#0d0d12] border border-[#1f1f26]">
             A carregar calendário e agenda...
           </div>
         ) : (

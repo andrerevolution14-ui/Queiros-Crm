@@ -49,11 +49,11 @@ export function CentenarioLogo({ size = "md", showSubtitle = true }: CentenarioL
         𝕮
       </span>
       <div>
-        <span className="font-extrabold text-[17px] tracking-wider block text-[#1c1917] leading-none">
+        <span className="font-extrabold text-[17px] tracking-wider block text-white leading-none">
           CENTENARIO
         </span>
         {showSubtitle && (
-          <span className="text-[10px] font-bold text-[#d97706] tracking-widest uppercase block mt-1">
+          <span className="text-[10px] font-bold text-[#f59e0b] tracking-widest uppercase block mt-1">
             Life & Business CRM
           </span>
         )}

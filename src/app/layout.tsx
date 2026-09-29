@@ -29,9 +29,9 @@ export default function RootLayout({
   return (
     <html
       lang="pt"
-      className={`${jakarta.variable} h-full antialiased`}
+      className={`${jakarta.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full bg-[#f8fafc] text-[#09090b] flex flex-col font-sans selection:bg-[#f59e0b]/20 selection:text-[#d97706]">
+      <body className="min-h-full bg-black text-white flex flex-col font-sans selection:bg-[#f59e0b]/30 selection:text-[#f59e0b]">
         <CRMShell>{children}</CRMShell>
       </body>
     </html>

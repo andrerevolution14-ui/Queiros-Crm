@@ -195,7 +195,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
   };
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] text-[#09090b]">
+    <div className="flex-1 flex flex-col min-w-0 bg-black text-white min-h-screen">
       <Header
         title={bizName}
         subtitle={bizDescription}
@@ -210,7 +210,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
         <div className="flex items-center gap-2">
           <Link
             href="/"
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#71717a] hover:text-[#d97706] transition-colors"
+            className="flex items-center gap-1.5 text-xs font-semibold text-[#a1a1aa] hover:text-[#f59e0b] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Voltar ao Dashboard</span>
@@ -218,8 +218,8 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
         </div>
 
         {/* ═══ 1. PAINEL DE LEITURA EM 3 SEGUNDOS (INSTANT SNAPSHOT) ═══ */}
-        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#e4e4e7] shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#e4e4e7]">
+        <div className="bg-[#0d0d12] rounded-2xl p-5 sm:p-6 border border-[#1f1f26] shadow-md">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#1f1f26]">
             <div className="flex items-start sm:items-center gap-3.5">
               <span
                 className="w-4 h-4 rounded-full mt-1 sm:mt-0 shrink-0 shadow-sm"
@@ -227,12 +227,12 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
               />
               <div>
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <h2 className="text-lg sm:text-xl font-bold text-[#09090b]">{bizName}</h2>
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-[#d97706] border border-amber-200">
+                  <h2 className="text-lg sm:text-xl font-bold text-white">{bizName}</h2>
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#2a1705] text-[#f59e0b] border border-[#f59e0b]/40">
                     {pendingTasks.length} {pendingTasks.length === 1 ? "tarefa aberta" : "tarefas abertas"}
                   </span>
                 </div>
-                <p className="text-xs font-medium text-[#52525b] mt-0.5 max-w-3xl">
+                <p className="text-xs font-medium text-[#a1a1aa] mt-0.5 max-w-3xl">
                   {bizDescription}
                 </p>
               </div>
@@ -244,19 +244,19 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                   href={externalCrm.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-9 px-3.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs"
+                  className="h-9 px-3.5 rounded-xl bg-[#141419] hover:bg-[#1a1a22] text-[#f59e0b] border border-[#272732] text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs"
                   title={externalCrm.label}
                 >
                   <span>{externalCrm.label}</span>
-                  <ExternalLink className="w-4 h-4 text-sky-600" />
+                  <ExternalLink className="w-4 h-4 text-[#f59e0b]" />
                 </a>
               )}
 
               <button
                 onClick={() => openNewTaskModal(id)}
-                className="h-9 px-4 rounded-xl bg-black hover:bg-zinc-800 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm active:scale-98"
+                className="h-9 px-4 rounded-xl bg-[#f59e0b] hover:bg-[#ea580c] text-black text-xs font-black flex items-center gap-1.5 transition-all shadow-sm active:scale-98 border border-[#f59e0b]"
               >
-                <Plus className="w-4 h-4 text-[#f59e0b]" />
+                <Plus className="w-4 h-4 text-black stroke-[3]" />
                 <span>Nova Tarefa</span>
               </button>
             </div>
@@ -264,55 +264,55 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
 
           {/* 4 Blocos de Diagnóstico Instantâneo */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-5">
-            <div className="rounded-xl p-4 bg-[#f8fafc] border border-[#e4e4e7]">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#71717a] mb-1">
+            <div className="rounded-xl p-4 bg-[#141419] border border-[#272732]">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#a1a1aa] mb-1">
                 Tarefas Pendentes
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-black text-[#09090b]">
+                <span className="text-2xl font-black text-white">
                   {pendingTasks.length}
                 </span>
-                <span className="text-xs font-medium text-[#71717a]">
+                <span className="text-xs font-medium text-[#a1a1aa]">
                   ({tasks.length - pendingTasks.length} feitas)
                 </span>
               </div>
             </div>
 
-            <div className="rounded-xl p-4 bg-[#f8fafc] border border-[#e4e4e7]">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#71717a] mb-1">
+            <div className="rounded-xl p-4 bg-[#141419] border border-[#272732]">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#a1a1aa] mb-1">
                 Urgência / Risco
               </div>
               <div className="flex items-baseline gap-2">
-                <span className={cn("text-2xl font-black", urgentTasks.length > 0 ? "text-rose-600" : "text-emerald-600")}>
+                <span className={cn("text-2xl font-black", urgentTasks.length > 0 ? "text-[#ea580c]" : "text-[#f59e0b]")}>
                   {urgentTasks.length}
                 </span>
-                <span className="text-xs font-medium text-[#71717a]">
+                <span className="text-xs font-medium text-[#a1a1aa]">
                   {urgentTasks.length === 1 ? "crítica pendente" : "críticas pendentes"}
                 </span>
               </div>
             </div>
 
-            <div className="rounded-xl p-4 bg-[#f8fafc] border border-[#e4e4e7]">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#71717a] mb-1">
+            <div className="rounded-xl p-4 bg-[#141419] border border-[#272732]">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#a1a1aa] mb-1">
                 Próximo Evento
               </div>
-              <div className="text-xs font-bold text-[#09090b] truncate mt-1">
+              <div className="text-xs font-bold text-white truncate mt-1">
                 {nextEvent ? nextEvent.title : "Nenhum agendado"}
               </div>
-              <div className="text-[11px] text-[#71717a] font-medium truncate mt-0.5">
+              <div className="text-[11px] text-[#a1a1aa] font-medium truncate mt-0.5">
                 {nextEvent ? `${format(new Date(nextEvent.date), "dd MMM")} às ${nextEvent.start_time || "Todo o dia"}` : "Sem reuniões marcadas"}
               </div>
             </div>
 
-            <div className="rounded-xl p-4 bg-[#f8fafc] border border-[#e4e4e7]">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#71717a] mb-1">
+            <div className="rounded-xl p-4 bg-[#141419] border border-[#272732]">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#a1a1aa] mb-1">
                 Taxa de Conclusão
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-black text-[#d97706]">
+                <span className="text-2xl font-black text-[#f59e0b]">
                   {progress.percentage}%
                 </span>
-                <span className="text-xs font-medium text-[#71717a]">
+                <span className="text-xs font-medium text-[#a1a1aa]">
                   das metas em dia
                 </span>
               </div>
@@ -321,20 +321,20 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
 
           {/* Alerta de Ação Imediata */}
           {mostUrgentTask && (mostUrgentTask.priority === "URGENT" || mostUrgentTask.priority === "HIGH") && mostUrgentTask.status !== "DONE" && (
-            <div className="mt-4 p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-start sm:items-center justify-between gap-3">
+            <div className="mt-4 p-4 rounded-xl bg-[#2a1705] border border-[#ea580c]/50 flex items-start sm:items-center justify-between gap-3">
               <div className="flex items-start sm:items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-rose-100 flex items-center justify-center shrink-0">
-                  <AlertTriangle className="w-4 h-4 text-rose-600" />
+                <div className="w-8 h-8 rounded-lg bg-[#3d2008] border border-[#ea580c]/40 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-4 h-4 text-[#ea580c]" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600 block">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#ea580c] block">
                     Atenção Imediata Necessária
                   </span>
-                  <span className="text-[13px] font-bold text-rose-950">
+                  <span className="text-[13px] font-bold text-white">
                     {mostUrgentTask.title}
                   </span>
                   {mostUrgentTask.due_date && (
-                    <span className="text-xs text-rose-700 ml-2 font-medium">
+                    <span className="text-xs text-[#f59e0b] ml-2 font-medium">
                       (Prazo: {format(new Date(mostUrgentTask.due_date), "dd 'de' MMMM")})
                     </span>
                   )}
@@ -343,7 +343,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
 
               <button
                 onClick={() => handleToggleTaskStatus(mostUrgentTask)}
-                className="h-8 px-3.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0 transition-colors shadow-xs"
+                className="h-8 px-3.5 rounded-lg bg-[#ea580c] hover:bg-[#f97316] text-white text-xs font-bold shrink-0 transition-colors shadow-xs"
               >
                 Marcar Feita ✓
               </button>
@@ -352,14 +352,14 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
         </div>
 
         {/* Tab Controls */}
-        <div className="flex items-center gap-2 border-b border-[#e4e4e7] pb-1 overflow-x-auto">
+        <div className="flex items-center gap-2 border-b border-[#1f1f26] pb-1 overflow-x-auto">
           <button
             onClick={() => setActiveTab("OVERVIEW")}
             className={cn(
               "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0",
               activeTab === "OVERVIEW"
-                ? "border-[#d97706] text-[#d97706]"
-                : "border-transparent text-[#71717a] hover:text-[#09090b]"
+                ? "border-[#f59e0b] text-[#f59e0b]"
+                : "border-transparent text-[#a1a1aa] hover:text-white"
             )}
           >
             Visão Geral Estratégica
@@ -370,8 +370,8 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
             className={cn(
               "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5",
               activeTab === "PROJECTS"
-                ? "border-[#d97706] text-[#d97706]"
-                : "border-transparent text-[#71717a] hover:text-[#09090b]"
+                ? "border-[#f59e0b] text-[#f59e0b]"
+                : "border-transparent text-[#a1a1aa] hover:text-white"
             )}
           >
             <FolderGit2 className="w-3.5 h-3.5" />
@@ -387,8 +387,8 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
             className={cn(
               "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5",
               activeTab === "ALL_TASKS"
-                ? "border-[#d97706] text-[#d97706]"
-                : "border-transparent text-[#71717a] hover:text-[#09090b]"
+                ? "border-[#f59e0b] text-[#f59e0b]"
+                : "border-transparent text-[#a1a1aa] hover:text-white"
             )}
           >
             <CheckSquare className="w-3.5 h-3.5" />
@@ -400,8 +400,8 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
             className={cn(
               "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5",
               activeTab === "NOTES"
-                ? "border-[#d97706] text-[#d97706]"
-                : "border-transparent text-[#71717a] hover:text-[#09090b]"
+                ? "border-[#f59e0b] text-[#f59e0b]"
+                : "border-transparent text-[#a1a1aa] hover:text-white"
             )}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -413,8 +413,8 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
             className={cn(
               "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5",
               activeTab === "AGENDA"
-                ? "border-[#d97706] text-[#d97706]"
-                : "border-transparent text-[#71717a] hover:text-[#09090b]"
+                ? "border-[#f59e0b] text-[#f59e0b]"
+                : "border-transparent text-[#a1a1aa] hover:text-white"
             )}
           >
             <Calendar className="w-3.5 h-3.5" />
@@ -445,17 +445,17 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
 
             <div className="lg:col-span-1 space-y-5">
               {/* Projetos Abertos / Obras Card */}
-              <div className="bg-white rounded-2xl p-5 border border-[#e4e4e7] shadow-sm space-y-3">
-                <div className="flex items-center justify-between pb-3.5 border-b border-[#e4e4e7]">
+              <div className="bg-[#0d0d12] rounded-2xl p-5 border border-[#1f1f26] shadow-sm space-y-3">
+                <div className="flex items-center justify-between pb-3.5 border-b border-[#1f1f26]">
                   <div className="flex items-center gap-2">
-                    <FolderGit2 className="w-4 h-4 text-[#d97706]" />
-                    <h3 className="text-sm font-bold text-[#09090b]">
+                    <FolderGit2 className="w-4 h-4 text-[#f59e0b]" />
+                    <h3 className="text-sm font-bold text-white">
                       {id === "biz-construcao" ? "Obras em Curso" : "Projetos & Oportunidades"}
                     </h3>
                   </div>
                   <button
                     onClick={() => setActiveTab("PROJECTS")}
-                    className="text-xs font-bold text-[#d97706] hover:underline"
+                    className="text-xs font-bold text-[#f59e0b] hover:underline"
                   >
                     Ver Todos ({bizProjects.length})
                   </button>
@@ -466,15 +466,15 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                     <p className="text-xs text-[#71717a] italic py-2">Nenhum projeto em curso.</p>
                   ) : (
                     bizProjects.slice(0, 3).map((p) => (
-                      <div key={p.id} className="p-3 rounded-xl bg-[#f8fafc] border border-[#e4e4e7] space-y-1">
+                      <div key={p.id} className="p-3 rounded-xl bg-[#141419] border border-[#272732] space-y-1">
                         <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-bold text-[#09090b] truncate">{p.name}</span>
-                          <span className={cn("px-1.5 py-0.5 rounded text-[10px] font-semibold border", p.stageColor)}>
+                          <span className="text-xs font-bold text-white truncate">{p.name}</span>
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold border bg-[#2a1705] text-[#f59e0b] border-[#f59e0b]/40">
                             {p.status}
                           </span>
                         </div>
                         {p.estimatedValue && (
-                          <div className="text-[11px] font-semibold text-[#52525b]">
+                          <div className="text-[11px] font-semibold text-[#f59e0b]">
                             {p.estimatedValue}
                           </div>
                         )}
@@ -485,17 +485,17 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
               </div>
 
               {/* Compromissos Card */}
-              <div className="bg-white rounded-2xl p-5 border border-[#e4e4e7] shadow-sm">
-                <div className="flex items-center justify-between pb-3.5 border-b border-[#e4e4e7]">
+              <div className="bg-[#0d0d12] rounded-2xl p-5 border border-[#1f1f26] shadow-sm">
+                <div className="flex items-center justify-between pb-3.5 border-b border-[#1f1f26]">
                   <div className="flex items-center gap-2">
-                    <CalendarDays className="w-4 h-4 text-[#d97706]" />
-                    <h3 className="text-sm font-bold text-[#09090b]">
+                    <CalendarDays className="w-4 h-4 text-[#f59e0b]" />
+                    <h3 className="text-sm font-bold text-white">
                       Compromissos ({bizName})
                     </h3>
                   </div>
                   <button
                     onClick={() => openNewEventModal()}
-                    className="p-1 text-[#d97706] hover:text-[#b45309]"
+                    className="p-1 text-[#f59e0b] hover:text-[#ea580c]"
                   >
                     <Plus className="w-4 h-4" />
                   </button>
@@ -510,11 +510,11 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                     events.slice(0, 3).map((e) => (
                       <div
                         key={e.id}
-                        className="p-3 rounded-xl bg-[#f8fafc] border border-[#e4e4e7] space-y-1"
+                        className="p-3 rounded-xl bg-[#141419] border border-[#272732] space-y-1"
                       >
-                        <div className="text-xs font-bold text-[#09090b]">{e.title}</div>
-                        <div className="flex items-center gap-2 text-[11px] text-[#71717a]">
-                          <Clock className="w-3 h-3 text-[#d97706]" />
+                        <div className="text-xs font-bold text-white">{e.title}</div>
+                        <div className="flex items-center gap-2 text-[11px] text-[#a1a1aa]">
+                          <Clock className="w-3 h-3 text-[#f59e0b]" />
                           <span>{format(new Date(e.date), "dd MMM")}</span>
                           <span>•</span>
                           <span>{e.start_time || "Dia todo"}</span>
@@ -528,17 +528,17 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
               </div>
 
               {/* Base de Conhecimento Card */}
-              <div className="bg-white rounded-2xl p-5 border border-[#e4e4e7] shadow-sm">
-                <div className="flex items-center justify-between pb-3.5 border-b border-[#e4e4e7]">
+              <div className="bg-[#0d0d12] rounded-2xl p-5 border border-[#1f1f26] shadow-sm">
+                <div className="flex items-center justify-between pb-3.5 border-b border-[#1f1f26]">
                   <div className="flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-[#d97706]" />
-                    <h3 className="text-sm font-bold text-[#09090b]">
+                    <BookOpen className="w-4 h-4 text-[#f59e0b]" />
+                    <h3 className="text-sm font-bold text-white">
                       Conhecimento & Recursos
                     </h3>
                   </div>
                   <button
                     onClick={() => setActiveTab("NOTES")}
-                    className="text-xs font-bold text-[#d97706] hover:underline"
+                    className="text-xs font-bold text-[#f59e0b] hover:underline"
                   >
                     Ver Todas
                   </button>
@@ -554,12 +554,12 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                       <div
                         key={n.id}
                         onClick={() => setActiveTab("NOTES")}
-                        className="p-3 rounded-xl bg-[#f8fafc] border border-[#e4e4e7] cursor-pointer hover:border-[#d97706]/40 transition-colors"
+                        className="p-3 rounded-xl bg-[#141419] border border-[#272732] cursor-pointer hover:border-[#f59e0b]/50 transition-colors"
                       >
-                        <div className="text-xs font-bold text-[#09090b] truncate">
+                        <div className="text-xs font-bold text-white truncate">
                           {n.title}
                         </div>
-                        <p className="text-xs text-[#52525b] line-clamp-2 mt-1">
+                        <p className="text-xs text-[#a1a1aa] line-clamp-2 mt-1">
                           {(n.content || "").replace(/[#*`-]/g, "")}
                         </p>
                       </div>
@@ -570,15 +570,15 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
             </div>
           </div>
         ) : activeTab === "PROJECTS" ? (
-          <div className="bg-white rounded-2xl p-6 space-y-6 border border-[#e4e4e7] shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e4e4e7]">
+          <div className="bg-[#0d0d12] rounded-2xl p-6 space-y-6 border border-[#1f1f26] shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#1f1f26]">
               <div>
-                <h3 className="text-base font-bold text-[#09090b]">
+                <h3 className="text-base font-bold text-white">
                   {id === "biz-construcao"
                     ? `Obras em Curso & Projetos de Construção (${bizProjects.length})`
                     : `Projetos Abertos & Oportunidades (${bizProjects.length})`}
                 </h3>
-                <p className="text-xs text-[#71717a] mt-0.5">
+                <p className="text-xs text-[#a1a1aa] mt-0.5">
                   Pipeline ativo de deals, obras em execução e oportunidades em análise
                 </p>
               </div>
@@ -589,18 +589,18 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                     href={externalCrm.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-8.5 px-3.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1.5 hover:bg-sky-100 transition-colors"
+                    className="h-8.5 px-3.5 rounded-xl bg-[#141419] text-[#f59e0b] border border-[#272732] text-xs font-bold flex items-center gap-1.5 hover:bg-[#1a1a22] transition-colors"
                   >
                     <span>{externalCrm.label}</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-sky-600" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[#f59e0b]" />
                   </a>
                 )}
 
                 <button
                   onClick={() => setIsAddingProject(!isAddingProject)}
-                  className="h-8.5 px-4 rounded-xl bg-black hover:bg-zinc-800 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs"
+                  className="h-8.5 px-4 rounded-xl bg-[#f59e0b] hover:bg-[#ea580c] text-black text-xs font-black flex items-center gap-1.5 transition-all shadow-xs border border-[#f59e0b]"
                 >
-                  <Plus className="w-4 h-4 text-[#f59e0b]" />
+                  <Plus className="w-4 h-4 text-black stroke-[3]" />
                   <span>
                     {isAddingProject
                       ? "Cancelar"
@@ -614,8 +614,8 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
 
             {/* Inline add form */}
             {isAddingProject && (
-              <div className="p-4 rounded-xl bg-[#f8fafc] border border-[#e4e4e7] space-y-3 animate-in">
-                <h4 className="text-xs font-bold text-[#09090b] uppercase tracking-wider">
+              <div className="p-4 rounded-xl bg-[#141419] border border-[#272732] space-y-3 animate-in">
+                <h4 className="text-xs font-bold text-white uppercase tracking-wider">
                   {id === "biz-construcao"
                     ? "Registar Nova Obra em Curso"
                     : "Registar Novo Projeto / Oportunidade"}
@@ -630,35 +630,35 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                     }
                     value={newProjectName}
                     onChange={(e) => setNewProjectName(e.target.value)}
-                    className="h-10 px-3 rounded-xl bg-white border border-[#e4e4e7] text-[#09090b] placeholder-[#a1a1aa] text-xs font-medium focus:outline-none focus:border-[#d97706]"
+                    className="h-10 px-3 rounded-xl bg-[#09090b] border border-[#272732] text-white placeholder-[#71717a] text-xs font-medium focus:outline-none focus:border-[#f59e0b]"
                   />
                   <input
                     type="text"
                     placeholder="Fase / Estado (ex: Montagem LGS)"
                     value={newProjectStatus}
                     onChange={(e) => setNewProjectStatus(e.target.value)}
-                    className="h-10 px-3 rounded-xl bg-white border border-[#e4e4e7] text-[#09090b] placeholder-[#a1a1aa] text-xs font-medium focus:outline-none focus:border-[#d97706]"
+                    className="h-10 px-3 rounded-xl bg-[#09090b] border border-[#272732] text-white placeholder-[#71717a] text-xs font-medium focus:outline-none focus:border-[#f59e0b]"
                   />
                   <input
                     type="text"
                     placeholder="Valor / Margem Estimada (ex: +45.000 €)"
                     value={newProjectValue}
                     onChange={(e) => setNewProjectValue(e.target.value)}
-                    className="h-10 px-3 rounded-xl bg-white border border-[#e4e4e7] text-[#09090b] placeholder-[#a1a1aa] text-xs font-medium focus:outline-none focus:border-[#d97706]"
+                    className="h-10 px-3 rounded-xl bg-[#09090b] border border-[#272732] text-white placeholder-[#71717a] text-xs font-medium focus:outline-none focus:border-[#f59e0b]"
                   />
                 </div>
                 <div className="flex justify-end gap-2 pt-1">
                   <button
                     type="button"
                     onClick={() => setIsAddingProject(false)}
-                    className="h-8 px-3 rounded-xl text-xs font-semibold text-[#71717a] hover:bg-[#e4e4e7] border border-[#e4e4e7]"
+                    className="h-8 px-3 rounded-xl text-xs font-semibold text-[#a1a1aa] hover:bg-[#272732] border border-[#272732]"
                   >
                     Cancelar
                   </button>
                   <button
                     type="button"
                     onClick={handleCreateProject}
-                    className="h-8 px-4 rounded-xl text-xs font-bold bg-black text-white hover:bg-zinc-800"
+                    className="h-8 px-4 rounded-xl text-xs font-black bg-[#f59e0b] text-black hover:bg-[#ea580c] transition-colors"
                   >
                     Guardar
                   </button>
@@ -671,33 +671,28 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
               {bizProjects.map((p) => (
                 <div
                   key={p.id}
-                  className="p-4 rounded-xl bg-[#f8fafc] hover:bg-white border border-[#e4e4e7] hover:border-[#d97706]/40 hover:shadow-xs transition-all space-y-2.5"
+                  className="p-4 rounded-xl bg-[#141419] hover:bg-[#1a1a22] border border-[#272732] hover:border-[#f59e0b]/50 hover:shadow-xs transition-all space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-sm font-bold text-[#09090b] leading-snug">
+                    <span className="text-sm font-bold text-white leading-snug">
                       {p.name}
                     </span>
-                    <span
-                      className={cn(
-                        "px-2 py-0.5 rounded text-[10.5px] font-semibold border shrink-0",
-                        p.stageColor
-                      )}
-                    >
+                    <span className="px-2 py-0.5 rounded text-[10.5px] font-semibold border shrink-0 bg-[#2a1705] text-[#f59e0b] border-[#f59e0b]/40">
                       {p.status}
                     </span>
                   </div>
 
                   {p.location && (
-                    <div className="flex items-center gap-1.5 text-xs text-[#71717a]">
-                      <MapPin className="w-3.5 h-3.5 text-[#d97706]" />
+                    <div className="flex items-center gap-1.5 text-xs text-[#a1a1aa]">
+                      <MapPin className="w-3.5 h-3.5 text-[#f59e0b]" />
                       <span>{p.location}</span>
                     </div>
                   )}
 
                   {p.estimatedValue && (
-                    <div className="pt-2 border-t border-[#e4e4e7] flex items-center justify-between text-xs">
-                      <span className="text-[#71717a] font-medium">{p.category}</span>
-                      <span className="font-bold text-[#09090b]">{p.estimatedValue}</span>
+                    <div className="pt-2 border-t border-[#272732] flex items-center justify-between text-xs">
+                      <span className="text-[#a1a1aa] font-medium">{p.category}</span>
+                      <span className="font-bold text-[#f59e0b]">{p.estimatedValue}</span>
                     </div>
                   )}
                 </div>
@@ -725,14 +720,14 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
             initialSelectedBusinessId={id}
           />
         ) : (
-          <div className="bg-white rounded-2xl p-6 space-y-4 border border-[#e4e4e7] shadow-sm">
-            <div className="flex items-center justify-between pb-3 border-b border-[#e4e4e7]">
-              <h3 className="text-base font-bold text-[#09090b]">
+          <div className="bg-[#0d0d12] rounded-2xl p-6 space-y-4 border border-[#1f1f26] shadow-sm">
+            <div className="flex items-center justify-between pb-3 border-b border-[#1f1f26]">
+              <h3 className="text-base font-bold text-white">
                 Agenda e Prazos do Negócio ({bizName})
               </h3>
               <button
                 onClick={() => openNewEventModal()}
-                className="h-8.5 px-3.5 rounded-xl bg-black hover:bg-zinc-800 text-white text-xs font-bold transition-all shadow-xs"
+                className="h-8.5 px-3.5 rounded-xl bg-[#f59e0b] hover:bg-[#ea580c] text-black text-xs font-black transition-all shadow-xs border border-[#f59e0b]"
               >
                 + Adicionar Evento
               </button>
@@ -743,16 +738,16 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                 Nenhum evento agendado para este negócio.
               </p>
             ) : (
-              <div className="divide-y divide-[#e4e4e7]">
+              <div className="divide-y divide-[#1f1f26]">
                 {events.map((e) => (
                   <div key={e.id} className="py-3.5 flex items-center justify-between">
                     <div>
-                      <div className="text-sm font-bold text-[#09090b]">{e.title}</div>
-                      <div className="text-xs text-[#71717a] font-medium mt-0.5">
+                      <div className="text-sm font-bold text-white">{e.title}</div>
+                      <div className="text-xs text-[#a1a1aa] font-medium mt-0.5">
                         {new Date(e.date).toLocaleDateString("pt-PT")} • {e.start_time || "Dia todo"}
                       </div>
                     </div>
-                    <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-50 text-[#d97706] border border-amber-200">
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#2a1705] text-[#f59e0b] border border-[#f59e0b]/40">
                       {EVENT_TYPE_LABELS[e.type] || e.type}
                     </span>
                   </div>

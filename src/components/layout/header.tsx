@@ -36,23 +36,23 @@ export function Header({
   }, []);
 
   return (
-    <header className="h-14 sm:h-16 px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-[#e4e4e7]">
+    <header className="h-14 sm:h-16 px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-20 bg-[#09090b]/95 backdrop-blur-md border-b border-[#1f1f26]">
       {/* Left: Mobile Menu + Page Title */}
       <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
         {onOpenMobileMenu && (
           <button
             onClick={onOpenMobileMenu}
-            className="p-1.5 sm:p-2 rounded-xl lg:hidden text-[#71717a] hover:bg-[#f4f4f5] hover:text-[#09090b] transition-colors"
+            className="p-1.5 sm:p-2 rounded-xl lg:hidden text-[#a1a1aa] hover:bg-[#141419] hover:text-[#f59e0b] transition-colors"
           >
             <Menu className="w-5 h-5" />
           </button>
         )}
         <div>
-          <h1 className="text-[15px] sm:text-[17px] font-bold text-[#09090b] tracking-tight truncate">
+          <h1 className="text-[15px] sm:text-[17px] font-bold text-white tracking-tight truncate">
             {title}
           </h1>
           {subtitle && (
-            <p className="text-[11.5px] text-[#71717a] hidden sm:block">
+            <p className="text-[11.5px] text-[#a1a1aa] hidden sm:block">
               {subtitle}
             </p>
           )}
@@ -63,13 +63,13 @@ export function Header({
       {onOpenSearch && (
         <button
           onClick={onOpenSearch}
-          className="hidden md:flex items-center gap-2.5 h-9.5 px-3.5 rounded-xl bg-[#f4f4f5] border border-[#e4e4e7] hover:border-[#f59e0b] text-[#71717a] text-xs font-medium transition-all w-72 lg:w-96 shadow-2xs group"
+          className="hidden md:flex items-center gap-2.5 h-9.5 px-3.5 rounded-xl bg-[#141419] border border-[#272732] hover:border-[#f59e0b] text-[#a1a1aa] text-xs font-medium transition-all w-72 lg:w-96 shadow-2xs group"
         >
-          <Search className="w-4 h-4 text-[#71717a] group-hover:text-[#f59e0b] transition-colors" />
-          <span className="flex-1 text-left text-[#71717a] group-hover:text-[#09090b] transition-colors">
+          <Search className="w-4 h-4 text-[#a1a1aa] group-hover:text-[#f59e0b] transition-colors" />
+          <span className="flex-1 text-left text-[#a1a1aa] group-hover:text-white transition-colors">
             Pesquisar em tudo...
           </span>
-          <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-white text-[#52525b] border border-[#e4e4e7] flex items-center gap-0.5 shadow-2xs">
+          <span className="text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-black text-[#f59e0b] border border-[#272732] flex items-center gap-0.5 shadow-2xs">
             <Command className="w-3 h-3 inline" /> K
           </span>
         </button>
@@ -78,7 +78,7 @@ export function Header({
       {/* Right: Date + Quick Action Buttons */}
       <div className="flex items-center gap-1.5 sm:gap-2.5">
         {dateStr && (
-          <span className="text-xs font-semibold hidden xl:inline-block px-3 py-1.5 rounded-xl bg-[#f4f4f5] text-[#52525b] border border-[#e4e4e7]">
+          <span className="text-xs font-semibold hidden xl:inline-block px-3 py-1.5 rounded-xl bg-[#141419] text-[#a1a1aa] border border-[#272732]">
             {dateStr}
           </span>
         )}
@@ -87,9 +87,9 @@ export function Header({
           {onNewNoteClick && (
             <button
               onClick={onNewNoteClick}
-              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-white border border-[#e4e4e7] hover:border-black text-[#09090b] text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
+              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-[#141419] border border-[#272732] hover:border-[#f59e0b] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
             >
-              <FileEdit className="w-3.5 h-3.5 text-[#d97706]" />
+              <FileEdit className="w-3.5 h-3.5 text-[#f59e0b]" />
               <span className="hidden sm:inline">Nota</span>
             </button>
           )}
@@ -97,9 +97,9 @@ export function Header({
           {onNewEventClick && (
             <button
               onClick={onNewEventClick}
-              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-white border border-[#e4e4e7] hover:border-black text-[#09090b] text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
+              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-[#141419] border border-[#272732] hover:border-[#f59e0b] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
             >
-              <CalendarPlus className="w-3.5 h-3.5 text-[#d97706]" />
+              <CalendarPlus className="w-3.5 h-3.5 text-[#f59e0b]" />
               <span className="hidden sm:inline">Evento</span>
             </button>
           )}
@@ -107,9 +107,9 @@ export function Header({
           {onNewTaskClick && (
             <button
               onClick={onNewTaskClick}
-              className="h-8.5 sm:h-9 px-3 sm:px-4 rounded-xl bg-black hover:bg-zinc-800 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm active:scale-95 border border-black"
+              className="h-8.5 sm:h-9 px-3 sm:px-4 rounded-xl bg-[#f59e0b] hover:bg-[#ea580c] text-black text-xs font-black flex items-center gap-1.5 transition-all shadow-sm active:scale-95 border border-[#f59e0b]"
             >
-              <Plus className="w-4 h-4 text-[#f59e0b]" />
+              <Plus className="w-4 h-4 text-black stroke-[3]" />
               <span className="hidden sm:inline">Nova Tarefa</span>
               <span className="sm:hidden">Tarefa</span>
             </button>
