@@ -112,13 +112,13 @@ export function EventModal({
   };
 
   const inputCls =
-    "w-full h-10 px-3.5 rounded-lg text-xs sm:text-sm font-medium focus:outline-none focus:border-[#786b5e] focus:bg-white transition-colors bg-[#f8fafc] border border-[#cbd5e1] text-slate-900 placeholder:text-slate-400";
+    "w-full h-10 px-3.5 rounded-lg text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0d9488] focus:bg-white transition-colors bg-[#f8fafc] border border-[#cbd5e1] text-slate-900 placeholder:text-slate-400";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in">
       <div className="w-full max-w-md rounded-xl p-6 bg-white border border-[#e2e8f0] shadow-2xl relative text-slate-900 overflow-hidden">
         {/* Straight accent header line combining sharp and rounded design */}
-        <div className="h-1.5 w-full bg-[#786b5e] absolute top-0 left-0" />
+        <div className="h-1.5 w-full bg-[#0d9488] absolute top-0 left-0" />
 
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-[#e2e8f0] pt-1">
@@ -136,8 +136,8 @@ export function EventModal({
         </div>
 
         {errorMessage && (
-          <div className="mt-4 p-3 rounded-lg text-xs font-semibold flex items-center gap-2 bg-[#f5f3ef] border border-[#ded7ce] text-[#786b5e]">
-            <AlertCircle className="w-4 h-4 shrink-0 text-[#786b5e]" />
+          <div className="mt-4 p-3 rounded-lg text-xs font-semibold flex items-center gap-2 bg-[#f0fdfa] border border-[#99f6e4] text-[#0d9488]">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#0d9488]" />
             {errorMessage}
           </div>
         )}
@@ -146,7 +146,7 @@ export function EventModal({
           {/* Title */}
           <div>
             <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
-              Título <span className="text-[#786b5e]">*</span>
+              Título <span className="text-[#0d9488]">*</span>
             </label>
             <input
               type="text"
@@ -162,7 +162,7 @@ export function EventModal({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
-                Data <span className="text-[#786b5e]">*</span>
+                Data <span className="text-[#0d9488]">*</span>
               </label>
               <input
                 type="date"
@@ -257,7 +257,7 @@ export function EventModal({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="h-10 px-5 rounded-lg text-xs font-extrabold bg-[#786b5e] hover:bg-[#5f5449] text-white shadow-xs disabled:opacity-50 active:scale-98 transition-all border border-[#786b5e]"
+                className="h-10 px-5 rounded-lg text-xs font-extrabold bg-[#0d9488] hover:bg-[#0f766e] text-white shadow-xs disabled:opacity-50 active:scale-98 transition-all border border-[#0d9488]"
               >
                 {isSubmitting ? "A guardar..." : initialEvent ? "Atualizar" : "Agendar"}
               </button>

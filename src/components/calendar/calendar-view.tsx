@@ -108,14 +108,14 @@ export function CalendarView({
   return (
     <div className="bg-white rounded-xl border border-[#e2e8f0] shadow-xs overflow-hidden flex flex-col lg:flex-row min-h-[720px] text-slate-900 relative">
       {/* Straight top accent bar combining sharp and rounded design */}
-      <div className="h-1.5 w-full bg-[#786b5e] absolute top-0 left-0 z-10" />
+      <div className="h-1.5 w-full bg-[#0d9488] absolute top-0 left-0 z-10" />
 
       {/* Coluna Principal: Grelha do Calendário */}
       <div className="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-[#e2e8f0] pt-1">
         {/* Calendar Header Controls */}
         <div className="p-4 sm:p-5 flex items-center justify-between gap-3 border-b border-[#e2e8f0] bg-[#f8fafc]">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#f5f3ef] border border-[#ded7ce] flex items-center justify-center text-[#786b5e] shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-[#f0fdfa] border border-[#99f6e4] flex items-center justify-center text-[#0d9488] shadow-2xs">
               <CalendarDays className="w-4 h-4" />
             </div>
             <h2 className="text-base sm:text-lg font-extrabold text-slate-900 capitalize">
@@ -124,7 +124,7 @@ export function CalendarView({
 
             <button
               onClick={handleToday}
-              className="text-xs font-bold px-3 py-1 rounded-md bg-[#f5f3ef] text-[#786b5e] border border-[#ded7ce] hover:bg-[#ebe6df] transition-colors"
+              className="text-xs font-bold px-3 py-1 rounded-md bg-[#f0fdfa] text-[#0d9488] border border-[#99f6e4] hover:bg-[#ccfbf1] transition-colors"
             >
               Hoje
             </button>
@@ -138,7 +138,7 @@ export function CalendarView({
                 className={cn(
                   "px-3 py-1.5 rounded-md transition-colors",
                   viewMode === "MONTH"
-                    ? "bg-[#f5f3ef] text-[#786b5e] font-bold border border-[#ded7ce] shadow-2xs"
+                    ? "bg-[#f0fdfa] text-[#0d9488] font-bold border border-[#99f6e4] shadow-2xs"
                     : "text-slate-600 hover:text-slate-900"
                 )}
               >
@@ -149,7 +149,7 @@ export function CalendarView({
                 className={cn(
                   "px-3 py-1.5 rounded-md transition-colors",
                   viewMode === "WEEK"
-                    ? "bg-[#f5f3ef] text-[#786b5e] font-bold border border-[#ded7ce] shadow-2xs"
+                    ? "bg-[#f0fdfa] text-[#0d9488] font-bold border border-[#99f6e4] shadow-2xs"
                     : "text-slate-600 hover:text-slate-900"
                 )}
               >
@@ -161,13 +161,13 @@ export function CalendarView({
             <div className="flex items-center gap-1">
               <button
                 onClick={handlePrev}
-                className="p-1.5 rounded-md bg-white border border-[#cbd5e1] text-slate-600 hover:bg-[#f1f5f9] hover:text-[#786b5e] transition-colors shadow-2xs"
+                className="p-1.5 rounded-md bg-white border border-[#cbd5e1] text-slate-600 hover:bg-[#f1f5f9] hover:text-[#0d9488] transition-colors shadow-2xs"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={handleNext}
-                className="p-1.5 rounded-md bg-white border border-[#cbd5e1] text-slate-600 hover:bg-[#f1f5f9] hover:text-[#786b5e] transition-colors shadow-2xs"
+                className="p-1.5 rounded-md bg-white border border-[#cbd5e1] text-slate-600 hover:bg-[#f1f5f9] hover:text-[#0d9488] transition-colors shadow-2xs"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -217,7 +217,7 @@ export function CalendarView({
                 className={cn(
                   "p-2 sm:p-2.5 min-h-[95px] cursor-pointer transition-colors relative flex flex-col justify-between group",
                   isSelected
-                    ? "bg-[#f5f3ef]/60 ring-2 ring-inset ring-[#786b5e]"
+                    ? "bg-[#f0fdfa]/60 ring-2 ring-inset ring-[#0d9488]"
                     : "hover:bg-[#f8fafc]",
                   !isCurrentMonth && "opacity-35 bg-slate-50/70"
                 )}
@@ -228,9 +228,9 @@ export function CalendarView({
                     className={cn(
                       "text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full transition-colors",
                       isDayToday
-                        ? "bg-[#786b5e] text-white shadow-xs font-black"
+                        ? "bg-[#0d9488] text-white shadow-xs font-black"
                         : isSelected
-                        ? "bg-[#ebe6df] text-[#786b5e] font-black"
+                        ? "bg-[#ccfbf1] text-[#0d9488] font-black"
                         : "text-slate-700 group-hover:text-slate-900"
                     )}
                   >
@@ -240,7 +240,7 @@ export function CalendarView({
                   {(dayEvents.length > 0 || dayTasks.length > 0) && (
                     <div className="flex items-center gap-1">
                       {dayEvents.length > 0 && (
-                        <span className="w-2 h-2 rounded-full bg-[#786b5e]" title="Eventos" />
+                        <span className="w-2 h-2 rounded-full bg-[#0d9488]" title="Eventos" />
                       )}
                       {dayTasks.length > 0 && (
                         <span className="w-2 h-2 rounded-full bg-slate-700" title="Prazos" />
@@ -258,7 +258,7 @@ export function CalendarView({
                         ev.stopPropagation();
                         onEditEvent?.(e);
                       }}
-                      className="px-1.5 py-0.5 rounded text-[10.5px] font-semibold bg-[#f5f3ef] hover:bg-[#ebe6df] text-[#786b5e] border border-[#ded7ce] truncate cursor-pointer transition-colors"
+                      className="px-1.5 py-0.5 rounded text-[10.5px] font-semibold bg-[#f0fdfa] hover:bg-[#ccfbf1] text-[#0d9488] border border-[#99f6e4] truncate cursor-pointer transition-colors"
                       title={`Clica para editar: ${e.title}`}
                     >
                       {e.start_time && `${e.start_time} `}
@@ -306,7 +306,7 @@ export function CalendarView({
 
           <button
             onClick={() => onAddEventOnDate(format(selectedDay, "yyyy-MM-dd"))}
-            className="p-2 rounded-lg bg-[#786b5e] hover:bg-[#5f5449] text-white transition-all shadow-xs"
+            className="p-2 rounded-lg bg-[#0d9488] hover:bg-[#0f766e] text-white transition-all shadow-xs"
             title="Agendar neste dia"
           >
             <Plus className="w-4 h-4 stroke-[3]" />
@@ -331,20 +331,20 @@ export function CalendarView({
                   <div
                     key={evt.id}
                     onClick={() => onEditEvent?.(evt)}
-                    className="p-3.5 rounded-lg bg-white border border-[#e2e8f0] hover:border-[#786b5e] hover:shadow-2xs cursor-pointer transition-all space-y-1.5 shadow-2xs group"
+                    className="p-3.5 rounded-lg bg-white border border-[#e2e8f0] hover:border-[#0d9488] hover:shadow-2xs cursor-pointer transition-all space-y-1.5 shadow-2xs group"
                     title="Clica para editar compromisso"
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <div className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#786b5e] transition-colors truncate">
+                      <div className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#0d9488] transition-colors truncate">
                         {evt.title}
                       </div>
-                      <span className="text-[10px] font-bold text-[#786b5e] opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                      <span className="text-[10px] font-bold text-[#0d9488] opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                         Editar ✎
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2 text-xs text-slate-500">
-                      <Clock className="w-3.5 h-3.5 text-[#786b5e]" />
+                      <Clock className="w-3.5 h-3.5 text-[#0d9488]" />
                       <span className="font-semibold text-slate-800">
                         {evt.start_time
                           ? `${evt.start_time}${evt.end_time ? ` - ${evt.end_time}` : ""}`
@@ -387,11 +387,11 @@ export function CalendarView({
                     <div
                       key={task.id}
                       onClick={() => onEditTask?.(task)}
-                      className="p-3.5 rounded-lg bg-white border border-[#e2e8f0] hover:border-[#786b5e] hover:shadow-2xs cursor-pointer transition-all space-y-1 shadow-2xs group"
+                      className="p-3.5 rounded-lg bg-white border border-[#e2e8f0] hover:border-[#0d9488] hover:shadow-2xs cursor-pointer transition-all space-y-1 shadow-2xs group"
                       title="Clica para editar tarefa"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#786b5e] transition-colors truncate">
+                        <span className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#0d9488] transition-colors truncate">
                           {task.title}
                         </span>
                         <span className={cn("px-2 py-0.5 rounded text-[10px] font-semibold shrink-0", style.badge)}>

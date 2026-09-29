@@ -5,31 +5,31 @@ export const PRECONFIGURED_BUSINESSES = [
     id: "biz-wholetailing",
     name: "Wholetailing",
     description: "Aquisição e revenda ágil de imóveis abaixo do mercado com liquidez rápida.",
-    color_code: "#786b5e", // Elegant Greige
+    color_code: "#0d9488", // Vibrant Teal Green
   },
   {
     id: "biz-construcao",
     name: "Construção (Empresa de Construção Geral)",
     description: "Empresa de construção civil, empreitadas, gestão de mão de obra e remodelações.",
-    color_code: "#5a5045", // Deep Greige
+    color_code: "#0284c7", // Ocean Blue
   },
   {
     id: "biz-promocao",
     name: "Promoção Imobiliária (Construção de Raiz — Moradias e Prédios)",
     description: "Desenvolvimento de projetos imobiliários de raiz, loteamentos, licenciamentos e vendas.",
-    color_code: "#8c7d6e", // Warm Greige
+    color_code: "#059669", // Deep Emerald
   },
   {
     id: "biz-fixflip",
     name: "Fix and Flip",
     description: "Compra de imóveis degradados, reabilitação acelerada com foco em margem máxima de revenda.",
-    color_code: "#9c8d7f", // Soft Greige
+    color_code: "#0891b2", // Cyan Teal
   },
   {
     id: "biz-renovaveis",
     name: "Aquisição de Clientes (Energias Renováveis)",
     description: "Captação de leads, propostas comerciais e conversão para soluções solares e eficiência energética.",
-    color_code: "#6b6053", // Smoked Greige
+    color_code: "#10b981", // Mint Emerald
   },
 ];
 
@@ -48,24 +48,24 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
 };
 
 /**
- * Cores de prioridade: Greige Elegante e Slate
+ * Cores de prioridade: Teal Green Vibrante e Slate
  */
 export const PRIORITY_STYLES: Record<
   Priority,
   { badge: string; dot: string; border: string; text: string; label: string; }
 > = {
   URGENT: {
-    badge: "bg-[#786b5e] text-white border border-[#5f5449] font-extrabold shadow-xs",
-    dot: "bg-[#786b5e]",
-    border: "border-l-[#786b5e]",
-    text: "text-[#786b5e]",
+    badge: "bg-[#0d9488] text-white border border-[#0f766e] font-extrabold shadow-xs",
+    dot: "bg-[#0d9488]",
+    border: "border-l-[#0d9488]",
+    text: "text-[#0d9488]",
     label: "Urgente",
   },
   HIGH: {
-    badge: "bg-[#f5f3ef] text-[#786b5e] border border-[#ded7ce] font-bold",
-    dot: "bg-[#786b5e]",
-    border: "border-l-[#786b5e]",
-    text: "text-[#786b5e]",
+    badge: "bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4] font-bold",
+    dot: "bg-[#0d9488]",
+    border: "border-l-[#0d9488]",
+    text: "text-[#0d9488]",
     label: "Alta",
   },
   MEDIUM: {

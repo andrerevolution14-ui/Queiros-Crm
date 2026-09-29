@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* ═══ CLEAN EXECUTIVE LIGHT THEME (BRANCO & GREIGE ELEGANTE) ═══ */
+  /* ═══ CLEAN EXECUTIVE LIGHT THEME (BRANCO & TEAL GREEN / AZUL ESVERDEADO) ═══ */
   --bg-app:        #ffffff;   /* clean pure white */
   --bg-sidebar:    #ffffff;   /* pristine white sidebar */
   --bg-card:       #ffffff;   /* executive white card */
@@ -13,42 +13,48 @@
   /* ═══ BORDERS (crisp architectural lines) ═══ */
   --border-1: #e2e8f0;   /* clean light border */
   --border-2: #cbd5e1;   /* defined card border */
-  --border-3: #786b5e40; /* greige accent border */
-  --border-greige: rgba(120, 107, 94, 0.4);
-  --border-orange: rgba(120, 107, 94, 0.4);
+  --border-3: #0d948840; /* teal accent border */
+  --border-teal: rgba(13, 148, 136, 0.4);
+  --border-greige: rgba(13, 148, 136, 0.4);
+  --border-orange: rgba(13, 148, 136, 0.4);
 
   /* ═══ TYPOGRAPHY (high-contrast executive slate) ═══ */
   --text-primary:   #0f172a;  /* deep slate black */
-  --text-secondary: #475569;  /* refined medium slate */
+  --text-secondary: #334155;  /* refined medium slate */
   --text-muted:     #64748b;  /* muted slate */
   --text-white:     #ffffff;
 
-  /* ═══ ELEGANT GREIGE PALETTE ═══ */
-  --greige-primary: #786b5e;  /* rich signature elegant greige */
-  --greige-vivid:   #8c7d6e;  /* warm greige */
-  --greige-light:   #f5f3ef;  /* soft greige wash */
-  --greige-border:  #ded7ce;  /* greige border */
-  --orange-primary: #786b5e;
-  --orange-vivid:   #8c7d6e;
-  --orange-light:   #f5f3ef;
-  --orange-border:  #ded7ce;
+  /* ═══ VIBRANT TEAL GREEN / AZUL ESVERDEADO PALETTE ═══ */
+  --teal-primary:   #0d9488;  /* vibrant signature executive teal green */
+  --teal-dark:      #0f766e;  /* deep teal hover */
+  --teal-vivid:     #14b8a6;  /* luminous teal */
+  --teal-light:     #f0fdfa;  /* crisp fresh soft wash */
+  --teal-border:    #99f6e4;  /* luminous refined border */
+  --greige-primary: #0d9488;
+  --greige-vivid:   #14b8a6;
+  --greige-light:   #f0fdfa;
+  --greige-border:  #99f6e4;
+  --orange-primary: #0d9488;
+  --orange-vivid:   #14b8a6;
+  --orange-light:   #f0fdfa;
+  --orange-border:  #99f6e4;
 
   /* ═══ SEMANTIC COLORS ═══ */
-  --success:     #786b5e;
-  --success-bg:  #f5f3ef;
-  --success-border: #ded7ce;
+  --success:     #0d9488;
+  --success-bg:  #f0fdfa;
+  --success-border: #99f6e4;
   
   --danger:      #dc2626;
   --danger-bg:   #fef2f2;
   --danger-border: #fecaca;
   
-  --warning:     #8c7d6e;
-  --warning-bg:  #f5f3ef;
-  --warning-border: #ded7ce;
+  --warning:     #0284c7;
+  --warning-bg:  #f0f9ff;
+  --warning-border: #bae6fd;
 
-  --info:        #786b5e;
-  --info-bg:     #f5f3ef;
-  --info-border: #ded7ce;
+  --info:        #0d9488;
+  --info-bg:     #f0fdfa;
+  --info-border: #99f6e4;
 }
 
 /* ═══ BASE STYLES ═══ */

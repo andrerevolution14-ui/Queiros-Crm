@@ -132,7 +132,7 @@ export function NoteEditor({
   return (
     <div className="bg-white rounded-xl border border-[#e2e8f0] shadow-xs overflow-hidden flex flex-col md:flex-row h-[760px] text-slate-900 relative">
       {/* Straight top accent line combining sharp and rounded design */}
-      <div className="h-1 w-full bg-[#786b5e] absolute top-0 left-0 z-10" />
+      <div className="h-1 w-full bg-[#0d9488] absolute top-0 left-0 z-10" />
 
       {/* 1. Painel Lateral de Categorias (Sem negócios) */}
       <div
@@ -144,11 +144,11 @@ export function NoteEditor({
         <div className="p-3.5 flex items-center justify-between border-b border-[#e2e8f0]">
           {isCategoryDrawerOpen ? (
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
-              <Layers className="w-4 h-4 text-[#786b5e]" />
+              <Layers className="w-4 h-4 text-[#0d9488]" />
               <span>Notas</span>
             </div>
           ) : (
-            <Layers className="w-4 h-4 text-[#786b5e] mx-auto" />
+            <Layers className="w-4 h-4 text-[#0d9488] mx-auto" />
           )}
 
           <button
@@ -172,13 +172,13 @@ export function NoteEditor({
             className={cn(
               "w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors",
               selectedCategory === "ALL"
-                ? "bg-[#f5f3ef] text-[#786b5e] border border-[#ded7ce] shadow-2xs font-bold"
+                ? "bg-[#f0fdfa] text-[#0d9488] border border-[#99f6e4] shadow-2xs font-bold"
                 : "text-slate-600 hover:text-slate-900 hover:bg-[#f1f5f9]"
             )}
             title="Todas as Notas"
           >
             <div className="flex items-center gap-2.5 truncate">
-              <FileText className="w-4 h-4 shrink-0 text-[#786b5e]" />
+              <FileText className="w-4 h-4 shrink-0 text-[#0d9488]" />
               {isCategoryDrawerOpen && <span className="truncate">Todas as Notas</span>}
             </div>
             {isCategoryDrawerOpen && (
@@ -194,13 +194,13 @@ export function NoteEditor({
             className={cn(
               "w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors",
               selectedCategory === "GLOBAL"
-                ? "bg-[#f5f3ef] text-[#786b5e] border border-[#ded7ce] shadow-2xs font-bold"
+                ? "bg-[#f0fdfa] text-[#0d9488] border border-[#99f6e4] shadow-2xs font-bold"
                 : "text-slate-600 hover:text-slate-900 hover:bg-[#f1f5f9]"
             )}
             title="Inbox Global & Brain Dump"
           >
             <div className="flex items-center gap-2.5 truncate">
-              <Globe className="w-4 h-4 shrink-0 text-[#786b5e]" />
+              <Globe className="w-4 h-4 shrink-0 text-[#0d9488]" />
               {isCategoryDrawerOpen && <span className="truncate">Inbox & Brain Dump</span>}
             </div>
             {isCategoryDrawerOpen && (
@@ -223,13 +223,13 @@ export function NoteEditor({
                 placeholder="Pesquisar notas..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full h-8.5 pl-9 pr-3 rounded-lg text-xs font-medium focus:outline-none bg-white border border-[#cbd5e1] text-slate-900 placeholder:text-slate-400 focus:border-[#786b5e]"
+                className="w-full h-8.5 pl-9 pr-3 rounded-lg text-xs font-medium focus:outline-none bg-white border border-[#cbd5e1] text-slate-900 placeholder:text-slate-400 focus:border-[#0d9488]"
               />
             </div>
 
             <button
               onClick={handleStartNewNote}
-              className="h-8.5 px-3 rounded-lg text-xs font-extrabold flex items-center gap-1 shrink-0 bg-[#786b5e] hover:bg-[#5f5449] text-white shadow-2xs transition-colors"
+              className="h-8.5 px-3 rounded-lg text-xs font-extrabold flex items-center gap-1 shrink-0 bg-[#0d9488] hover:bg-[#0f766e] text-white shadow-2xs transition-colors"
               title="Nova Nota"
             >
               <Plus className="w-3.5 h-3.5 text-white stroke-[3]" />
@@ -260,12 +260,12 @@ export function NoteEditor({
                   className={cn(
                     "p-3.5 cursor-pointer transition-colors text-left group relative",
                     isSelected
-                      ? "bg-[#f5f3ef] border-l-4 border-l-[#786b5e]"
+                      ? "bg-[#f0fdfa] border-l-4 border-l-[#0d9488]"
                       : "hover:bg-[#f8fafc]"
                   )}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <h4 className={cn("text-xs sm:text-sm font-bold truncate flex-1", isSelected ? "text-[#786b5e]" : "text-slate-900")}>
+                    <h4 className={cn("text-xs sm:text-sm font-bold truncate flex-1", isSelected ? "text-[#0d9488]" : "text-slate-900")}>
                       {note.title || "Sem título"}
                     </h4>
                   </div>
@@ -276,7 +276,7 @@ export function NoteEditor({
 
                   <div className="flex items-center justify-between text-[11px] font-medium mt-2 text-slate-400">
                     <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-[#786b5e]" />
+                      <Clock className="w-3 h-3 text-[#0d9488]" />
                       {formattedDate}
                     </span>
                   </div>
@@ -343,7 +343,7 @@ export function NoteEditor({
             <button
               onClick={handleSave}
               disabled={isSaving}
-              className="h-8.5 px-4 rounded-lg text-xs font-extrabold flex items-center gap-1.5 bg-[#786b5e] hover:bg-[#5f5449] text-white shadow-2xs disabled:opacity-50 transition-colors"
+              className="h-8.5 px-4 rounded-lg text-xs font-extrabold flex items-center gap-1.5 bg-[#0d9488] hover:bg-[#0f766e] text-white shadow-2xs disabled:opacity-50 transition-colors"
             >
               <Save className="w-3.5 h-3.5 text-white stroke-[3]" />
               <span>{isSaving ? "A guardar..." : "Guardar"}</span>

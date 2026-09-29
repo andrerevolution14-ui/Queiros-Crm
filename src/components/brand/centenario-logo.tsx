@@ -27,7 +27,7 @@ export function CentenarioLogo({ size = "md", showSubtitle = true }: CentenarioL
           alt="Centenario"
           width={dims.w}
           height={dims.h}
-          className={`${dims.cls} object-contain transition-all duration-300 drop-shadow-[0_2px_10px_rgba(217,119,6,0.18)]`}
+          className={`${dims.cls} object-contain transition-all duration-300 drop-shadow-[0_2px_10px_rgba(13,148,136,0.18)]`}
           priority
           onError={() => setImageError(true)}
         />
@@ -40,7 +40,7 @@ export function CentenarioLogo({ size = "md", showSubtitle = true }: CentenarioL
       <span
         className="font-black text-3xl tracking-wider leading-none"
         style={{
-          background: "linear-gradient(135deg, #786b5e, #9c8d7f)",
+          background: "linear-gradient(135deg, #0d9488, #0284c7)",
           WebkitBackgroundClip: "text",
           WebkitTextFillColor: "transparent",
           backgroundClip: "text",
@@ -53,7 +53,7 @@ export function CentenarioLogo({ size = "md", showSubtitle = true }: CentenarioL
           CENTENARIO
         </span>
         {showSubtitle && (
-          <span className="text-[10px] font-bold text-[#786b5e] tracking-widest uppercase block mt-1">
+          <span className="text-[10px] font-bold text-[#0d9488] tracking-widest uppercase block mt-1">
             Life & Business CRM
           </span>
         )}

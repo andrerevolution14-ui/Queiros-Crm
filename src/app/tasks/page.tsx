@@ -95,7 +95,7 @@ export default function TasksPage() {
               placeholder="Pesquisar tarefas..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-10 pl-10 pr-3 rounded-lg text-xs sm:text-sm font-medium focus:outline-none bg-[#f8fafc] border border-[#cbd5e1] text-slate-900 placeholder:text-slate-400 focus:border-[#786b5e]"
+              className="w-full h-10 pl-10 pr-3 rounded-lg text-xs sm:text-sm font-medium focus:outline-none bg-[#f8fafc] border border-[#cbd5e1] text-slate-900 placeholder:text-slate-400 focus:border-[#0d9488]"
             />
           </div>
 
@@ -103,7 +103,7 @@ export default function TasksPage() {
           <select
             value={filterBizId}
             onChange={(e) => setFilterBizId(e.target.value)}
-            className="h-10 px-3.5 rounded-lg text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer bg-[#f8fafc] border border-[#cbd5e1] text-slate-800 focus:border-[#786b5e]"
+            className="h-10 px-3.5 rounded-lg text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer bg-[#f8fafc] border border-[#cbd5e1] text-slate-800 focus:border-[#0d9488]"
           >
             <option value="ALL" className="bg-white text-slate-900">Todos os negócios</option>
             {businesses.map((b) => (
@@ -116,7 +116,7 @@ export default function TasksPage() {
           {/* New Task */}
           <button
             onClick={() => openNewTaskModal(filterBizId === "ALL" ? undefined : filterBizId)}
-            className="h-10 px-4 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap bg-[#786b5e] hover:bg-[#5f5449] text-white shadow-xs active:scale-98 transition-all border border-[#786b5e]"
+            className="h-10 px-4 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap bg-[#0d9488] hover:bg-[#0f766e] text-white shadow-xs active:scale-98 transition-all border border-[#0d9488]"
           >
             <Plus className="w-4 h-4 text-white stroke-[3]" />
             Nova Tarefa
@@ -130,7 +130,7 @@ export default function TasksPage() {
         ) : (
           <div className="rounded-xl overflow-hidden bg-white border border-[#e2e8f0] shadow-xs relative">
             {/* Straight accent header line */}
-            <div className="h-1.5 w-full bg-[#786b5e] absolute top-0 left-0" />
+            <div className="h-1.5 w-full bg-[#0d9488] absolute top-0 left-0" />
 
             {/* Header */}
             <div className="px-5 py-3.5 flex items-center justify-between border-b border-[#e2e8f0] bg-white pt-5">
@@ -145,7 +145,7 @@ export default function TasksPage() {
               {done.length > 0 && (
                 <button
                   onClick={() => setShowDone((v) => !v)}
-                  className="text-xs font-semibold text-[#786b5e] hover:underline transition-colors"
+                  className="text-xs font-semibold text-[#0d9488] hover:underline transition-colors"
                 >
                   {showDone ? "Ocultar concluídas" : `Ver ${done.length} concluídas`}
                 </button>
@@ -182,9 +182,9 @@ export default function TasksPage() {
                         title={isDone ? "Marcar como não feita" : "Marcar como feita"}
                       >
                         {isDone ? (
-                          <CheckCircle2 className="w-5 h-5 text-[#786b5e]" />
+                          <CheckCircle2 className="w-5 h-5 text-[#0d9488]" />
                         ) : (
-                          <Circle className="w-5 h-5 text-slate-400 hover:text-[#786b5e] transition-colors" />
+                          <Circle className="w-5 h-5 text-slate-400 hover:text-[#0d9488] transition-colors" />
                         )}
                       </button>
 
@@ -225,20 +225,20 @@ export default function TasksPage() {
                               due.isOverdue
                                 ? "bg-red-50 text-red-700 border border-red-200"
                                 : due.isToday
-                                ? "bg-[#f5f3ef] text-[#786b5e] border border-[#ded7ce]"
+                                ? "bg-[#f0fdfa] text-[#0d9488] border border-[#99f6e4]"
                                 : "bg-white text-slate-600 border border-[#e2e8f0]"
                             )}
                           >
-                            {due.isOverdue ? <AlertCircle className="w-3 h-3 text-[#786b5e]" /> : <Clock className="w-3 h-3 text-[#786b5e]" />}
+                            {due.isOverdue ? <AlertCircle className="w-3 h-3 text-[#0d9488]" /> : <Clock className="w-3 h-3 text-[#0d9488]" />}
                             <span>{due.text}</span>
                           </span>
                         )}
 
                         <button
                           onClick={() => openEditTaskModal(task)}
-                          className="p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-slate-200 text-slate-500 hover:text-[#786b5e]"
+                          className="p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-slate-200 text-slate-500 hover:text-[#0d9488]"
                         >
-                          <Edit2 className="w-3.5 h-3.5 text-[#786b5e]" />
+                          <Edit2 className="w-3.5 h-3.5 text-[#0d9488]" />
                         </button>
                         <button
                           onClick={() => handleDelete(task.id)}
