@@ -9,7 +9,7 @@ export const PRECONFIGURED_BUSINESSES = [
   },
   {
     id: "biz-construcao",
-    name: "Construção (Empresa de Construção Geral)",
+    name: "Freitas Renovações",
     description: "Empresa de construção civil, empreitadas, gestão de mão de obra e remodelações.",
     color_code: "#0284c7", // Ocean Blue
   },
@@ -27,7 +27,7 @@ export const PRECONFIGURED_BUSINESSES = [
   },
   {
     id: "biz-renovaveis",
-    name: "Aquisição de Clientes (Energias Renováveis)",
+    name: "Aquisição de Clientes",
     description: "Captação de leads, propostas comerciais e conversão para soluções solares e eficiência energética.",
     color_code: "#10b981", // Mint Emerald
   },

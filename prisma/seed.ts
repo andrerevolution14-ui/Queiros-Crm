@@ -9,7 +9,7 @@ export const INITIAL_BUSINESSES = [
     color_code: "#0ea5e9", // Sky Blue
   },
   {
-    name: "Construção (Empresa de Construção Geral)",
+    name: "Freitas Renovações",
     description: "Empresa de construção civil, empreitadas, gestão de mão de obra e remodelações.",
     color_code: "#f59e0b", // Amber / Warm Orange
   },
@@ -24,7 +24,7 @@ export const INITIAL_BUSINESSES = [
     color_code: "#ec4899", // Rose / Pink
   },
   {
-    name: "Aquisição de Clientes (Energias Renováveis)",
+    name: "Aquisição de Clientes",
     description: "Captação de leads, propostas comerciais e conversão para soluções solares e eficiência energética.",
     color_code: "#10b981", // Emerald Green
   },

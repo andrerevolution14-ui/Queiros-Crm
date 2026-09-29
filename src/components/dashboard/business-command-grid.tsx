@@ -1,6 +1,6 @@
 "use client";
 
-import { Task, Business, Note } from "@/lib/types";
+import { Task, Business, Note, Event } from "@/lib/types";
 import { PRIORITY_STYLES } from "@/lib/constants";
 import { isTaskDueToday, isTaskOverdue } from "@/lib/task-utils";
 import {
@@ -8,13 +8,14 @@ import {
   OpenProject,
   BUSINESS_EXTERNAL_CRM_LINKS,
 } from "@/lib/business-projects";
-import { format, isTomorrow } from "date-fns";
+import { format, isTomorrow, isToday } from "date-fns";
 import { pt } from "date-fns/locale";
 import {
   CheckCircle2, Circle, Plus, ArrowUpRight, Clock,
   AlertCircle, Building2, HardHat, Home, RefreshCw,
   Sun, MoreHorizontal, Trash2, Edit2,
   FolderGit2, ExternalLink, MapPin, FileText, Sparkles, Check,
+  Calendar, Users,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -25,11 +26,14 @@ interface Props {
   businesses: Business[];
   tasks: Task[];
   notes?: Note[];
+  events?: Event[];
   onToggleTask: (task: Task) => void;
   onNewTask: (bizId: string) => void;
   onEditTask: (task: Task) => void;
   onDeleteTask: (id: string) => void;
   onOpenNote?: (note: Note) => void;
+  onAddEvent?: () => void;
+  onEditEvent?: (event: Event) => void;
 }
 
 export const BIZ_VISUAL_THEMES: Record<string, {
@@ -69,7 +73,7 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     badgeBorder: "border-blue-200",
     buttonBg: "bg-blue-600 hover:bg-blue-700",
     buttonHover: "hover:bg-blue-50 hover:text-blue-700",
-    tag: "Empreitadas & Obra",
+    tag: "Obras & Remodelações",
   },
   "biz-promocao": {
     color: "#d97706",
@@ -108,7 +112,7 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     badgeBorder: "border-cyan-200",
     buttonBg: "bg-cyan-600 hover:bg-cyan-700",
     buttonHover: "hover:bg-cyan-50 hover:text-cyan-700",
-    tag: "Captação & Solar",
+    tag: "Captação & Vendas",
   },
 };
 
@@ -128,19 +132,21 @@ const DEFAULT_THEME = {
 
 function getIcon(name: string) {
   if (name.includes("Wholetailing")) return RefreshCw;
-  if (name.includes("Construção")) return HardHat;
   if (name.includes("Promoção")) return Building2;
+  if (name.includes("Freitas") || name.includes("Construção")) return HardHat;
   if (name.includes("Fix")) return Home;
-  if (name.includes("Renováveis")) return Sun;
+  if (name.includes("Aquisição") || name.includes("Renováveis")) return Users;
   return Building2;
 }
 
 function getShortName(name: string) {
   if (name.includes("Wholetailing")) return "Wholetailing";
-  if (name.includes("Construção")) return "Construção";
   if (name.includes("Promoção")) return "Promoção Imob.";
+  if (name.includes("Freitas")) return "Freitas Renov.";
+  if (name.includes("Construção")) return "Freitas Renov.";
   if (name.includes("Fix")) return "Fix & Flip";
-  if (name.includes("Renováveis")) return "Renováveis";
+  if (name.includes("Aquisição")) return "Aquisição Clientes";
+  if (name.includes("Renováveis")) return "Aquisição Clientes";
   return name;
 }
 
@@ -156,10 +162,13 @@ export function BusinessCommandGrid({
   businesses,
   tasks,
   notes = [],
+  events = [],
   onToggleTask,
   onNewTask,
   onEditTask,
   onDeleteTask,
+  onAddEvent,
+  onEditEvent,
 }: Props) {
   const [menuTaskId, setMenuTaskId] = useState<string | null>(null);
   const [showDone, setShowDone] = useState<Record<string, boolean>>({});
@@ -177,6 +186,14 @@ export function BusinessCommandGrid({
   const [newProjectValue, setNewProjectValue] = useState("");
 
   const totalPendingTasks = tasks.filter((t) => t.status !== "DONE").length;
+
+  const todayEvents = (events || []).filter((e) => {
+    try {
+      return isToday(new Date(e.date));
+    } catch {
+      return false;
+    }
+  });
 
   const handleQuickAdd = async (bizId: string) => {
     if (!quickTitle.trim() || isSubmittingQuick) return;
@@ -222,8 +239,80 @@ export function BusinessCommandGrid({
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* ═══ EXECUTIVE HERO COMMAND STRIP ═══ */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.04)] relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* ═══ MOBILE MINIMIZED AGENDA (SUBSTITUTES COMMAND STRIP ON MOBILE) ═══ */}
+      <div className="md:hidden luxury-card rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 relative overflow-hidden bg-white shadow-xs">
+        <div className="h-1 w-full bg-gradient-to-r from-teal-500 via-blue-600 to-indigo-600 absolute top-0 left-0" />
+        
+        <div className="flex items-center justify-between gap-2 mb-2.5 pt-0.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center shrink-0">
+              <Calendar className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-[13px] font-bold text-slate-900 leading-tight">Agenda & Prazos</h2>
+              <p className="text-[10.5px] text-slate-500 capitalize truncate">
+                {format(new Date(), "EEEE, d 'de' MMMM", { locale: pt })}
+              </p>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-1.5 shrink-0">
+            {onAddEvent && (
+              <button
+                type="button"
+                onClick={onAddEvent}
+                className="h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 shadow-xs active:scale-95 transition-all"
+              >
+                <Plus className="w-3.5 h-3.5 text-emerald-400 stroke-[2.5]" />
+                <span>Evento</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {todayEvents.length > 0 ? (
+          <div className="space-y-1.5">
+            {todayEvents.slice(0, 3).map((evt) => (
+              <div
+                key={evt.id}
+                onClick={() => onEditEvent?.(evt)}
+                className="p-2 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 active:bg-slate-100 cursor-pointer transition-colors"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-white text-slate-700 border border-slate-200 shrink-0">
+                    {evt.start_time || "Hoje"}
+                  </span>
+                  <span className="text-xs font-semibold text-slate-900 truncate">{evt.title}</span>
+                </div>
+                <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              </div>
+            ))}
+            {todayEvents.length > 3 && (
+              <p className="text-[10.5px] text-center text-slate-400 font-medium">
+                +{todayEvents.length - 3} mais compromissos hoje
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-xs">✨</span>
+              <p className="text-xs font-medium text-slate-600 truncate">
+                Dia livre para foco total nos negócios
+              </p>
+            </div>
+            <Link
+              href="/calendar"
+              className="text-[11px] font-bold text-teal-700 hover:underline shrink-0 flex items-center gap-0.5"
+            >
+              Calendário →
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {/* ═══ EXECUTIVE HERO COMMAND STRIP (DESKTOP ONLY) ═══ */}
+      <div className="hidden md:flex bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.04)] relative overflow-hidden flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Subtle multi-colored accent line representing all 5 businesses */}
         <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-blue-600 via-amber-500 via-purple-600 to-cyan-500 absolute top-0 left-0" />
 

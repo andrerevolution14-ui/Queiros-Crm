@@ -102,32 +102,6 @@ export default function DashboardPage() {
       />
 
       <main className="p-3 sm:p-6 lg:p-8 flex-1 max-w-[1600px] mx-auto w-full space-y-3.5 sm:space-y-6">
-        {/* Faixa Rápida de Compromissos de Hoje para Mobile */}
-        {todayEvents.length > 0 && (
-          <div className="xl:hidden p-3 rounded-xl bg-white border border-[#99f6e4] flex items-center justify-between gap-3 shadow-xs">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#f0fdfa] border border-[#99f6e4] flex items-center justify-center text-[#0d9488] shrink-0 text-sm">
-                📅
-              </div>
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold text-[#0d9488] uppercase tracking-wider block">
-                  Hoje ({todayEvents.length} compromisso{todayEvents.length === 1 ? "" : "s"}):
-                </span>
-                <p className="text-xs font-bold text-slate-900 truncate">
-                  {todayEvents[0].title}
-                  {todayEvents[0].start_time ? ` às ${todayEvents[0].start_time}` : ""}
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => openEditEventModal(todayEvents[0])}
-              className="text-xs font-extrabold text-white shrink-0 bg-[#0d9488] hover:bg-[#0f766e] px-3 py-1.5 rounded-lg shadow-2xs transition-colors"
-            >
-              Ver ↗
-            </button>
-          </div>
-        )}
-
         {/* Grade Principal: Negócios & Agenda */}
         <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-4 sm:gap-6 items-start">
           {/* Meus Negócios */}
@@ -135,15 +109,18 @@ export default function DashboardPage() {
             businesses={businesses}
             tasks={tasks}
             notes={notes}
+            events={events}
             onToggleTask={handleToggleTask}
             onNewTask={(bizId) => openNewTaskModal(bizId)}
             onEditTask={openEditTaskModal}
             onDeleteTask={handleDeleteTask}
             onOpenNote={(note) => router.push("/notes")}
+            onAddEvent={() => openNewEventModal()}
+            onEditEvent={openEditEventModal}
           />
 
-          {/* Agenda & Prazos */}
-          <div className="flex flex-col gap-4">
+          {/* Agenda & Prazos (Desktop) */}
+          <div className="hidden xl:flex flex-col gap-4">
             <AgendaPanel
               events={events}
               businesses={businesses}
