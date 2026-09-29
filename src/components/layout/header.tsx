@@ -63,13 +63,13 @@ export function Header({
       {onOpenSearch && (
         <button
           onClick={onOpenSearch}
-          className="hidden md:flex items-center gap-2.5 h-9 px-3.5 rounded-none bg-slate-50 border border-slate-200 border-l-2 border-l-slate-800 hover:border-slate-300 text-slate-500 text-xs font-medium transition-all w-72 lg:w-96 shadow-2xs group"
+          className="hidden md:flex items-center gap-2.5 h-9 px-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 text-slate-500 text-xs font-medium transition-all w-72 lg:w-96 shadow-xs group"
         >
           <Search className="w-4 h-4 text-slate-400 group-hover:text-slate-600 transition-colors" />
           <span className="flex-1 text-left text-slate-500 group-hover:text-slate-900 transition-colors">
             Pesquisar em tudo...
           </span>
-          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-none bg-white text-slate-600 border border-slate-200 flex items-center gap-0.5 shadow-2xs">
+          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-white text-slate-600 border border-slate-200 flex items-center gap-0.5 shadow-2xs">
             <Command className="w-3 h-3 inline" /> K
           </span>
         </button>
@@ -78,7 +78,7 @@ export function Header({
       {/* Right: Date + Quick Action Buttons */}
       <div className="flex items-center gap-1.5 sm:gap-2.5">
         {dateStr && (
-          <span className="text-xs font-mono font-semibold hidden xl:inline-block px-3 py-1.5 rounded-none bg-slate-50 text-slate-600 border border-slate-200 border-l-2 border-l-slate-700">
+          <span className="text-xs font-mono font-semibold hidden xl:inline-block px-3 py-1.5 rounded-lg bg-slate-50 text-slate-600 border border-slate-200">
             {dateStr}
           </span>
         )}
@@ -87,7 +87,7 @@ export function Header({
           {onNewNoteClick && (
             <button
               onClick={onNewNoteClick}
-              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-none bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-2xs border-l-2 border-l-slate-400"
+              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
             >
               <FileEdit className="w-3.5 h-3.5 text-slate-500" />
               <span className="hidden sm:inline">Nota</span>
@@ -97,7 +97,7 @@ export function Header({
           {onNewEventClick && (
             <button
               onClick={onNewEventClick}
-              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-none bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-2xs border-l-2 border-l-slate-400"
+              className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
             >
               <CalendarPlus className="w-3.5 h-3.5 text-slate-500" />
               <span className="hidden sm:inline">Evento</span>
@@ -107,7 +107,7 @@ export function Header({
           {onNewTaskClick && (
             <button
               onClick={onNewTaskClick}
-              className="h-8.5 sm:h-9 px-3 sm:px-4 rounded-none bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-xs active:scale-95 border border-slate-900 border-l-2 border-l-emerald-400"
+              className="h-8.5 sm:h-9 px-3.5 sm:px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm active:scale-95 border border-slate-800"
             >
               <Plus className="w-4 h-4 text-emerald-400 stroke-[3]" />
               <span className="hidden sm:inline">Nova Tarefa</span>

@@ -240,12 +240,12 @@ export function BusinessCommandGrid({
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* ═══ MOBILE MINIMIZED AGENDA (SUBSTITUTES COMMAND STRIP ON MOBILE) ═══ */}
-      <div className="md:hidden luxury-card rounded-t-none rounded-b-2xl p-3.5 sm:p-4 border border-slate-200/90 relative overflow-hidden bg-white shadow-xs">
+      <div className="md:hidden luxury-card rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 relative overflow-hidden bg-white shadow-xs">
         <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-blue-600 to-indigo-600 absolute top-0 left-0" />
         
         <div className="flex items-center justify-between gap-2 mb-2.5 pt-1">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 rounded-none border-l-2 border-teal-600 bg-teal-50 border-y border-r border-teal-200 text-teal-700 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center shrink-0 shadow-2xs">
               <Calendar className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -261,9 +261,9 @@ export function BusinessCommandGrid({
               <button
                 type="button"
                 onClick={onAddEvent}
-                className="h-7 px-2.5 rounded-none bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 shadow-xs active:scale-95 transition-all border-l-2 border-emerald-400"
+                className="h-7.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 shadow-xs active:scale-95 transition-all"
               >
-                <Plus className="w-3.5 h-3.5 text-emerald-400 stroke-[3]" />
+                <Plus className="w-3.5 h-3.5 text-emerald-400 stroke-[2.5]" />
                 <span>Evento</span>
               </button>
             )}
@@ -276,7 +276,7 @@ export function BusinessCommandGrid({
               <div
                 key={evt.id}
                 onClick={() => onEditEvent?.(evt)}
-                className="p-2 rounded-none border-l-2 border-teal-600 bg-slate-50 border-y border-r border-slate-200/80 flex items-center justify-between gap-2 active:bg-slate-100 cursor-pointer transition-colors"
+                className="p-2 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 active:bg-slate-100 cursor-pointer transition-colors"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded-none bg-white text-slate-700 border border-slate-200 shrink-0">
@@ -294,7 +294,7 @@ export function BusinessCommandGrid({
             )}
           </div>
         ) : (
-          <div className="py-2.5 px-3 rounded-none border-l-2 border-teal-600 bg-slate-50 border-y border-r border-slate-100 flex items-center justify-between gap-2">
+          <div className="py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <span className="text-xs">✨</span>
               <p className="text-xs font-medium text-slate-600 truncate">
@@ -312,12 +312,12 @@ export function BusinessCommandGrid({
       </div>
 
       {/* ═══ EXECUTIVE HERO COMMAND STRIP (DESKTOP ONLY) ═══ */}
-      <div className="hidden md:flex bg-white p-4 sm:p-5 rounded-t-none rounded-b-2xl border border-slate-200/90 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.04)] relative overflow-hidden flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="hidden md:flex bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.04)] relative overflow-hidden flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Subtle multi-colored accent line representing all 5 businesses */}
         <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-blue-600 via-amber-500 via-purple-600 to-cyan-500 absolute top-0 left-0" />
 
         <div className="flex items-center gap-3.5 pt-1">
-          <div className="w-11 h-11 rounded-none bg-slate-900 text-white flex items-center justify-center font-black text-sm shadow-md shrink-0 border-l-2 border-emerald-400">
+          <div className="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-sm shadow-md shrink-0">
             HQ
           </div>
           <div>
@@ -334,13 +334,13 @@ export function BusinessCommandGrid({
 
         {/* Live Status Indicators */}
         <div className="flex items-center gap-2 flex-wrap self-start md:self-auto">
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-none bg-slate-50 border border-slate-200 text-xs font-mono font-bold text-slate-700">
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span>{businesses.length} Frentes Ativas</span>
           </div>
 
           <div className={cn(
-            "flex items-center gap-1.5 px-3 py-1 rounded-none border text-xs font-mono font-bold",
+            "flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold",
             totalPendingTasks > 0
               ? "bg-amber-50 border-amber-200 text-amber-900"
               : "bg-emerald-50 border-emerald-200 text-emerald-900"
@@ -350,20 +350,20 @@ export function BusinessCommandGrid({
         </div>
       </div>
 
-      {/* ═══ MOBILE VIEW TOGGLE ═══ */}
-      <div className="flex sm:hidden items-center justify-between gap-1 p-1 bg-white rounded-none border border-slate-200 shadow-2xs">
+      {/* ═══ MOBILE VIEW TOGGLE (ROUNDED SEGMENTED CONTROL) ═══ */}
+      <div className="flex sm:hidden items-center justify-between gap-1 p-1 bg-white rounded-xl border border-slate-200 shadow-2xs">
         <button
           type="button"
           onClick={() => setMobileLayout("grid")}
           className={cn(
-            "flex-1 py-1.5 px-3 rounded-none text-xs font-bold transition-all flex items-center justify-center gap-1 uppercase tracking-wider",
+            "flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1",
             mobileLayout === "grid"
-              ? "bg-slate-900 text-white shadow-xs font-black border-l-2 border-emerald-400"
+              ? "bg-slate-900 text-white shadow-xs font-extrabold"
               : "text-slate-600 hover:text-slate-900"
           )}
         >
           <span>▦ Em Grade</span>
-          <span className={cn("text-[9.5px]", mobileLayout === "grid" ? "text-emerald-400" : "text-slate-400")}>
+          <span className={cn("text-[10px]", mobileLayout === "grid" ? "text-white/80" : "text-slate-400")}>
             (compacta)
           </span>
         </button>
@@ -371,14 +371,14 @@ export function BusinessCommandGrid({
           type="button"
           onClick={() => setMobileLayout("list")}
           className={cn(
-            "flex-1 py-1.5 px-3 rounded-none text-xs font-bold transition-all flex items-center justify-center gap-1 uppercase tracking-wider",
+            "flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1",
             mobileLayout === "list"
-              ? "bg-slate-900 text-white shadow-xs font-black border-l-2 border-emerald-400"
+              ? "bg-slate-900 text-white shadow-xs font-extrabold"
               : "text-slate-600 hover:text-slate-900"
           )}
         >
           <span>≡ Em Lista</span>
-          <span className={cn("text-[9.5px]", mobileLayout === "list" ? "text-emerald-400" : "text-slate-400")}>
+          <span className={cn("text-[10px]", mobileLayout === "list" ? "text-white/80" : "text-slate-400")}>
             (detalhada)
           </span>
         </button>
@@ -399,14 +399,14 @@ export function BusinessCommandGrid({
             return (
               <div
                 key={biz.id}
-                className="bg-white border border-slate-200/90 rounded-t-none rounded-b-2xl p-3 flex flex-col justify-between shadow-[0_2px_8px_-2px_rgba(15,23,42,0.04)] relative overflow-hidden group min-h-[200px]"
+                className="bg-white border border-slate-200/90 rounded-2xl p-3 flex flex-col justify-between shadow-[0_2px_8px_-2px_rgba(15,23,42,0.04)] relative overflow-hidden group min-h-[200px]"
               >
                 {/* Distinct Gradient Top Line per business */}
                 <div className={cn("h-1.5 w-full absolute top-0 left-0 bg-gradient-to-r", theme.gradientBar)} />
 
                 <div className="space-y-2 pt-1">
                   <div className="flex items-center justify-between gap-1">
-                    <div className={cn("w-8 h-8 rounded-none border-l-2 flex items-center justify-center shrink-0 border-y border-r shadow-2xs", theme.iconBg, theme.iconBorder, theme.iconText)}>
+                    <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border shadow-2xs", theme.iconBg, theme.iconBorder, theme.iconText)}>
                       <BizIcon className="w-4 h-4" />
                     </div>
 
@@ -423,7 +423,7 @@ export function BusinessCommandGrid({
                       )}
                       <Link
                         href={`/businesses/${biz.id}`}
-                        className="w-6 h-6 rounded-none border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50 flex items-center justify-center transition-colors"
+                        className="w-6 h-6 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50 flex items-center justify-center transition-colors"
                       >
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </Link>
@@ -449,7 +449,7 @@ export function BusinessCommandGrid({
                     ) : (
                       topTasks.map((t) => (
                         <div key={t.id} className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 truncate">
-                          <span className="w-1.5 h-1.5 rounded-none bg-slate-400 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
                           <span className="truncate">{t.title}</span>
                         </div>
                       ))
@@ -460,9 +460,9 @@ export function BusinessCommandGrid({
                 <div className="pt-2.5 mt-2 border-t border-slate-100">
                   <button
                     onClick={() => onNewTask(biz.id)}
-                    className={cn("w-full py-1.5 px-2 rounded-none text-white text-[10.5px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 transition-all shadow-xs border-l-2 border-white/40", theme.buttonBg)}
+                    className={cn("w-full py-1.5 px-2 rounded-xl text-white text-[11px] font-bold flex items-center justify-center gap-1 transition-all shadow-xs active:scale-95", theme.buttonBg)}
                   >
-                    <Plus className="w-3 h-3 stroke-[3]" />
+                    <Plus className="w-3 h-3 stroke-[2.5]" />
                     <span>Nova Tarefa</span>
                   </button>
                 </div>
@@ -486,21 +486,21 @@ export function BusinessCommandGrid({
             return (
               <div
                 key={biz.id}
-                className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden"
+                className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden"
               >
                 <div className={cn("h-1.5 w-full bg-gradient-to-r", theme.gradientBar)} />
 
                 <div className="p-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border shadow-2xs", theme.iconBg, theme.iconBorder, theme.iconText)}>
+                    <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border shadow-2xs", theme.iconBg, theme.iconBorder, theme.iconText)}>
                       <BizIcon className="w-4.5 h-4.5" />
                     </div>
                     <div className="min-w-0">
                       <Link href={`/businesses/${biz.id}`} className="font-extrabold text-sm text-slate-900 block truncate">
                         {shortName}
                       </Link>
-                      <span className={cn("text-[10px] font-bold uppercase", theme.badgeText)}>
-                        {theme.tag} • {pendingTasks.length} abertas
+                      <span className={cn("text-[9.5px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-none border border-l-2 inline-block mt-0.5", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
+                        {theme.tag}
                       </span>
                     </div>
                   </div>
@@ -511,14 +511,14 @@ export function BusinessCommandGrid({
                         href={externalCrm.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={cn("h-8 px-2 rounded-lg text-xs font-bold border flex items-center gap-1", theme.badgeBg, theme.badgeBorder, theme.badgeText)}
+                        className={cn("h-8 px-2 rounded-none text-xs font-mono font-bold border flex items-center gap-1", theme.badgeBg, theme.badgeBorder, theme.badgeText)}
                       >
                         CRM ↗
                       </a>
                     )}
                     <button
                       onClick={() => onNewTask(biz.id)}
-                      className={cn("h-8 px-3 rounded-lg text-white text-xs font-bold shadow-xs", theme.buttonBg)}
+                      className={cn("h-8 px-3 rounded-xl text-white text-xs font-bold shadow-xs active:scale-95", theme.buttonBg)}
                     >
                       + Tarefa
                     </button>
@@ -565,7 +565,7 @@ export function BusinessCommandGrid({
           return (
             <div
               key={biz.id}
-              className="bg-white rounded-t-none rounded-b-2xl border border-slate-200/90 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.05),0_1px_3px_rgba(15,23,42,0.02)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.08)] hover:border-slate-300 transition-all overflow-hidden flex flex-col relative"
+              className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.05),0_1px_3px_rgba(15,23,42,0.02)] hover:shadow-[0_8px_24px_-4px_rgba(15,23,42,0.08)] hover:border-slate-300 transition-all overflow-hidden flex flex-col relative"
             >
               {/* Vibrant individual top gradient line */}
               <div className={cn("h-1.5 w-full bg-gradient-to-r", theme.gradientBar)} />
@@ -575,7 +575,7 @@ export function BusinessCommandGrid({
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     {/* Glowing jewel icon */}
-                    <div className={cn("w-11 h-11 rounded-none border-l-2 flex items-center justify-center shrink-0 border-y border-r shadow-xs transition-transform group-hover:scale-105", theme.iconBg, theme.iconBorder, theme.iconText)}>
+                    <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border shadow-xs transition-transform group-hover:scale-105", theme.iconBg, theme.iconBorder, theme.iconText)}>
                       <BizIcon className="w-5 h-5" />
                     </div>
 
@@ -616,16 +616,16 @@ export function BusinessCommandGrid({
 
                     <button
                       onClick={() => onNewTask(biz.id)}
-                      className={cn("h-8 px-3 rounded-none text-white text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-xs active:scale-95 border-l-2 border-white/40", theme.buttonBg)}
+                      className={cn("h-8 px-3 rounded-xl text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs active:scale-95", theme.buttonBg)}
                       title="Nova Tarefa"
                     >
-                      <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                      <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                       <span>Tarefa</span>
                     </button>
 
                     <Link
                       href={`/businesses/${biz.id}`}
-                      className="h-8 w-8 rounded-none border border-slate-200 text-slate-400 hover:text-slate-800 hover:bg-slate-50 flex items-center justify-center transition-colors"
+                      className="h-8 w-8 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-800 hover:bg-slate-50 flex items-center justify-center transition-colors"
                       title="Ver página completa"
                     >
                       <ArrowUpRight className="w-4 h-4" />
@@ -634,7 +634,7 @@ export function BusinessCommandGrid({
                 </div>
 
                 {/* ═══ PROJETOS & OPORTUNIDADES (CLEAN COLLAPSED / EXPANDED ROW) ═══ */}
-                <div className="rounded-none border-l-2 border-slate-300 bg-slate-50/50 p-2.5 space-y-2 border-y border-r border-slate-100">
+                <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-2.5 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
                       <FolderGit2 className={cn("w-3.5 h-3.5", theme.iconText)} />
@@ -744,7 +744,7 @@ export function BusinessCommandGrid({
 
                   {/* When 0 tasks: Clean, pleasant non-repetitive state */}
                   {bizTasks.length === 0 ? (
-                    <div className="py-6 px-4 rounded-none border-l-2 border-l-slate-400 bg-slate-50/60 border-y border-r border-slate-200 text-center space-y-1.5">
+                    <div className="py-6 px-4 rounded-xl bg-slate-50/60 border border-dashed border-slate-200 text-center space-y-1.5">
                       <p className="text-xs font-bold text-slate-700">Sem tarefas pendentes nesta frente</p>
                       <p className="text-[11px] text-slate-400">Tudo sob controlo. Podes adicionar uma ação em baixo.</p>
                     </div>
@@ -759,10 +759,10 @@ export function BusinessCommandGrid({
                           <div
                             key={task.id}
                             className={cn(
-                              "group/t flex items-center gap-2.5 p-2.5 rounded-none border-l-2 border-y border-r transition-all cursor-default",
+                              "group/t flex items-center gap-2.5 p-2.5 rounded-xl border transition-all cursor-default",
                               isDone
-                                ? "bg-slate-50/60 border-slate-100 border-l-slate-300 opacity-60"
-                                : "bg-white border-slate-200 border-l-slate-400 hover:border-slate-300 shadow-2xs"
+                                ? "bg-slate-50/60 border-slate-100 opacity-60"
+                                : "bg-white border-slate-200 hover:border-slate-300 shadow-2xs"
                             )}
                           >
                             {/* Checkbox toggle */}
@@ -821,12 +821,12 @@ export function BusinessCommandGrid({
                               <div className="relative">
                                 <button
                                   onClick={() => setMenuTaskId(menuTaskId === task.id ? null : task.id)}
-                                  className="p-1 rounded-none opacity-0 group-hover/t:opacity-100 transition-opacity hover:bg-slate-100 text-slate-400"
+                                  className="p-1 rounded-lg opacity-0 group-hover/t:opacity-100 transition-opacity hover:bg-slate-100 text-slate-400"
                                 >
                                   <MoreHorizontal className="w-3.5 h-3.5" />
                                 </button>
                                 {menuTaskId === task.id && (
-                                  <div className="absolute right-0 top-7 z-30 w-32 rounded-none bg-white border border-slate-200 py-1 shadow-xl">
+                                  <div className="absolute right-0 top-7 z-30 w-32 rounded-xl bg-white border border-slate-200 py-1 shadow-xl">
                                     <button
                                       onClick={() => { setMenuTaskId(null); onEditTask(task); }}
                                       className="w-full px-3 py-1.5 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2"
@@ -866,18 +866,18 @@ export function BusinessCommandGrid({
                           if (e.key === "Enter") handleQuickAdd(biz.id);
                           if (e.key === "Escape") { setQuickInputBizId(null); setQuickTitle(""); }
                         }}
-                        className="flex-1 h-8.5 px-3 rounded-none text-xs font-medium bg-slate-50 border border-slate-300 focus:outline-none focus:border-slate-800 text-slate-900 focus:bg-white transition-colors"
+                        className="flex-1 h-8.5 px-3 rounded-xl text-xs font-medium bg-slate-50 border border-slate-300 focus:outline-none focus:border-slate-800 text-slate-900 focus:bg-white transition-colors"
                       />
                       <button
                         onClick={() => handleQuickAdd(biz.id)}
                         disabled={isSubmittingQuick || !quickTitle.trim()}
-                        className={cn("h-8.5 px-3 rounded-none text-white text-xs font-bold uppercase tracking-wider transition-all shadow-xs disabled:opacity-50", theme.buttonBg)}
+                        className={cn("h-8.5 px-3 rounded-xl text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50", theme.buttonBg)}
                       >
                         {isSubmittingQuick ? "..." : "Adicionar"}
                       </button>
                       <button
                         onClick={() => { setQuickInputBizId(null); setQuickTitle(""); }}
-                        className="h-8.5 px-2.5 rounded-none text-xs text-slate-400 hover:text-slate-700"
+                        className="h-8.5 px-2.5 rounded-lg text-xs text-slate-400 hover:text-slate-700"
                       >
                         ✕
                       </button>
@@ -885,7 +885,7 @@ export function BusinessCommandGrid({
                   ) : (
                     <button
                       onClick={() => { setQuickInputBizId(biz.id); setQuickTitle(""); }}
-                      className="w-full py-2 px-3 rounded-none text-xs font-semibold text-slate-500 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border-l-2 border-l-slate-400 border-y border-r border-slate-200/80 transition-all flex items-center justify-center gap-2 group"
+                      className="w-full py-2 px-3 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-all flex items-center justify-center gap-2 group"
                     >
                       <Plus className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-800 transition-colors" />
                       <span>Adicionar tarefa rápida</span>

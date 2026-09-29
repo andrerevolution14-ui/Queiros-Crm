@@ -87,9 +87,9 @@ export function Sidebar({
           {onOpenNewTaskModal && (
             <button
               onClick={() => { onCloseMobile(); onOpenNewTaskModal(); }}
-              className="w-full h-10 px-3 rounded-none bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-sm active:scale-98 border-l-2 border-emerald-400"
+              className="w-full h-10 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-98"
             >
-              <Plus className="w-4 h-4 text-emerald-400 stroke-[3]" />
+              <Plus className="w-4 h-4 text-emerald-400 stroke-[2.5]" />
               <span>Nova Tarefa</span>
             </button>
           )}
@@ -109,10 +109,10 @@ export function Sidebar({
                 href={item.href}
                 onClick={onCloseMobile}
                 className={cn(
-                  "flex items-center gap-3 px-3.5 py-2.5 rounded-r-xl rounded-l-none text-[13px] transition-all border-l-2",
+                  "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] transition-all",
                   isActive
-                    ? "bg-slate-900 text-white font-extrabold shadow-sm border-l-emerald-400"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium border-l-transparent"
+                    ? "bg-slate-900 text-white font-extrabold shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium"
                 )}
               >
                 <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-teal-400" : "text-slate-400")} />
@@ -136,10 +136,10 @@ export function Sidebar({
                   href={`/businesses/${biz.id}`}
                   onClick={onCloseMobile}
                   className={cn(
-                    "flex items-center px-3.5 py-2 rounded-r-lg rounded-l-none text-[13px] transition-all border-l-2",
+                    "flex items-center px-3.5 py-2 rounded-xl text-[13px] transition-all",
                     isActive
-                      ? "bg-slate-100 text-slate-900 font-extrabold border-l-slate-900 shadow-2xs"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium border-l-transparent"
+                      ? "bg-slate-100 text-slate-900 font-extrabold border border-slate-200 shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium"
                   )}
                   title={biz.name}
                 >
