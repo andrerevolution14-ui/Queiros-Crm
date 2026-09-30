@@ -82,7 +82,7 @@ export function CRMShell({
   initialTasks = [],
   initialEvents = [],
   initialNotes = [],
-  currentDateStr = "Qua, 30 de setembro",
+  currentDateStr: initialCurrentDateStr = "",
 }: CRMShellProps) {
   const [businesses, setBusinesses] = useState<Business[]>(
     initialBusinesses && initialBusinesses.length > 0 ? initialBusinesses : INITIAL_BUSINESSES
@@ -92,6 +92,18 @@ export function CRMShell({
   const [events, setEvents] = useState<Event[]>(initialEvents);
   const [notes, setNotes] = useState<Note[]>(initialNotes);
   const [isLoading, setIsLoading] = useState(initialTasks.length === 0);
+  const [currentDateStr, setCurrentDateStr] = useState<string>(initialCurrentDateStr);
+
+  useEffect(() => {
+    try {
+      const raw = new Intl.DateTimeFormat("pt-PT", {
+        weekday: "short",
+        day: "numeric",
+        month: "long",
+      }).format(new Date());
+      setCurrentDateStr(raw.charAt(0).toUpperCase() + raw.slice(1));
+    } catch {}
+  }, []);
 
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);

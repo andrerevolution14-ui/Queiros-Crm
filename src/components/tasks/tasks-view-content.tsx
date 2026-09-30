@@ -13,15 +13,19 @@ import { cn } from "@/lib/utils";
 import { isTaskDueToday, isTaskOverdue, sortTasksByPriorityAndDueDate } from "@/lib/task-utils";
 import { format, isTomorrow } from "date-fns";
 import { pt } from "date-fns/locale";
+import { useEffect } from "react";
 
-function fmtDue(d?: string | Date | null) {
+function fmtDue(d?: string | Date | null, isMounted?: boolean) {
   if (!d) return null;
   try {
     const date = new Date(d);
     if (isNaN(date.getTime())) return null;
-    if (isTaskDueToday(date)) return { text: "Hoje", isToday: true, isOverdue: false };
-    if (isTomorrow(date)) return { text: "Amanhã", isToday: false, isOverdue: false };
-    return { text: format(date, "dd MMM", { locale: pt }), isToday: false, isOverdue: isTaskOverdue(date) };
+    if (isMounted) {
+      if (isTaskDueToday(date)) return { text: "Hoje", isToday: true, isOverdue: false };
+      if (isTomorrow(date)) return { text: "Amanhã", isToday: false, isOverdue: false };
+      return { text: format(date, "dd MMM", { locale: pt }), isToday: false, isOverdue: isTaskOverdue(date) };
+    }
+    return { text: format(date, "dd MMM", { locale: pt }), isToday: false, isOverdue: false };
   } catch {
     return null;
   }
@@ -32,7 +36,7 @@ function fmtCreated(d?: string | Date | null) {
   try {
     const date = new Date(d);
     if (isNaN(date.getTime())) return null;
-    return new Intl.DateTimeFormat("pt-PT", { day: "2-digit", month: "short" }).format(date);
+    return format(date, "dd MMM", { locale: pt });
   } catch {
     return null;
   }
@@ -50,6 +54,11 @@ export function TasksViewContent() {
     openMobileMenu,
     onOpenCommandBar,
   } = useCRM();
+
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const [filterBizId, setFilterBizId] = useState("ALL");
   const [search, setSearch] = useState("");
@@ -310,7 +319,7 @@ export function TasksViewContent() {
               {displayed.map((task) => {
                 const isDone = task.status === "DONE";
                 const ps = PRIORITY_STYLES[task.priority];
-                const due = fmtDue(task.due_date);
+                const due = fmtDue(task.due_date, mounted);
                 const biz = businesses.find((b) => b.id === task.business_id);
 
                 return (

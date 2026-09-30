@@ -18,7 +18,7 @@ import {
   Calendar, Users,
 } from "lucide-react";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { useCRM } from "@/components/layout/crm-shell";
 import { getUpcomingEvents } from "@/lib/event-utils";
@@ -169,14 +169,17 @@ function getShortName(name: string) {
   return name;
 }
 
-function fmtDue(d?: string | Date | null) {
+function fmtDue(d?: string | Date | null, isMounted?: boolean) {
   if (!d) return null;
   try {
     const date = new Date(d);
     if (isNaN(date.getTime())) return null;
-    if (isTaskDueToday(date)) return { text: "Hoje", isToday: true, isOverdue: false };
-    if (isTomorrow(date)) return { text: "Amanhã", isToday: false, isOverdue: false };
-    return { text: format(date, "dd MMM", { locale: pt }), isToday: false, isOverdue: isTaskOverdue(date) };
+    if (isMounted) {
+      if (isTaskDueToday(date)) return { text: "Hoje", isToday: true, isOverdue: false };
+      if (isTomorrow(date)) return { text: "Amanhã", isToday: false, isOverdue: false };
+      return { text: format(date, "dd MMM", { locale: pt }), isToday: false, isOverdue: isTaskOverdue(date) };
+    }
+    return { text: format(date, "dd MMM", { locale: pt }), isToday: false, isOverdue: false };
   } catch {
     return null;
   }
@@ -187,7 +190,7 @@ function fmtCreated(d?: string | Date | null) {
   try {
     const date = new Date(d);
     if (isNaN(date.getTime())) return null;
-    return new Intl.DateTimeFormat("pt-PT", { day: "2-digit", month: "short" }).format(date);
+    return format(date, "dd MMM", { locale: pt });
   } catch {
     return null;
   }
@@ -310,7 +313,10 @@ export function BusinessCommandGrid({
   const totalPendingTasks = (tasks || []).filter((t) => t?.status !== "DONE").length;
   const totalDoneTasks = (tasks || []).filter((t) => t?.status === "DONE").length;
 
-  const upcomingEvents = getUpcomingEvents(events || []);
+  const upcomingEvents = useMemo(() => {
+    if (!mounted) return (events || []).slice(0, 5);
+    return getUpcomingEvents(events || []);
+  }, [events, mounted]);
 
   const handleCreateOpenProject = (bizId: string) => {
     if (!newProjectName.trim()) return;
@@ -376,7 +382,7 @@ export function BusinessCommandGrid({
 
         {upcomingEvents.length > 0 ? (
           <div className="space-y-2">
-            {upcomingEvents.slice(0, 5).map((evt) => {
+            {upcomingEvents.slice(0, 5).map((evt: Event) => {
               let dateBadge = "Agendado";
               let timeBadge = evt.start_time || null;
               let isEvtToday = false;
@@ -384,9 +390,13 @@ export function BusinessCommandGrid({
               try {
                 const eventDate = new Date(evt.date);
                 if (!isNaN(eventDate.getTime())) {
-                  isEvtToday = isToday(eventDate);
-                  isEvtTomorrow = isTomorrow(eventDate);
-                  dateBadge = isEvtToday ? "Hoje" : isEvtTomorrow ? "Amanhã" : format(eventDate, "d MMM", { locale: pt });
+                  if (mounted) {
+                    isEvtToday = isToday(eventDate);
+                    isEvtTomorrow = isTomorrow(eventDate);
+                    dateBadge = isEvtToday ? "Hoje" : isEvtTomorrow ? "Amanhã" : format(eventDate, "d MMM", { locale: pt });
+                  } else {
+                    dateBadge = format(eventDate, "d MMM", { locale: pt });
+                  }
                 }
               } catch {}
 
@@ -592,7 +602,7 @@ export function BusinessCommandGrid({
                       {pendingTasks.map((task) => {
                         const isDone = task.status === "DONE";
                         const pStyle = PRIORITY_STYLES[task.priority];
-                        const due = fmtDue(task.due_date);
+                        const due = fmtDue(task.due_date, mounted);
 
                         return (
                           <div
