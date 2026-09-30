@@ -52,12 +52,10 @@ export function Sidebar({
       <aside
         aria-hidden={!isOpenMobile}
         className={cn(
-          "w-64 flex flex-col h-screen shrink-0 z-50 bg-white border-r border-[#e2e8f0]",
-          "fixed top-0 bottom-0 left-0 lg:sticky",
-          "transition-all duration-300 ease-in-out shadow-xl lg:shadow-none",
+          "w-64 flex-col h-screen shrink-0 bg-white border-r border-[#e2e8f0]",
           isOpenMobile
-            ? "translate-x-0 opacity-100 pointer-events-auto visible"
-            : "-translate-x-full opacity-0 pointer-events-none invisible lg:translate-x-0 lg:opacity-100 lg:pointer-events-auto lg:visible"
+            ? "fixed top-0 bottom-0 left-0 z-50 flex shadow-2xl animate-in slide-in-from-left duration-200"
+            : "hidden lg:flex lg:sticky lg:top-0"
         )}
       >
         {/* Brand Area with Prominent Centenario Logo */}

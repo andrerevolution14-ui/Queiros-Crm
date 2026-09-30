@@ -170,10 +170,15 @@ function getShortName(name: string) {
 
 function fmtDue(d?: string | Date | null) {
   if (!d) return null;
-  const date = new Date(d);
-  if (isTaskDueToday(date)) return { text: "Hoje", isToday: true, isOverdue: false };
-  if (isTomorrow(date)) return { text: "Amanha", isToday: false, isOverdue: false };
-  return { text: format(date, "dd MMM", { locale: pt }), isToday: false, isOverdue: isTaskOverdue(date) };
+  try {
+    const date = new Date(d);
+    if (isNaN(date.getTime())) return null;
+    if (isTaskDueToday(date)) return { text: "Hoje", isToday: true, isOverdue: false };
+    if (isTomorrow(date)) return { text: "Amanhã", isToday: false, isOverdue: false };
+    return { text: format(date, "dd MMM", { locale: pt }), isToday: false, isOverdue: isTaskOverdue(date) };
+  } catch {
+    return null;
+  }
 }
 
 // ──────────────────────────────────────────────────────────
@@ -261,8 +266,8 @@ function QuickAddBar({
 // Componente Principal
 // ──────────────────────────────────────────────────────────
 export function BusinessCommandGrid({
-  businesses,
-  tasks,
+  businesses = [],
+  tasks = [],
   notes = [],
   events = [],
   isLoading = false,
@@ -284,11 +289,13 @@ export function BusinessCommandGrid({
   const [newProjectStatus, setNewProjectStatus] = useState("");
   const [newProjectValue, setNewProjectValue] = useState("");
 
-  const totalPendingTasks = tasks.filter((t) => t.status !== "DONE").length;
-  const totalDoneTasks = tasks.filter((t) => t.status === "DONE").length;
+  const totalPendingTasks = (tasks || []).filter((t) => t?.status !== "DONE").length;
+  const totalDoneTasks = (tasks || []).filter((t) => t?.status === "DONE").length;
 
   const upcomingEvents = [...(events || [])].sort((a, b) => {
-    return new Date(a.date).getTime() - new Date(b.date).getTime();
+    const timeA = a?.date ? new Date(a.date).getTime() : 0;
+    const timeB = b?.date ? new Date(b.date).getTime() : 0;
+    return timeA - timeB;
   });
 
   const handleCreateOpenProject = (bizId: string) => {
@@ -326,7 +333,7 @@ export function BusinessCommandGrid({
             </div>
             <div className="min-w-0">
               <h2 className="text-[13px] font-black text-slate-900 leading-tight">Reuniões &amp; Agenda</h2>
-              <p className="text-[10.5px] text-slate-500 capitalize truncate">
+              <p suppressHydrationWarning className="text-[10.5px] text-slate-500 capitalize truncate">
                 {format(new Date(), "EEEE, d 'de' MMMM", { locale: pt })}
               </p>
             </div>
@@ -356,11 +363,18 @@ export function BusinessCommandGrid({
         {upcomingEvents.length > 0 ? (
           <div className="space-y-2">
             {upcomingEvents.slice(0, 5).map((evt) => {
-              const eventDate = new Date(evt.date);
-              const isEvtToday = isToday(eventDate);
-              const isEvtTomorrow = isTomorrow(eventDate);
-              const dateBadge = isEvtToday ? "Hoje" : isEvtTomorrow ? "Amanhã" : format(eventDate, "d MMM", { locale: pt });
-              const timeBadge = evt.start_time ? evt.start_time : null;
+              let dateBadge = "Agendado";
+              let timeBadge = evt.start_time || null;
+              let isEvtToday = false;
+              let isEvtTomorrow = false;
+              try {
+                const eventDate = new Date(evt.date);
+                if (!isNaN(eventDate.getTime())) {
+                  isEvtToday = isToday(eventDate);
+                  isEvtTomorrow = isTomorrow(eventDate);
+                  dateBadge = isEvtToday ? "Hoje" : isEvtTomorrow ? "Amanhã" : format(eventDate, "d MMM", { locale: pt });
+                }
+              } catch {}
 
               return (
                 <div
