@@ -1,6 +1,7 @@
 "use client";
 
-import { useCRM } from "./crm-shell";
+import { useEffect } from "react";
+import { useCRM, ActiveTab } from "./crm-shell";
 import { DashboardViewContent } from "@/components/dashboard/dashboard-view-content";
 import { TasksViewContent } from "@/components/tasks/tasks-view-content";
 import { CalendarView } from "@/components/calendar/calendar-view";
@@ -8,10 +9,19 @@ import { NoteEditor } from "@/components/notes/note-editor";
 import { BusinessClientView } from "@/components/businesses/business-client-view";
 import { Header } from "./header";
 
-export function AppViewOrchestrator() {
+interface AppViewOrchestratorProps {
+  initialTab?: ActiveTab;
+  initialBizId?: string;
+}
+
+export function AppViewOrchestrator({
+  initialTab,
+  initialBizId,
+}: AppViewOrchestratorProps = {}) {
   const {
     activeTab,
     selectedBizId,
+    setActiveTab,
     businesses,
     tasks,
     events,
@@ -26,11 +36,20 @@ export function AppViewOrchestrator() {
     deleteNote,
   } = useCRM();
 
-  if (activeTab === "tasks") {
+  useEffect(() => {
+    if (initialTab && initialTab !== activeTab) {
+      setActiveTab(initialTab, initialBizId);
+    }
+  }, [initialTab, initialBizId, activeTab, setActiveTab]);
+
+  const effectiveTab = activeTab || initialTab || "dashboard";
+  const effectiveBizId = selectedBizId || initialBizId;
+
+  if (effectiveTab === "tasks") {
     return <TasksViewContent />;
   }
 
-  if (activeTab === "calendar") {
+  if (effectiveTab === "calendar") {
     return (
       <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] text-[#0f172a] min-h-screen">
         <Header
@@ -56,7 +75,7 @@ export function AppViewOrchestrator() {
     );
   }
 
-  if (activeTab === "notes") {
+  if (effectiveTab === "notes") {
     return (
       <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] text-[#0f172a] min-h-screen">
         <Header
@@ -77,9 +96,9 @@ export function AppViewOrchestrator() {
     );
   }
 
-  if (activeTab === "business" && selectedBizId) {
-    const matchedBiz = businesses.find((b) => b.id === selectedBizId) || null;
-    return <BusinessClientView id={selectedBizId} initialBusiness={matchedBiz} />;
+  if (effectiveTab === "business" && effectiveBizId) {
+    const matchedBiz = businesses.find((b) => b.id === effectiveBizId) || null;
+    return <BusinessClientView id={effectiveBizId} initialBusiness={matchedBiz} />;
   }
 
   // Default: Dashboard

@@ -50,7 +50,7 @@ export function Header({
             className="text-[11px] font-bold text-teal-700 capitalize flex items-center gap-1 leading-none mt-0.5 sm:hidden"
           >
             <Calendar className="w-3 h-3 text-teal-600 inline shrink-0" />
-            <span>{currentDateStr}</span>
+            <span suppressHydrationWarning>{currentDateStr}</span>
           </p>
           {subtitle && (
             <p className="text-[11.5px] text-slate-500 hidden sm:block truncate">
@@ -80,10 +80,11 @@ export function Header({
       {/* Right: Date + Quick Action Buttons */}
       <div className="flex items-center gap-1.5 sm:gap-2.5">
         <span
+          suppressHydrationWarning
           className="text-xs font-mono font-bold hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs"
         >
           <Calendar className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-          <span>{currentDateStr}</span>
+          <span suppressHydrationWarning>{currentDateStr}</span>
         </span>
 
         <div className="flex items-center gap-1.5 sm:gap-2">

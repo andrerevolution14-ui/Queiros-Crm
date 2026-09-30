@@ -1,5 +1,5 @@
-import { DashboardViewContent } from "@/components/dashboard/dashboard-view-content";
+import { AppViewOrchestrator } from "@/components/layout/app-view-orchestrator";
 
 export default function DashboardPage() {
-  return <DashboardViewContent />;
+  return <AppViewOrchestrator initialTab="dashboard" />;
 }

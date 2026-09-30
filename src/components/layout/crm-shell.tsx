@@ -101,7 +101,6 @@ export function CRMShell({
   const [eventToEdit, setEventToEdit] = useState<Event | null>(null);
   const [activeTab, setActiveTabState] = useState<ActiveTab>("dashboard");
   const [selectedBizId, setSelectedBizId] = useState<string | null>(null);
-  const [isClientMounted, setIsClientMounted] = useState(false);
   const [modalDefaultBizId, setModalDefaultBizId] = useState<string | undefined>();
   const [modalDefaultDate, setModalDefaultDate] = useState<string | undefined>();
 
@@ -136,7 +135,6 @@ export function CRMShell({
   }, []);
 
   useEffect(() => {
-    setIsClientMounted(true);
     const handlePopState = () => {
       if (typeof window === "undefined") return;
       const path = window.location.pathname;
@@ -535,7 +533,7 @@ export function CRMShell({
           onOpenCommandBar={() => setIsCommandBarOpen(true)}
         />
         <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] pb-20 lg:pb-0">
-          {isClientMounted ? <AppViewOrchestrator /> : children}
+          {children}
         </div>
         <MobileTabBar />
 

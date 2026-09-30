@@ -347,7 +347,7 @@ export function BusinessCommandGrid({
             </div>
             <div className="min-w-0">
               <h2 className="text-[13px] font-black text-slate-900 leading-tight">Reuniões &amp; Agenda</h2>
-              <p className="text-[10.5px] text-slate-500 capitalize truncate">
+              <p suppressHydrationWarning className="text-[10.5px] text-slate-500 capitalize truncate">
                 {currentDateStr}
               </p>
             </div>
@@ -399,14 +399,17 @@ export function BusinessCommandGrid({
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <div className="flex flex-col items-center justify-center px-2 py-1 rounded-lg bg-white border border-slate-200 shrink-0 min-w-[54px] shadow-2xs">
-                      <span className={cn(
-                        "text-[10px] font-black uppercase tracking-wider",
-                        isEvtToday ? "text-rose-600" : isEvtTomorrow ? "text-amber-600" : "text-teal-700"
-                      )}>
+                      <span
+                        suppressHydrationWarning
+                        className={cn(
+                          "text-[10px] font-black uppercase tracking-wider",
+                          isEvtToday ? "text-rose-600" : isEvtTomorrow ? "text-amber-600" : "text-teal-700"
+                        )}
+                      >
                         {dateBadge}
                       </span>
                       {timeBadge && (
-                        <span className="text-[10px] font-mono font-bold text-slate-600">
+                        <span suppressHydrationWarning className="text-[10px] font-mono font-bold text-slate-600">
                           {timeBadge}
                         </span>
                       )}
@@ -666,6 +669,7 @@ export function BusinessCommandGrid({
 
                                   {due && !isDone ? (
                                     <span
+                                      suppressHydrationWarning
                                       className={cn(
                                         "flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md",
                                         due.isOverdue
@@ -676,12 +680,15 @@ export function BusinessCommandGrid({
                                       )}
                                     >
                                       <Clock className="w-3 h-3" />
-                                      <span>{due.text}</span>
+                                      <span suppressHydrationWarning>{due.text}</span>
                                     </span>
                                   ) : task.created_at ? (
-                                    <span className="flex items-center gap-1 text-[10px] font-medium text-slate-600 bg-slate-50 border border-slate-200 px-1.5 py-0.5 rounded-md">
+                                    <span
+                                      suppressHydrationWarning
+                                      className="flex items-center gap-1 text-[10px] font-medium text-slate-600 bg-slate-50 border border-slate-200 px-1.5 py-0.5 rounded-md"
+                                    >
                                       <Calendar className="w-3 h-3 text-slate-500" />
-                                      <span>{fmtCreated(task.created_at)}</span>
+                                      <span suppressHydrationWarning>{fmtCreated(task.created_at)}</span>
                                     </span>
                                   ) : null}
                                 </div>
