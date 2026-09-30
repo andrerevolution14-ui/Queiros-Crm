@@ -176,6 +176,10 @@ export const api = {
   },
 
   async deleteNote(id: string): Promise<void> {
-    await fetch(`/api/notes/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/notes/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Erro ao eliminar nota (${res.status}): ${text}`);
+    }
   },
 };

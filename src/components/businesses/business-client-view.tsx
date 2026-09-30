@@ -7,7 +7,6 @@ import { NoteEditor } from "@/components/notes/note-editor";
 import { useCRM } from "@/components/layout/crm-shell";
 import { Task, Note, Event, WeeklyProgress, Business, TaskStatus } from "@/lib/types";
 import { calculateWeeklyProgress, sortTasksByPriorityAndDueDate } from "@/lib/task-utils";
-import { api } from "@/lib/api-client";
 import { PRIORITY_STYLES, EVENT_TYPE_LABELS, PRECONFIGURED_BUSINESSES } from "@/lib/constants";
 import {
   INITIAL_OPEN_PROJECTS,
@@ -16,6 +15,7 @@ import {
 } from "@/lib/business-projects";
 import {
   CheckSquare,
+  CheckCircle2,
   FileText,
   Calendar,
   Plus,
@@ -28,8 +28,11 @@ import {
   FolderGit2,
   ExternalLink,
   MapPin,
+  Edit2,
+  Trash2,
 } from "lucide-react";
 import { format } from "date-fns";
+import { pt } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 
@@ -46,6 +49,8 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
     notes: globalNotes,
     toggleTask,
     deleteTask,
+    saveNote,
+    deleteNote,
     openNewTaskModal,
     openEditTaskModal,
     openNewEventModal,
@@ -54,7 +59,10 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
   } = useCRM();
 
   const currentBusiness = businesses.find((b) => b.id === id) || initialBusiness;
-  const tasks = sortTasksByPriorityAndDueDate(globalTasks.filter((t) => t.business_id === id));
+  const bizTasks = globalTasks.filter((t) => t.business_id === id);
+  const pendingTasks = sortTasksByPriorityAndDueDate(bizTasks.filter((t) => t.status !== "DONE"));
+  const doneTasks = sortTasksByPriorityAndDueDate(bizTasks.filter((t) => t.status === "DONE"));
+  const tasks = [...pendingTasks, ...doneTasks];
   const events = globalEvents.filter((e) => e.business_id === id);
   const notes = globalNotes.filter((n) => n.business_id === id);
   const progress = calculateWeeklyProgress(tasks);
@@ -64,33 +72,20 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
   const [newProjectName, setNewProjectName] = useState("");
   const [newProjectStatus, setNewProjectStatus] = useState("");
   const [newProjectValue, setNewProjectValue] = useState("");
-  const [activeTab, setActiveTab] = useState<"ALL_TASKS" | "PROJECTS" | "NOTES" | "AGENDA">("ALL_TASKS");
+  const [activeTab, setActiveTab] = useState<"ALL_TASKS" | "COMPLETED_TASKS" | "PROJECTS" | "NOTES" | "AGENDA">("ALL_TASKS");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get("tab");
+      if (tab === "completed" || tab === "COMPLETED_TASKS") {
+        setActiveTab("COMPLETED_TASKS");
+      }
+    }
+  }, []);
 
   const handleToggleTaskStatus = (task: Task) => toggleTask(task);
   const handleDeleteTask = (taskId: string) => deleteTask(taskId);
-
-  const handleSaveNote = async (data: {
-    id?: string;
-    title: string;
-    content: string;
-    business_id?: string | null;
-  }) => {
-    if (data.id) {
-      await api.updateNote(data.id, data);
-    } else {
-      await api.createNote({
-        title: data.title,
-        content: data.content,
-        business_id: id,
-      });
-    }
-    window.dispatchEvent(new CustomEvent("crm:data-changed"));
-  };
-
-  const handleDeleteNote = async (noteId: string) => {
-    await api.deleteNote(noteId);
-    window.dispatchEvent(new CustomEvent("crm:data-changed"));
-  };
 
   const matchedBusiness =
     currentBusiness ||
@@ -111,7 +106,6 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
   const externalCrm = BUSINESS_EXTERNAL_CRM_LINKS[id];
   const bizProjects = openProjects.filter((p) => p.businessId === id);
 
-  const pendingTasks = tasks.filter((t) => t.status !== "DONE");
   const urgentTasks = pendingTasks.filter((t) => t.priority === "URGENT" || t.priority === "HIGH");
   const mostUrgentTask = urgentTasks[0] || pendingTasks[0];
   const nextEvent = events[0];
@@ -219,9 +213,9 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
             </div>
           </div>
 
-          {/* 2 Blocos de Diagnóstico Instantâneo (Removidos Taxa de Conclusão e Urgência/Risco) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-5">
-            <div className="rounded-lg p-4 bg-[#f8fafc] border border-[#e2e8f0]">
+          {/* 3 Blocos de Diagnóstico Instantâneo (Sem misturar concluídas em pendentes) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-5">
+            <div className="rounded-xl p-4 bg-[#f8fafc] border border-[#e2e8f0]">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                 Tarefas Pendentes
               </div>
@@ -229,13 +223,31 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                 <span className="text-2xl font-black text-[#0f172a]">
                   {pendingTasks.length}
                 </span>
-                <span className="text-xs font-medium text-slate-500">
-                  ({tasks.length - pendingTasks.length} feitas)
+                <span className="text-xs font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                  ações ativas
                 </span>
               </div>
             </div>
 
-            <div className="rounded-lg p-4 bg-[#f8fafc] border border-[#e2e8f0]">
+            <div className="rounded-xl p-4 bg-[#f8fafc] border border-[#e2e8f0]">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Tarefas Concluídas
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-black text-emerald-700">
+                  {doneTasks.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("COMPLETED_TASKS")}
+                  className="text-xs font-bold text-teal-700 hover:underline cursor-pointer"
+                >
+                  Ver concluídas →
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-xl p-4 bg-[#f8fafc] border border-[#e2e8f0]">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                 Próximo Evento
               </div>
@@ -301,6 +313,23 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
           </button>
 
           <button
+            onClick={() => setActiveTab("COMPLETED_TASKS")}
+            style={{
+              borderColor: activeTab === "COMPLETED_TASKS" ? "#10b981" : "transparent",
+              color: activeTab === "COMPLETED_TASKS" ? "#059669" : undefined,
+            }}
+            className={cn(
+              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5 cursor-pointer touch-manipulation",
+              activeTab === "COMPLETED_TASKS"
+                ? "font-black"
+                : "text-slate-500 hover:text-slate-900"
+            )}
+          >
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Concluídas ({doneTasks.length})</span>
+          </button>
+
+          <button
             onClick={() => setActiveTab("PROJECTS")}
             style={{
               borderColor: activeTab === "PROJECTS" ? bizColor : "transparent",
@@ -359,7 +388,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
         {/* Tab Content */}
         {activeTab === "ALL_TASKS" ? (
           <GlobalTaskList
-            tasks={tasks}
+            tasks={pendingTasks}
             businesses={businesses}
             onToggleStatus={handleToggleTaskStatus}
             onEditTask={openEditTaskModal}
@@ -368,6 +397,115 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
             activeBusinessId={id}
             hideHeader={true}
           />
+        ) : activeTab === "COMPLETED_TASKS" ? (
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+              <div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                  <h3 className="text-base font-black text-slate-900">
+                    Tarefas Concluídas — {bizName}
+                  </h3>
+                </div>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Lista exclusiva de tarefas finalizadas nesta frente ({doneTasks.length} concluída{doneTasks.length !== 1 ? "s" : ""})
+                </p>
+              </div>
+
+              {doneTasks.length > 0 && (
+                <div className="text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl">
+                  {doneTasks.length} {doneTasks.length === 1 ? "tarefa finalizada" : "tarefas finalizadas"}
+                </div>
+              )}
+            </div>
+
+            {doneTasks.length === 0 ? (
+              <div className="py-14 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-2">
+                <CheckCircle2 className="w-10 h-10 text-slate-300 mx-auto" />
+                <p className="text-sm font-bold text-slate-700">Nenhuma tarefa concluída ainda</p>
+                <p className="text-xs text-slate-400">
+                  As tarefas marcadas como feitas nesta frente ficam arquivadas aqui para consulta.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("ALL_TASKS")}
+                  className="mt-2 text-xs font-bold text-teal-700 hover:underline cursor-pointer"
+                >
+                  Ver tarefas pendentes →
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {doneTasks.map((task) => {
+                  const pStyle = PRIORITY_STYLES[task.priority];
+                  const formattedDate = format(new Date(task.updated_at), "dd MMM, HH:mm", { locale: pt });
+                  return (
+                    <div
+                      key={task.id}
+                      className="p-3 sm:p-4 rounded-xl bg-slate-50/70 hover:bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 transition-colors"
+                    >
+                      <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleTaskStatus(task)}
+                          className="shrink-0 text-emerald-600 hover:text-slate-400 transition-colors cursor-pointer touch-manipulation pt-0.5 sm:pt-0"
+                          title="Clique para reativar tarefa"
+                        >
+                          <CheckCircle2 className="w-5 h-5" />
+                        </button>
+
+                        <div className="min-w-0 flex-1">
+                          <span className="text-xs sm:text-sm font-medium line-through text-slate-500 block truncate">
+                            {task.title}
+                          </span>
+                          {task.description && (
+                            <p className="text-xs text-slate-400 line-clamp-1 mt-0.5">
+                              {task.description}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-2 mt-1 flex-wrap">
+                            <span className={cn("px-1.5 py-0.2 text-[9.5px] font-bold uppercase rounded", pStyle.badge)}>
+                              {pStyle.label}
+                            </span>
+                            <span className="text-[11px] font-medium text-slate-400">
+                              Finalizada a {formattedDate}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleTaskStatus(task)}
+                          className="h-7 sm:h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors cursor-pointer touch-manipulation shadow-2xs"
+                          title="Reativar e colocar em aberto"
+                        >
+                          Reativar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditTaskModal(task)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white border border-transparent hover:border-slate-200 transition-colors cursor-pointer touch-manipulation"
+                          title="Editar tarefa"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteTask(task.id)}
+                          className="p-1.5 rounded-lg text-rose-400 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer touch-manipulation"
+                          title="Eliminar tarefa permanentemente"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         ) : activeTab === "PROJECTS" ? (
           <div className="bg-white rounded-xl p-6 space-y-6 border border-[#e2e8f0] shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e2e8f0]">
@@ -500,10 +638,10 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
           </div>
         ) : activeTab === "NOTES" ? (
           <NoteEditor
-            notes={notes}
+            notes={globalNotes}
             businesses={businesses}
-            onSaveNote={handleSaveNote}
-            onDeleteNote={handleDeleteNote}
+            onSaveNote={saveNote}
+            onDeleteNote={deleteNote}
             initialSelectedBusinessId={id}
           />
         ) : (

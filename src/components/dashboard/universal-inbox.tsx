@@ -2,17 +2,18 @@
 
 import { useState } from "react";
 import { Note, Business } from "@/lib/types";
-import { api } from "@/lib/api-client";
+import { useCRM } from "@/components/layout/crm-shell";
 import { Lightbulb, Send, Check, ArrowRight, Trash2, CheckSquare, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface UniversalInboxProps {
   inboxNotes: Note[];
   businesses: Business[];
-  onRefresh: () => void;
+  onRefresh?: () => void;
 }
 
 export function UniversalInbox({ inboxNotes, businesses, onRefresh }: UniversalInboxProps) {
+  const { saveNote, deleteNote, saveTask } = useCRM();
   const [content, setContent] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isExpanded, setIsExpanded] = useState(true);
@@ -28,15 +29,14 @@ export function UniversalInbox({ inboxNotes, businesses, onRefresh }: UniversalI
       const title = lines[0].slice(0, 60);
       const body = content.trim();
 
-      await api.createNote({
+      await saveNote({
         title,
         content: body,
         business_id: null, // Global Inbox
       });
 
       setContent("");
-      window.dispatchEvent(new CustomEvent("crm:data-changed"));
-      onRefresh();
+      onRefresh?.();
     } catch (err) {
       console.error("Erro ao capturar nota na Inbox:", err);
     } finally {
@@ -47,11 +47,13 @@ export function UniversalInbox({ inboxNotes, businesses, onRefresh }: UniversalI
   const handleAssignBusiness = async (note: Note, bizId: string) => {
     if (!bizId) return;
     try {
-      await api.updateNote(note.id, {
+      await saveNote({
+        id: note.id,
+        title: note.title,
+        content: note.content,
         business_id: bizId === "NONE" ? null : bizId,
       });
-      window.dispatchEvent(new CustomEvent("crm:data-changed"));
-      onRefresh();
+      onRefresh?.();
     } catch (err) {
       console.error("Erro ao triar nota:", err);
     }
@@ -59,16 +61,15 @@ export function UniversalInbox({ inboxNotes, businesses, onRefresh }: UniversalI
 
   const handleConvertToTask = async (note: Note) => {
     try {
-      await api.createTask({
+      await saveTask({
         title: note.title,
         description: note.content,
         priority: "MEDIUM",
         status: "TODO",
         business_id: businesses[0]?.id || "",
       });
-      await api.deleteNote(note.id);
-      window.dispatchEvent(new CustomEvent("crm:data-changed"));
-      onRefresh();
+      await deleteNote(note.id);
+      onRefresh?.();
     } catch (err) {
       console.error("Erro ao converter em tarefa:", err);
     }
@@ -76,9 +77,8 @@ export function UniversalInbox({ inboxNotes, businesses, onRefresh }: UniversalI
 
   const handleDelete = async (id: string) => {
     try {
-      await api.deleteNote(id);
-      window.dispatchEvent(new CustomEvent("crm:data-changed"));
-      onRefresh();
+      await deleteNote(id);
+      onRefresh?.();
     } catch (err) {
       console.error("Erro ao eliminar da Inbox:", err);
     }

@@ -20,7 +20,7 @@ interface NoteEditorProps {
     title: string;
     content: string;
     business_id?: string | null;
-  }) => Promise<void>;
+  }) => Promise<Note | void>;
   onDeleteNote: (id: string) => Promise<void>;
   initialSelectedBusinessId?: string | null;
 }
@@ -51,7 +51,12 @@ export function NoteEditor({
     notes[0]?.business_id ?? null
   );
   const [isSaving, setIsSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
   const [isCreatingNew, setIsCreatingNew] = useState(notes.length === 0);
+
+  // Helper para identificar se uma nota pertence à Inbox Geral
+  const isGlobalInbox = (n: Note) =>
+    !n.business_id || n.business_id === "null" || n.business_id === "";
 
   // Update if active note changes from outside
   useEffect(() => {
@@ -70,17 +75,12 @@ export function NoteEditor({
     }
   }, [activeNoteId, notes, isCreatingNew]);
 
-  // Filtrar notas
+  // Filtrar notas: "ALL" inclui rigorosamente todas as notas (incluindo Inbox & Geral)
   const filteredNotes = notes.filter((n) => {
-    if (selectedCategory === "GLOBAL" && n.business_id !== null) return false;
-    if (
-      selectedCategory !== "ALL" &&
-      selectedCategory !== "GLOBAL" &&
-      n.business_id !== selectedCategory
-    ) {
-      return false;
-    }
+    if (selectedCategory === "GLOBAL") return isGlobalInbox(n);
+    if (selectedCategory !== "ALL") return n.business_id === selectedCategory;
 
+    // Se selectedCategory === "ALL", todas entram (negócios + inbox geral)
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       const matchTitle = n.title.toLowerCase().includes(q);
@@ -128,9 +128,35 @@ export function NoteEditor({
         business_id: editingBizId,
       });
       setIsCreatingNew(false);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2000);
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleDeleteNoteWithConfirmation = async (id: string) => {
+    if (!window.confirm("Tens a certeza que desejas eliminar esta nota?")) {
+      return;
+    }
+    const remainingNotes = notes.filter((n) => n.id !== id);
+    if (activeNoteId === id) {
+      const nextNote = remainingNotes[0] || null;
+      if (nextNote) {
+        setActiveNoteId(nextNote.id);
+        setEditingTitle(nextNote.title);
+        setEditingContent(nextNote.content);
+        setEditingBizId(nextNote.business_id ?? null);
+        setIsCreatingNew(false);
+      } else {
+        setActiveNoteId(null);
+        setEditingTitle("");
+        setEditingContent("");
+        setEditingBizId(null);
+        setIsCreatingNew(true);
+      }
+    }
+    await onDeleteNote(id);
   };
 
   const insertMarkdown = (prefix: string, suffix: string = "") => {
@@ -157,7 +183,7 @@ export function NoteEditor({
 
   const getCategoryCount = (catId: string) => {
     if (catId === "ALL") return notes.length;
-    if (catId === "GLOBAL") return notes.filter((n) => n.business_id === null).length;
+    if (catId === "GLOBAL") return notes.filter(isGlobalInbox).length;
     return notes.filter((n) => n.business_id === catId).length;
   };
 
@@ -376,7 +402,7 @@ export function NoteEditor({
               <p className="font-bold text-slate-800">Nenhuma nota encontrada.</p>
               <button
                 onClick={handleStartNewNote}
-                className="mt-2 text-xs font-bold text-teal-700 hover:underline"
+                className="mt-2 text-xs font-bold text-teal-700 hover:underline cursor-pointer"
               >
                 + Criar primeira nota
               </button>
@@ -387,8 +413,9 @@ export function NoteEditor({
               const formattedDate = format(new Date(note.updated_at), "dd MMM, HH:mm", {
                 locale: pt,
               });
+              const isGlobal = isGlobalInbox(note);
               const biz = businesses.find((b) => b.id === note.business_id);
-              const bizColor = biz?.color_code || "#94a3b8";
+              const bizColor = isGlobal ? "#0891b2" : biz?.color_code || "#94a3b8";
 
               return (
                 <div
@@ -412,6 +439,33 @@ export function NoteEditor({
                     )}>
                       {note.title || "Sem título"}
                     </h4>
+
+                    {/* Botões de Ação Direta no Cartão (Editar / Eliminar) */}
+                    <div className="flex items-center gap-1 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelectNote(note);
+                          setMobileTab("NOTE");
+                        }}
+                        className="p-1 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-200 transition-colors cursor-pointer touch-manipulation"
+                        title="Editar nota"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteNoteWithConfirmation(note.id);
+                        }}
+                        className="p-1 rounded-md text-rose-400 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer touch-manipulation"
+                        title="Eliminar nota"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
 
                   <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed font-normal">
@@ -424,9 +478,14 @@ export function NoteEditor({
                       {formattedDate}
                     </span>
 
-                    {biz && (
+                    {isGlobal ? (
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-cyan-50 text-cyan-700 border border-cyan-200 flex items-center gap-1">
+                        <Globe className="w-2.5 h-2.5" />
+                        Inbox & Geral
+                      </span>
+                    ) : biz ? (
                       <span
-                        className="text-[10px] font-bold px-1.5 py-0.2 rounded-md"
+                        className="text-[10px] font-bold px-1.5 py-0.5 rounded-md"
                         style={{
                           backgroundColor: `${biz.color_code}15`,
                           color: biz.color_code,
@@ -434,7 +493,7 @@ export function NoteEditor({
                       >
                         {biz.name.split("—")[0].trim()}
                       </span>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               );
@@ -457,28 +516,28 @@ export function NoteEditor({
           <div className="flex items-center gap-1">
             <button
               onClick={() => insertMarkdown("### ")}
-              className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
               title="Título"
             >
               <Heading className="w-4 h-4" />
             </button>
             <button
               onClick={() => insertMarkdown("**", "**")}
-              className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
               title="Negrito"
             >
               <Bold className="w-4 h-4" />
             </button>
             <button
               onClick={() => insertMarkdown("\n- [ ] ")}
-              className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
               title="Checklist"
             >
               <CheckSquare className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap justify-end">
             {/* Business Assignment Dropdown */}
             <select
               value={editingBizId || ""}
@@ -495,21 +554,29 @@ export function NoteEditor({
 
             {activeNote && !isCreatingNew && (
               <button
-                onClick={() => onDeleteNote(activeNote.id)}
-                className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer touch-manipulation"
+                type="button"
+                onClick={() => handleDeleteNoteWithConfirmation(activeNote.id)}
+                className="h-8.5 px-3 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 flex items-center gap-1.5 transition-colors cursor-pointer touch-manipulation"
                 title="Eliminar Nota"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Eliminar</span>
               </button>
             )}
 
             <button
               onClick={handleSave}
               disabled={isSaving}
-              className="h-8.5 px-3.5 sm:px-4 rounded-xl text-xs font-black flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white shadow-xs disabled:opacity-50 transition-colors cursor-pointer touch-manipulation"
+              className={cn(
+                "h-8.5 px-3.5 sm:px-4 rounded-xl text-xs font-black flex items-center gap-1.5 text-white shadow-xs transition-all cursor-pointer touch-manipulation",
+                saveSuccess
+                  ? "bg-emerald-600 hover:bg-emerald-700"
+                  : "bg-slate-900 hover:bg-slate-800",
+                isSaving && "opacity-50"
+              )}
             >
               <Save className="w-3.5 h-3.5 text-emerald-400 stroke-[3]" />
-              <span>{isSaving ? "A guardar..." : "Guardar"}</span>
+              <span>{isSaving ? "A guardar..." : saveSuccess ? "Guardado ✓" : "Guardar"}</span>
             </button>
           </div>
         </div>

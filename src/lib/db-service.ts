@@ -306,13 +306,14 @@ export async function updateNote(
   try {
     const existing = await withRetry(() => prisma.note.findUnique({ where: { id } }));
     if (!existing) return null;
-    const title = data.title ?? existing.title;
-    const content = data.content ?? existing.content;
+    const title = data.title !== undefined ? data.title : existing.title;
+    const content = data.content !== undefined ? data.content : existing.content;
+    const business_id = data.business_id !== undefined ? data.business_id : existing.business_id;
     const searchable_index = `${title} ${content}`.replace(/[#*`\n_-]/g, " ");
     const updated = await withRetry(() =>
       prisma.note.update({
         where: { id },
-        data: { title: data.title, content: data.content, business_id: data.business_id, searchable_index },
+        data: { title, content, business_id, searchable_index },
         include: { business: true },
       })
     );

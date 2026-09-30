@@ -36,7 +36,7 @@ export default function TasksPage() {
 
   const [filterBizId, setFilterBizId] = useState("ALL");
   const [search, setSearch] = useState("");
-  const [showDone, setShowDone] = useState(false);
+  const [activeListTab, setActiveListTab] = useState<"PENDING" | "DONE">("PENDING");
 
   const handleToggle = (task: Task) => toggleTask(task);
   const handleDelete = (id: string) => deleteTask(id);
@@ -50,9 +50,9 @@ export default function TasksPage() {
 
   const pending = filtered.filter((t) => t.status !== "DONE");
   const done = filtered.filter((t) => t.status === "DONE");
-  const displayed = showDone ? filtered : pending;
+  const displayed = activeListTab === "DONE" ? done : pending;
 
-  // Global KPIs
+  // Global KPIs (separados e claros — sem confusão entre ativas e concluídas)
   const allPending = tasks.filter((t) => t.status !== "DONE");
   const allUrgent = tasks.filter((t) => t.status !== "DONE" && (t.priority === "URGENT" || t.priority === "HIGH"));
   const allDone = tasks.filter((t) => t.status === "DONE");
@@ -68,39 +68,24 @@ export default function TasksPage() {
       />
 
       <main className="p-3 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-4 sm:space-y-6">
-        {/* ─── Executive Metric KPI Cards ─── */}
+        {/* ─── Executive Metric KPI Cards (Clareza Total de Estados) ─── */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {/* Card 1: Total */}
-          <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
-            <div className="h-1 w-full bg-gradient-to-r from-slate-700 to-slate-900 absolute top-0 left-0" />
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Registadas</span>
-              <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
-                <Layers className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-slate-900">{tasks.length}</span>
-              <span className="text-xs font-semibold text-slate-400">tarefas</span>
-            </div>
-          </div>
-
-          {/* Card 2: Pendentes */}
+          {/* Card 1: Tarefas Ativas / Pendentes */}
           <div className="p-4 rounded-2xl bg-white border border-amber-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
             <div className="h-1 w-full bg-gradient-to-r from-amber-500 to-orange-500 absolute top-0 left-0" />
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-amber-800 uppercase tracking-wider">Por Concluir</span>
+              <span className="text-xs font-bold text-amber-800 uppercase tracking-wider">Tarefas Ativas</span>
               <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
                 <Clock className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-2xl sm:text-3xl font-black text-amber-900">{allPending.length}</span>
-              <span className="text-xs font-semibold text-amber-700">ações ativas</span>
+              <span className="text-xs font-semibold text-amber-700">pendências</span>
             </div>
           </div>
 
-          {/* Card 3: Urgentes / Alta */}
+          {/* Card 2: Urgentes / Alta */}
           <div className="p-4 rounded-2xl bg-white border border-rose-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
             <div className="h-1 w-full bg-gradient-to-r from-rose-500 to-red-600 absolute top-0 left-0" />
             <div className="flex items-center justify-between">
@@ -111,22 +96,37 @@ export default function TasksPage() {
             </div>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-2xl sm:text-3xl font-black text-rose-900">{allUrgent.length}</span>
-              <span className="text-xs font-semibold text-rose-700">críticas</span>
+              <span className="text-xs font-semibold text-rose-700">foco crítico</span>
             </div>
           </div>
 
-          {/* Card 4: Concluídas */}
+          {/* Card 3: Concluídas */}
           <div className="p-4 rounded-2xl bg-white border border-emerald-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
             <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-teal-600 absolute top-0 left-0" />
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider">Concluídas</span>
               <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                <CheckSquare className="w-4 h-4" />
+                <CheckCircle2 className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-2xl sm:text-3xl font-black text-emerald-900">{allDone.length}</span>
-              <span className="text-xs font-semibold text-emerald-700">feitas</span>
+              <span className="text-xs font-semibold text-emerald-700">finalizadas</span>
+            </div>
+          </div>
+
+          {/* Card 4: Frentes de Negócio */}
+          <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
+            <div className="h-1 w-full bg-gradient-to-r from-slate-700 to-slate-900 absolute top-0 left-0" />
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Frentes Ativas</span>
+              <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                <Layers className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="text-2xl sm:text-3xl font-black text-slate-900">{businesses.length}</span>
+              <span className="text-xs font-semibold text-slate-400">operações</span>
             </div>
           </div>
         </div>
@@ -156,7 +156,7 @@ export default function TasksPage() {
             </button>
           </div>
 
-          {/* ─── Business Brand Filter Chips ─── */}
+          {/* ─── Business Brand Filter Chips (Mostra contagem de tarefas ativas por frente) ─── */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 scrollbar-none">
             <button
               onClick={() => setFilterBizId("ALL")}
@@ -172,7 +172,7 @@ export default function TasksPage() {
                 "px-1.5 py-0.2 rounded-full text-[10px] font-mono",
                 filterBizId === "ALL" ? "bg-slate-700 text-slate-200" : "bg-white text-slate-600"
               )}>
-                {tasks.length}
+                {allPending.length}
               </span>
             </button>
 
@@ -213,28 +213,46 @@ export default function TasksPage() {
           </div>
         </div>
 
-        {/* ─── Task List Table Card ─── */}
+        {/* ─── Task List Table Card (Com Abas Limpas: Pendentes vs Concluídas) ─── */}
         <div className="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-xs relative">
           <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-blue-600 via-amber-500 via-purple-600 to-indigo-600 absolute top-0 left-0" />
 
-          {/* Table Header */}
-          <div className="px-5 py-4 flex items-center justify-between border-b border-slate-200 bg-white pt-5">
-            <div>
-              <span className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
-                Pendências Operacionais
-              </span>
-              <span className="text-xs ml-2 font-bold text-slate-500">
-                {pending.length} ativas · {done.length} concluídas
-              </span>
-            </div>
-            {done.length > 0 && (
+          {/* Table Header & Segmented Tabs */}
+          <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 bg-white pt-5">
+            <div className="flex items-center gap-2">
               <button
-                onClick={() => setShowDone((v) => !v)}
-                className="text-xs font-bold text-teal-700 hover:text-teal-900 transition-colors"
+                type="button"
+                onClick={() => setActiveListTab("PENDING")}
+                className={cn(
+                  "px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer touch-manipulation flex items-center gap-1.5",
+                  activeListTab === "PENDING"
+                    ? "bg-slate-900 text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                )}
               >
-                {showDone ? "Ocultar concluídas" : `Ver ${done.length} concluídas`}
+                <span>Ações Pendentes ({pending.length})</span>
               </button>
-            )}
+
+              <button
+                type="button"
+                onClick={() => setActiveListTab("DONE")}
+                className={cn(
+                  "px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer touch-manipulation flex items-center gap-1.5",
+                  activeListTab === "DONE"
+                    ? "bg-emerald-600 text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                )}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Concluídas ({done.length})</span>
+              </button>
+            </div>
+
+            <div className="text-xs font-semibold text-slate-500">
+              {activeListTab === "PENDING"
+                ? `${pending.length} tarefas a aguardar resolução`
+                : `${done.length} tarefas finalizadas`}
+            </div>
           </div>
 
           {/* Task rows */}
@@ -248,7 +266,7 @@ export default function TasksPage() {
               </p>
               {pending.length === 0 && done.length > 0 && (
                 <button
-                  onClick={() => setShowDone(true)}
+                  onClick={() => setActiveListTab("DONE")}
                   className="text-xs font-bold text-teal-600 hover:underline"
                 >
                   Rever tarefas concluídas ({done.length})

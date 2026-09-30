@@ -13,7 +13,7 @@ export async function PATCH(
       title: body.title !== undefined ? body.title : undefined,
       content: body.content !== undefined ? body.content : undefined,
       business_id:
-        body.business_id === "null"
+        body.business_id === "null" || body.business_id === "" || body.business_id === null
           ? null
           : body.business_id !== undefined
           ? body.business_id

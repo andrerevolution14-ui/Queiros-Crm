@@ -17,8 +17,24 @@ interface CRMContextType {
   notes: Note[];
   isLoading: boolean;
   refreshData: () => Promise<void>;
+  saveTask: (data: {
+    id?: string;
+    title: string;
+    description?: string;
+    priority?: Priority;
+    status?: TaskStatus;
+    due_date?: string | null;
+    business_id: string;
+  }) => Promise<void>;
   toggleTask: (task: Task) => Promise<void>;
   deleteTask: (taskId: string) => Promise<void>;
+  saveNote: (data: {
+    id?: string;
+    title: string;
+    content: string;
+    business_id?: string | null;
+  }) => Promise<Note | void>;
+  deleteNote: (id: string) => Promise<void>;
   openNewTaskModal: (defaultBizId?: string) => void;
   openEditTaskModal: (task: Task) => void;
   openNewEventModal: (defaultDate?: string) => void;
@@ -86,6 +102,15 @@ export function CRMShell({ children }: { children: ReactNode }) {
     loadData();
   }, [loadData]);
 
+  // Escuta eventos globais de alteração de dados
+  useEffect(() => {
+    const handleDataChanged = () => {
+      loadData();
+    };
+    window.addEventListener("crm:data-changed", handleDataChanged);
+    return () => window.removeEventListener("crm:data-changed", handleDataChanged);
+  }, [loadData]);
+
   // Keyboard shortcut Cmd+K / Ctrl+K
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -128,37 +153,78 @@ export function CRMShell({ children }: { children: ReactNode }) {
     setIsEventModalOpen(true);
   };
 
-  // ── Task mutations (optimistic UI + server sync) ──────────
+  // ── Task mutations (Instant Optimistic UI + Async Background Sync) ──
   const handleSaveTask = async (data: {
     id?: string;
     title: string;
     description?: string;
-    priority: Priority;
-    status: TaskStatus;
+    priority?: Priority;
+    status?: TaskStatus;
     due_date?: string | null;
     business_id: string;
   }) => {
+    const priority = data.priority || "MEDIUM";
+    const status = data.status || "TODO";
+
     if (data.id) {
       // Optimistic update
       setTasks((prev) =>
-        prev.map((t) => (t.id === data.id ? { ...t, ...data, updated_at: new Date().toISOString() } : t))
+        prev.map((t) =>
+          t.id === data.id
+            ? { ...t, ...data, priority, status, updated_at: new Date().toISOString() }
+            : t
+        )
       );
       try {
-        const updated = await api.updateTask(data.id, data);
+        const updated = await api.updateTask(data.id, { ...data, priority, status });
         setTasks((prev) => prev.map((t) => (t.id === data.id ? updated : t)));
       } catch (e) {
         console.error("Erro ao actualizar tarefa:", e);
         await loadData(); // rollback
       }
     } else {
-      try {
-        const created = await api.createTask(data);
-        // Add to top of list immediately
-        setTasks((prev) => [created, ...prev]);
-      } catch (e) {
-        console.error("Erro ao criar tarefa:", e);
-        await loadData();
-      }
+      // Instant Optimistic Create (0ms percebido!)
+      const tempId = `temp-task-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+      const targetBiz = businesses.find((b) => b.id === data.business_id);
+      const optimisticTask: Task = {
+        id: tempId,
+        title: data.title,
+        description: data.description || null,
+        priority,
+        status,
+        due_date: data.due_date || null,
+        business_id: data.business_id,
+        business: targetBiz
+          ? {
+              id: targetBiz.id,
+              name: targetBiz.name,
+              color_code: targetBiz.color_code,
+              description: targetBiz.description,
+            }
+          : undefined,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      setTasks((prev) => [optimisticTask, ...prev]);
+
+      // Fire and sync in background - resolves immediately to close modal without lag!
+      api
+        .createTask({
+          title: data.title,
+          description: data.description,
+          priority,
+          status,
+          due_date: data.due_date,
+          business_id: data.business_id,
+        })
+        .then((created) => {
+          setTasks((prev) => prev.map((t) => (t.id === tempId ? created : t)));
+        })
+        .catch((e) => {
+          console.error("Erro ao criar tarefa:", e);
+          setTasks((prev) => prev.filter((t) => t.id !== tempId));
+        });
     }
   };
 
@@ -181,6 +247,89 @@ export function CRMShell({ children }: { children: ReactNode }) {
       await api.deleteTask(taskId);
     } catch (e) {
       console.error("Erro ao eliminar tarefa:", e);
+      await loadData();
+    }
+  };
+
+  // ── Note mutations (optimistic UI + server sync) ──────────
+  const handleSaveNote = async (data: {
+    id?: string;
+    title: string;
+    content: string;
+    business_id?: string | null;
+  }) => {
+    const bizId = data.business_id && data.business_id !== "null" && data.business_id !== "" ? data.business_id : null;
+    const targetBiz = bizId ? businesses.find((b) => b.id === bizId) : null;
+
+    if (data.id) {
+      // Optimistic edit
+      setNotes((prev) =>
+        prev.map((n) =>
+          n.id === data.id
+            ? {
+                ...n,
+                title: data.title,
+                content: data.content,
+                business_id: bizId,
+                business: targetBiz
+                  ? { id: targetBiz.id, name: targetBiz.name, color_code: targetBiz.color_code }
+                  : null,
+                updated_at: new Date().toISOString(),
+              }
+            : n
+        )
+      );
+      try {
+        const updated = await api.updateNote(data.id, {
+          title: data.title,
+          content: data.content,
+          business_id: bizId,
+        });
+        setNotes((prev) => prev.map((n) => (n.id === data.id ? updated : n)));
+        return updated;
+      } catch (e) {
+        console.error("Erro ao actualizar nota:", e);
+        await loadData();
+      }
+    } else {
+      // Optimistic create
+      const tempId = `temp-note-${Date.now()}`;
+      const optimisticNote: Note = {
+        id: tempId,
+        title: data.title || "Sem título",
+        content: data.content,
+        business_id: bizId,
+        business: targetBiz
+          ? { id: targetBiz.id, name: targetBiz.name, color_code: targetBiz.color_code }
+          : null,
+        searchable_index: `${data.title} ${data.content}`,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      setNotes((prev) => [optimisticNote, ...prev]);
+
+      try {
+        const created = await api.createNote({
+          title: data.title,
+          content: data.content,
+          business_id: bizId,
+        });
+        setNotes((prev) => prev.map((n) => (n.id === tempId ? created : n)));
+        return created;
+      } catch (e) {
+        console.error("Erro ao criar nota:", e);
+        setNotes((prev) => prev.filter((n) => n.id !== tempId));
+      }
+    }
+  };
+
+  const handleDeleteNote = async (noteId: string) => {
+    // Optimistic delete
+    setNotes((prev) => prev.filter((n) => n.id !== noteId));
+    try {
+      await api.deleteNote(noteId);
+    } catch (e) {
+      console.error("Erro ao eliminar nota:", e);
       await loadData();
     }
   };
@@ -235,8 +384,11 @@ export function CRMShell({ children }: { children: ReactNode }) {
         notes,
         isLoading,
         refreshData: loadData,
+        saveTask: handleSaveTask,
         toggleTask,
         deleteTask,
+        saveNote: handleSaveNote,
+        deleteNote: handleDeleteNote,
         openNewTaskModal,
         openEditTaskModal,
         openNewEventModal,
