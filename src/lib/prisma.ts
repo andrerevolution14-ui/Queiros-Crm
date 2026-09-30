@@ -4,7 +4,15 @@ const DEFAULT_DATABASE_URL =
   "postgresql://neondb_owner:npg_JtZdE7fHM5Uz@ep-plain-pond-b11twg41-pooler.c-5.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
 
 function getSanitizedDatabaseUrl(): string {
-  const url = process.env.DATABASE_URL?.trim() || DEFAULT_DATABASE_URL;
+  let url = process.env.DATABASE_URL?.trim() || DEFAULT_DATABASE_URL;
+  // channel_binding causes 10054 connection drops with Neon PgBouncer pooler
+  url = url
+    .replace("&channel_binding=require", "")
+    .replace("?channel_binding=require&", "?")
+    .replace("?channel_binding=require", "");
+  if (!url.includes("connect_timeout")) {
+    url += (url.includes("?") ? "&" : "?") + "connect_timeout=15";
+  }
   return url;
 }
 

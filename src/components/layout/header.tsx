@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, CalendarPlus, FileEdit, Menu, Search, Command } from "lucide-react";
+import { Plus, CalendarPlus, FileEdit, Menu, Search, Command, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 
@@ -37,8 +37,8 @@ export function Header({
 
   return (
     <header className="h-14 sm:h-16 px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-[#e2e8f0]">
-      {/* Left: Mobile Menu + Page Title */}
-      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+      {/* Left: Mobile Menu + Page Title + Mobile Date */}
+      <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
         {onOpenMobileMenu && (
           <button
             type="button"
@@ -48,12 +48,18 @@ export function Header({
             <Menu className="w-5 h-5" />
           </button>
         )}
-        <div>
-          <h1 className="text-[15px] sm:text-[17px] font-extrabold text-[#0f172a] tracking-tight truncate">
+        <div className="min-w-0">
+          <h1 className="text-[14px] sm:text-[17px] font-extrabold text-[#0f172a] tracking-tight truncate leading-tight">
             {title}
           </h1>
+          {dateStr ? (
+            <p className="text-[11px] font-bold text-teal-700 capitalize flex items-center gap-1 leading-none mt-0.5 sm:hidden">
+              <Calendar className="w-3 h-3 text-teal-600 inline shrink-0" />
+              <span>{dateStr}</span>
+            </p>
+          ) : null}
           {subtitle && (
-            <p className="text-[11.5px] text-slate-500 hidden sm:block">
+            <p className="text-[11.5px] text-slate-500 hidden sm:block truncate">
               {subtitle}
             </p>
           )}
@@ -80,8 +86,9 @@ export function Header({
       {/* Right: Date + Quick Action Buttons */}
       <div className="flex items-center gap-1.5 sm:gap-2.5">
         {dateStr && (
-          <span className="text-xs font-mono font-semibold hidden xl:inline-block px-3 py-1.5 rounded-lg bg-slate-50 text-slate-600 border border-slate-200">
-            {dateStr}
+          <span className="text-xs font-mono font-bold hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs">
+            <Calendar className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+            <span>{dateStr}</span>
           </span>
         )}
 

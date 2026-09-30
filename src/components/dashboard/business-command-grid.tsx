@@ -181,6 +181,17 @@ function fmtDue(d?: string | Date | null) {
   }
 }
 
+function fmtCreated(d?: string | Date | null) {
+  if (!d) return null;
+  try {
+    const date = new Date(d);
+    if (isNaN(date.getTime())) return null;
+    return new Intl.DateTimeFormat("pt-PT", { day: "2-digit", month: "short" }).format(date);
+  } catch {
+    return null;
+  }
+}
+
 // ──────────────────────────────────────────────────────────
 // Sub-componente: QuickAdd inline por negocio
 // ──────────────────────────────────────────────────────────
@@ -637,7 +648,7 @@ export function BusinessCommandGrid({
                                     {pStyle.label}
                                   </span>
 
-                                  {due && !isDone && (
+                                  {due && !isDone ? (
                                     <span
                                       className={cn(
                                         "flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md",
@@ -651,7 +662,12 @@ export function BusinessCommandGrid({
                                       <Clock className="w-3 h-3" />
                                       <span>{due.text}</span>
                                     </span>
-                                  )}
+                                  ) : task.created_at ? (
+                                    <span className="flex items-center gap-1 text-[10px] font-medium text-slate-600 bg-slate-50 border border-slate-200 px-1.5 py-0.5 rounded-md">
+                                      <Calendar className="w-3 h-3 text-slate-500" />
+                                      <span>{fmtCreated(task.created_at)}</span>
+                                    </span>
+                                  ) : null}
                                 </div>
                               </div>
                             </div>

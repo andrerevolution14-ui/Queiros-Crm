@@ -7,7 +7,7 @@ import { Task } from "@/lib/types";
 import { PRIORITY_STYLES } from "@/lib/constants";
 import {
   Plus, CheckCircle2, Circle, Search, Trash2, Edit2,
-  Clock, AlertCircle, Layers, CheckSquare, Zap, Flame,
+  Clock, AlertCircle, Layers, CheckSquare, Zap, Flame, Calendar,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isTaskDueToday, isTaskOverdue, sortTasksByPriorityAndDueDate } from "@/lib/task-utils";
@@ -16,10 +16,26 @@ import { pt } from "date-fns/locale";
 
 function fmtDue(d?: string | Date | null) {
   if (!d) return null;
-  const date = new Date(d);
-  if (isTaskDueToday(date)) return { text: "Hoje", isToday: true, isOverdue: false };
-  if (isTomorrow(date)) return { text: "Amanhã", isToday: false, isOverdue: false };
-  return { text: format(date, "dd MMM", { locale: pt }), isToday: false, isOverdue: isTaskOverdue(date) };
+  try {
+    const date = new Date(d);
+    if (isNaN(date.getTime())) return null;
+    if (isTaskDueToday(date)) return { text: "Hoje", isToday: true, isOverdue: false };
+    if (isTomorrow(date)) return { text: "Amanhã", isToday: false, isOverdue: false };
+    return { text: format(date, "dd MMM", { locale: pt }), isToday: false, isOverdue: isTaskOverdue(date) };
+  } catch {
+    return null;
+  }
+}
+
+function fmtCreated(d?: string | Date | null) {
+  if (!d) return null;
+  try {
+    const date = new Date(d);
+    if (isNaN(date.getTime())) return null;
+    return new Intl.DateTimeFormat("pt-PT", { day: "2-digit", month: "short" }).format(date);
+  } catch {
+    return null;
+  }
 }
 
 export default function TasksPage() {
@@ -347,7 +363,7 @@ export default function TasksPage() {
                         {ps.label}
                       </span>
 
-                      {due && !isDone && (
+                      {due && !isDone ? (
                         <span
                           className={cn(
                             "flex items-center gap-1 text-[10.5px] font-bold px-2 py-0.5 rounded-md",
@@ -361,7 +377,12 @@ export default function TasksPage() {
                           {due.isOverdue ? <AlertCircle className="w-3 h-3 text-rose-600" /> : <Clock className="w-3 h-3 text-slate-500" />}
                           <span>{due.text}</span>
                         </span>
-                      )}
+                      ) : task.created_at ? (
+                        <span className="flex items-center gap-1 text-[10px] font-medium text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
+                          <Calendar className="w-3 h-3 text-slate-500" />
+                          <span>{fmtCreated(task.created_at)}</span>
+                        </span>
+                      ) : null}
 
                       <button
                         onClick={() => openEditTaskModal(task)}
