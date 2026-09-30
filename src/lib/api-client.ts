@@ -51,32 +51,41 @@ export const api = {
     events: Event[];
     notes: Note[];
   }> {
-    const res = await fetch(`/api/bootstrap?_t=${Date.now()}`, {
-      cache: "no-store",
-      headers: {
-        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
-        Pragma: "no-cache",
-      },
-    });
-    if (!res.ok) {
-      throw new Error(`Bootstrap failed: HTTP ${res.status}`);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const res = await fetch(`/api/bootstrap?_t=${Date.now()}`, {
+        cache: "no-store",
+        signal: controller.signal,
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+          Pragma: "no-cache",
+        },
+      });
+      clearTimeout(timer);
+      if (!res.ok) {
+        throw new Error(`Bootstrap failed: HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      return {
+        businesses:
+          Array.isArray(data.businesses) && data.businesses.length > 0
+            ? data.businesses
+            : PRECONFIGURED_BUSINESSES.map((b) => ({
+                id: b.id,
+                name: b.name,
+                description: b.description,
+                color_code: b.color_code,
+              })),
+        databaseLive: Boolean(data.databaseLive),
+        tasks: Array.isArray(data.tasks) ? data.tasks : [],
+        events: Array.isArray(data.events) ? data.events : [],
+        notes: Array.isArray(data.notes) ? data.notes : [],
+      };
+    } catch (err) {
+      clearTimeout(timer);
+      throw err;
     }
-    const data = await res.json();
-    return {
-      businesses:
-        Array.isArray(data.businesses) && data.businesses.length > 0
-          ? data.businesses
-          : PRECONFIGURED_BUSINESSES.map((b) => ({
-              id: b.id,
-              name: b.name,
-              description: b.description,
-              color_code: b.color_code,
-            })),
-      databaseLive: Boolean(data.databaseLive),
-      tasks: Array.isArray(data.tasks) ? data.tasks : [],
-      events: Array.isArray(data.events) ? data.events : [],
-      notes: Array.isArray(data.notes) ? data.notes : [],
-    };
   },
 
   // ── Negócios ───────────────────────────────────────────────

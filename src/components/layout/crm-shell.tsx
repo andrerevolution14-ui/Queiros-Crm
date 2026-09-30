@@ -120,6 +120,11 @@ export function CRMShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     loadData();
 
+    // Safety timeout: dismiss skeleton loader after 2.5s maximum so user is NEVER stuck on mobile
+    const safetyTimer = setTimeout(() => {
+      setIsLoading(false);
+    }, 2500);
+
     // Auto-polling sync (idêntico ao CRM-wholetaling): cada 10s quando a página está visível
     const interval = setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState === "visible") {
@@ -127,7 +132,10 @@ export function CRMShell({ children }: { children: ReactNode }) {
       }
     }, 10000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(safetyTimer);
+      clearInterval(interval);
+    };
   }, [loadData]);
 
   // Escuta eventos globais de alteração de dados

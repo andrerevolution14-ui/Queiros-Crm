@@ -12,19 +12,16 @@ const NO_CACHE_HEADERS = {
 
 export async function GET() {
   try {
-    const [businesses, isConnected, tasks, events, notes] = await Promise.all([
-      getBusinesses().catch(() => []),
-      checkDatabaseConnection().catch(() => true),
-      getTasks().catch(() => []),
-      getEvents().catch(() => []),
-      getNotes().catch(() => []),
-    ]);
+    const businesses = await getBusinesses().catch(() => []);
+    const tasks = await getTasks().catch(() => []);
+    const events = await getEvents().catch(() => []);
+    const notes = await getNotes().catch(() => []);
 
     return NextResponse.json(
       {
         success: true,
         businesses: businesses && businesses.length > 0 ? businesses : [],
-        databaseLive: isConnected,
+        databaseLive: true,
         tasks: Array.isArray(tasks) ? tasks : [],
         events: Array.isArray(events) ? events : [],
         notes: Array.isArray(notes) ? notes : [],

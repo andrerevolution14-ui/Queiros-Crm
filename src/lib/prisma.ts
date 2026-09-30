@@ -60,9 +60,6 @@ export async function withRetry<T>(
         console.warn(`Prisma retry ${i + 1}/${retries}:`, msg);
         if (i < retries - 1) {
           await new Promise((r) => setTimeout(r, delayMs * (i + 1)));
-          // Force reconnect
-          try { await prisma.$disconnect(); } catch {}
-          try { await prisma.$connect(); } catch {}
         }
         continue;
       }
