@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { CRMShell } from "@/components/layout/crm-shell";
+import { getBusinesses, getTasks, getEvents, getNotes } from "@/lib/db-service";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -27,18 +28,32 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const [businesses, tasks, events, notes] = await Promise.all([
+    getBusinesses().catch(() => []),
+    getTasks().catch(() => []),
+    getEvents().catch(() => []),
+    getNotes().catch(() => []),
+  ]);
+
   return (
     <html
       lang="pt"
       className={`${jakarta.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-[#f8fafc] text-[#0f172a] flex flex-col font-sans selection:bg-[#0d9488]/20 selection:text-[#0d9488]">
-        <CRMShell>{children}</CRMShell>
+        <CRMShell
+          initialBusinesses={businesses}
+          initialTasks={tasks}
+          initialEvents={events}
+          initialNotes={notes}
+        >
+          {children}
+        </CRMShell>
       </body>
     </html>
   );

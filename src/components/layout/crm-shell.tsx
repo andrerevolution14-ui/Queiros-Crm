@@ -59,13 +59,29 @@ const INITIAL_BUSINESSES: Business[] = PRECONFIGURED_BUSINESSES.map((b) => ({
   color_code: b.color_code,
 }));
 
-export function CRMShell({ children }: { children: ReactNode }) {
-  const [businesses, setBusinesses] = useState<Business[]>(INITIAL_BUSINESSES);
-  const [isDatabaseLive, setIsDatabaseLive] = useState(false);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [events, setEvents] = useState<Event[]>([]);
-  const [notes, setNotes] = useState<Note[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+interface CRMShellProps {
+  children: ReactNode;
+  initialBusinesses?: Business[];
+  initialTasks?: Task[];
+  initialEvents?: Event[];
+  initialNotes?: Note[];
+}
+
+export function CRMShell({
+  children,
+  initialBusinesses = INITIAL_BUSINESSES,
+  initialTasks = [],
+  initialEvents = [],
+  initialNotes = [],
+}: CRMShellProps) {
+  const [businesses, setBusinesses] = useState<Business[]>(
+    initialBusinesses && initialBusinesses.length > 0 ? initialBusinesses : INITIAL_BUSINESSES
+  );
+  const [isDatabaseLive, setIsDatabaseLive] = useState(true);
+  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [events, setEvents] = useState<Event[]>(initialEvents);
+  const [notes, setNotes] = useState<Note[]>(initialNotes);
+  const [isLoading, setIsLoading] = useState(initialTasks.length === 0);
 
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
