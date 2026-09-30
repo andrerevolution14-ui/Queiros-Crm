@@ -1,29 +1,25 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useCRM, ActiveTab } from "./crm-shell";
 import { LayoutDashboard, CheckSquare, Calendar, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const navItems = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/tasks", label: "Tarefas", icon: CheckSquare },
-  { href: "/calendar", label: "Agenda", icon: Calendar },
-  { href: "/notes", label: "Notas", icon: FileText },
+interface NavItem {
+  tab: ActiveTab;
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+}
+
+const navItems: NavItem[] = [
+  { tab: "dashboard", href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { tab: "tasks", href: "/tasks", label: "Tarefas", icon: CheckSquare },
+  { tab: "calendar", href: "/calendar", label: "Agenda", icon: Calendar },
+  { tab: "notes", href: "/notes", label: "Notas", icon: FileText },
 ];
 
 export function MobileTabBar() {
-  const pathname = usePathname();
-  const router = useRouter();
-
-  // Instant prefetch all primary views on mount so client router has 0ms latency
-  useEffect(() => {
-    router.prefetch("/");
-    router.prefetch("/tasks");
-    router.prefetch("/calendar");
-    router.prefetch("/notes");
-  }, [router]);
+  const { activeTab, setActiveTab } = useCRM();
 
   return (
     <nav
@@ -39,23 +35,16 @@ export function MobileTabBar() {
       }}
     >
       {navItems.map((item) => {
-        const isActive =
-          pathname === item.href ||
-          (item.href !== "/" && pathname.startsWith(item.href));
+        const isActive = activeTab === item.tab;
         const Icon = item.icon;
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            prefetch={true}
-            onClick={() => {
-              if (pathname !== item.href) {
-                router.push(item.href);
-              }
-            }}
+          <button
+            key={item.tab}
+            type="button"
+            onClick={() => setActiveTab(item.tab)}
             className={cn(
-              "flex flex-col items-center justify-center flex-1 h-full gap-0.5 transition-all duration-150 active:scale-95 select-none touch-manipulation cursor-pointer",
-              isActive ? "text-teal-700" : "text-slate-500 hover:text-slate-800"
+              "flex flex-col items-center justify-center flex-1 h-full gap-0.5 transition-all duration-100 active:scale-90 select-none touch-manipulation cursor-pointer",
+              isActive ? "text-teal-700 font-bold" : "text-slate-500 hover:text-slate-800"
             )}
           >
             <div
@@ -79,7 +68,7 @@ export function MobileTabBar() {
             >
               {item.label}
             </span>
-          </Link>
+          </button>
         );
       })}
     </nav>

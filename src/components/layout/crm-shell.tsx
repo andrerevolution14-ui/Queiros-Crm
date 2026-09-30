@@ -10,6 +10,8 @@ import { api } from "@/lib/api-client";
 import { PRECONFIGURED_BUSINESSES } from "@/lib/constants";
 import { MobileTabBar } from "./mobile-tab-bar";
 
+export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes";
+
 interface CRMContextType {
   businesses: Business[];
   isDatabaseLive: boolean;
@@ -17,6 +19,8 @@ interface CRMContextType {
   events: Event[];
   notes: Note[];
   isLoading: boolean;
+  activeTab: ActiveTab;
+  setActiveTab: (tab: ActiveTab) => void;
   refreshData: () => Promise<void>;
   saveTask: (data: {
     id?: string;
@@ -89,8 +93,33 @@ export function CRMShell({
   const [isOpenMobile, setIsOpenMobile] = useState(false);
   const [taskToEdit, setTaskToEdit] = useState<Task | null>(null);
   const [eventToEdit, setEventToEdit] = useState<Event | null>(null);
+  const [activeTab, setActiveTabState] = useState<ActiveTab>("dashboard");
   const [modalDefaultBizId, setModalDefaultBizId] = useState<string | undefined>();
   const [modalDefaultDate, setModalDefaultDate] = useState<string | undefined>();
+
+  const setActiveTab = useCallback((tab: ActiveTab) => {
+    setActiveTabState(tab);
+    if (typeof window !== "undefined") {
+      const url = tab === "dashboard" ? "/" : `/${tab}`;
+      if (window.location.pathname !== url) {
+        window.history.pushState(null, "", url);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      if (typeof window === "undefined") return;
+      const path = window.location.pathname;
+      if (path.startsWith("/tasks")) setActiveTabState("tasks");
+      else if (path.startsWith("/calendar")) setActiveTabState("calendar");
+      else if (path.startsWith("/notes")) setActiveTabState("notes");
+      else setActiveTabState("dashboard");
+    };
+    handlePopState();
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
   // ── Carrega todos os dados do servidor via Bootstrap Unificado ──
   const loadData = useCallback(async () => {
@@ -435,6 +464,8 @@ export function CRMShell({
         events,
         notes,
         isLoading,
+        activeTab,
+        setActiveTab,
         refreshData: loadData,
         saveTask: handleSaveTask,
         toggleTask,

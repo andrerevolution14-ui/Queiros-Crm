@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useCRM, ActiveTab } from "./crm-shell";
 import {
   LayoutDashboard, CheckSquare, Calendar, FileText,
   Building2, HardHat, Home, RefreshCw, Sun,
@@ -21,11 +21,11 @@ interface SidebarProps {
   onOpenCommandBar?: () => void;
 }
 
-const navItems = [
-  { label: "Dashboard", href: "/", icon: LayoutDashboard },
-  { label: "Tarefas", href: "/tasks", icon: CheckSquare },
-  { label: "Calendário", href: "/calendar", icon: Calendar },
-  { label: "Notas & Guiões", href: "/notes", icon: FileText },
+const navItems: { label: string; tab: ActiveTab; icon: typeof LayoutDashboard }[] = [
+  { label: "Dashboard", tab: "dashboard", icon: LayoutDashboard },
+  { label: "Tarefas", tab: "tasks", icon: CheckSquare },
+  { label: "Calendário", tab: "calendar", icon: Calendar },
+  { label: "Notas & Guiões", tab: "notes", icon: FileText },
 ];
 
 export function Sidebar({
@@ -37,14 +37,7 @@ export function Sidebar({
   onOpenCommandBar,
 }: SidebarProps) {
   const pathname = usePathname();
-  const router = useRouter();
-
-  useEffect(() => {
-    router.prefetch("/");
-    router.prefetch("/tasks");
-    router.prefetch("/calendar");
-    router.prefetch("/notes");
-  }, [router]);
+  const { activeTab, setActiveTab } = useCRM();
 
   return (
     <>
@@ -69,9 +62,16 @@ export function Sidebar({
       >
         {/* Brand Area with Prominent Centenario Logo */}
         <div className="h-24 px-5 flex items-center justify-between border-b border-[#e2e8f0] bg-white">
-          <Link href="/" onClick={onCloseMobile} className="flex-1 flex items-center justify-center overflow-hidden">
+          <button
+            type="button"
+            onClick={() => {
+              onCloseMobile();
+              setActiveTab("dashboard");
+            }}
+            className="flex-1 flex items-center justify-center overflow-hidden cursor-pointer touch-manipulation"
+          >
             <CentenarioLogo size="xl" />
-          </Link>
+          </button>
           <button
             type="button"
             onClick={onCloseMobile}
@@ -117,15 +117,18 @@ export function Sidebar({
             Menu Principal
           </div>
           {navItems.map((item) => {
-            const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+            const isActive = activeTab === item.tab;
             const Icon = item.icon;
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onCloseMobile}
+              <button
+                key={item.tab}
+                type="button"
+                onClick={() => {
+                  onCloseMobile();
+                  setActiveTab(item.tab);
+                }}
                 className={cn(
-                  "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] transition-all",
+                  "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] transition-all text-left cursor-pointer touch-manipulation",
                   isActive
                     ? "bg-slate-900 text-white font-extrabold shadow-sm"
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium"
@@ -133,7 +136,7 @@ export function Sidebar({
               >
                 <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-teal-400" : "text-slate-400")} />
                 <span>{item.label}</span>
-              </Link>
+              </button>
             );
           })}
         </nav>

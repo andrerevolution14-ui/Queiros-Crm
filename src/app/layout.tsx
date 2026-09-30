@@ -42,9 +42,10 @@ export default async function RootLayout({
   return (
     <html
       lang="pt"
+      suppressHydrationWarning
       className={`${jakarta.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#f8fafc] text-[#0f172a] flex flex-col font-sans selection:bg-[#0d9488]/20 selection:text-[#0d9488]">
+      <body suppressHydrationWarning className="min-h-full bg-[#f8fafc] text-[#0f172a] flex flex-col font-sans selection:bg-[#0d9488]/20 selection:text-[#0d9488]">
         <CRMShell
           initialBusinesses={businesses}
           initialTasks={tasks}
