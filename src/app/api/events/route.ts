@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getEvents, createEvent } from "@/lib/db-service";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export async function GET() {
   try {
     const events = await getEvents();

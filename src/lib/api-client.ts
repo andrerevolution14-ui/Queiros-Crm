@@ -14,8 +14,14 @@ async function apiFetch<T>(
   options: RequestInit = {}
 ): Promise<T> {
   const res = await fetch(url, {
+    cache: "no-store",
     ...options,
-    headers: { "Content-Type": "application/json", ...options.headers },
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-cache, no-store, must-revalidate",
+      Pragma: "no-cache",
+      ...options.headers,
+    },
   });
   if (!res.ok) {
     const text = await res.text();

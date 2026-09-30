@@ -241,27 +241,47 @@ export function NoteEditor({
           // Em desktop respeita o drawer; em mobile só aparece se mobileTab === "FOLDERS"
           "hidden md:flex",
           mobileTab === "FOLDERS" && "flex w-full md:w-60",
-          mobileTab !== "FOLDERS" && (isCategoryDrawerOpen ? "md:w-60" : "md:w-14")
+          mobileTab !== "FOLDERS" && (isCategoryDrawerOpen ? "md:w-60" : "md:w-14 items-center")
         )}
       >
-        <div className="p-3.5 flex items-center justify-between border-b border-slate-200">
-          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-800">
-            <Layers className="w-4 h-4 text-teal-600" />
-            <span>Frentes & Pastas</span>
-          </div>
+        {!isCategoryDrawerOpen ? (
+          <div className="flex flex-col items-center py-3 px-1 h-full w-full">
+            <button
+              type="button"
+              onClick={() => setIsCategoryDrawerOpen(true)}
+              className="p-2.5 rounded-xl bg-white hover:bg-slate-100 text-teal-600 hover:text-teal-700 border border-slate-200 shadow-xs transition-all cursor-pointer touch-manipulation hover:scale-105 active:scale-95"
+              title="Abrir Pastas & Categorias"
+            >
+              <PanelLeftOpen className="w-5 h-5 text-teal-600" />
+            </button>
 
-          <button
-            onClick={() => setIsCategoryDrawerOpen(!isCategoryDrawerOpen)}
-            className="p-1 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-colors hidden md:block cursor-pointer touch-manipulation"
-            title={isCategoryDrawerOpen ? "Recolher painel" : "Expandir painel"}
-          >
-            {isCategoryDrawerOpen ? (
-              <PanelLeftClose className="w-4 h-4" />
-            ) : (
-              <PanelLeftOpen className="w-4 h-4" />
-            )}
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setIsCategoryDrawerOpen(true)}
+              className="mt-6 cursor-pointer [writing-mode:vertical-rl] rotate-180 text-xs font-black uppercase tracking-wider text-slate-500 hover:text-teal-700 transition-colors py-2 flex items-center gap-2"
+              title="Abrir Pastas & Categorias"
+            >
+              <Layers className="w-3.5 h-3.5 text-teal-600 rotate-90" />
+              <span>Pastas</span>
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="p-3.5 flex items-center justify-between border-b border-slate-200">
+              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-800">
+                <Layers className="w-4 h-4 text-teal-600" />
+                <span>Frentes & Pastas</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsCategoryDrawerOpen(false)}
+                className="p-1 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-colors hidden md:block cursor-pointer touch-manipulation"
+                title="Recolher painel"
+              >
+                <PanelLeftClose className="w-4 h-4" />
+              </button>
+            </div>
 
         {/* Lista de Categorias Navegável */}
         <div className="p-2 space-y-1 flex-1 overflow-y-auto">
@@ -359,6 +379,8 @@ export function NoteEditor({
             );
           })}
         </div>
+        </>
+        )}
       </div>
 
       {/* ─── 2. Coluna Central: Lista de Notas ─── */}
@@ -372,6 +394,18 @@ export function NoteEditor({
       >
         <div className="p-3.5 space-y-2 border-b border-slate-200 bg-slate-50/50">
           <div className="flex items-center gap-2">
+            {!isCategoryDrawerOpen && (
+              <button
+                type="button"
+                onClick={() => setIsCategoryDrawerOpen(true)}
+                className="hidden md:flex items-center gap-1.5 px-2.5 h-8.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 text-xs font-bold transition-colors cursor-pointer shrink-0 shadow-2xs"
+                title="Abrir Pastas & Categorias"
+              >
+                <PanelLeftOpen className="w-4 h-4 text-teal-600" />
+                <span>Pastas</span>
+              </button>
+            )}
+
             <div className="relative flex-1">
               <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
               <input
@@ -514,6 +548,28 @@ export function NoteEditor({
         {/* Editor Toolbar */}
         <div className="p-3 flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/50 flex-wrap">
           <div className="flex items-center gap-1">
+            {/* Mobile Back button to Notes List */}
+            <button
+              type="button"
+              onClick={() => setMobileTab("LIST")}
+              className="md:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-black shadow-xs active:scale-95 transition-all cursor-pointer mr-1"
+              title="Voltar à Lista de Notas"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-teal-400" />
+              <span>Notas</span>
+            </button>
+
+            {!isCategoryDrawerOpen && (
+              <button
+                type="button"
+                onClick={() => setIsCategoryDrawerOpen(true)}
+                className="hidden md:flex p-1.5 rounded-lg hover:bg-white text-slate-500 hover:text-teal-700 transition-colors cursor-pointer mr-1"
+                title="Expandir Pastas"
+              >
+                <PanelLeftOpen className="w-4 h-4 text-teal-600" />
+              </button>
+            )}
+
             <button
               onClick={() => insertMarkdown("### ")}
               className="p-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"

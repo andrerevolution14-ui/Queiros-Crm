@@ -27,6 +27,7 @@ interface Props {
   tasks: Task[];
   notes?: Note[];
   events?: Event[];
+  isLoading?: boolean;
   onToggleTask: (task: Task) => void;
   onNewTask: (bizId: string) => void;
   onEditTask: (task: Task) => void;
@@ -264,6 +265,7 @@ export function BusinessCommandGrid({
   tasks,
   notes = [],
   events = [],
+  isLoading = false,
   onToggleTask,
   onNewTask,
   onEditTask,
@@ -274,7 +276,6 @@ export function BusinessCommandGrid({
   const { deleteNote } = useCRM();
   const [menuTaskId, setMenuTaskId] = useState<string | null>(null);
   const [selectedNotePreview, setSelectedNotePreview] = useState<Note | null>(null);
-  const [mobileLayout, setMobileLayout] = useState<"grid" | "list">("grid");
 
   // Open projects state
   const [openProjects, setOpenProjects] = useState<OpenProject[]>(INITIAL_OPEN_PROJECTS);
@@ -382,401 +383,8 @@ export function BusinessCommandGrid({
         )}
       </div>
 
-      {/* ─── COMMAND STRIP (RESPONSIVO PARA TELEMÓVEL E DESKTOP) ─── */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-4">
-        <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-blue-600 via-amber-500 via-purple-600 to-cyan-500 absolute top-0 left-0" />
-
-        <div className="flex items-center gap-3.5 pt-1">
-          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-sm shadow-md shrink-0">
-            HQ
-          </div>
-          <div>
-            <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-              Centro de Comando &amp; Frentes Estratégicas
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Supervisão direta das frentes e ecossistema Centenário
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap self-start md:self-auto">
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>{businesses.length} Frentes Ativas</span>
-          </div>
-          <div className={cn(
-            "flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold",
-            totalPendingTasks > 0
-              ? "bg-amber-50 border-amber-200 text-amber-900"
-              : "bg-emerald-50 border-emerald-200 text-emerald-900"
-          )}>
-            <span>{totalPendingTasks} {totalPendingTasks === 1 ? "Ação Pendente" : "Ações Pendentes"}</span>
-          </div>
-          {totalDoneTasks > 0 && (
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
-              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-              <span>{totalDoneTasks} Concluídas</span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* ─── HUB DE CRMS ESPECIALIZADOS (ACESSÍVEL NO TELEMÓVEL E DESKTOP) ─── */}
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-700/60 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-            <h3 className="text-xs sm:text-sm font-black tracking-wide uppercase text-slate-200">
-              Portais CRM Operacionais &amp; Gestão Externa
-            </h3>
-          </div>
-          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white/10 text-emerald-300 border border-white/10">
-            Acesso Rápido
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {/* CRM Wholetailing */}
-          <a
-            href={BUSINESS_EXTERNAL_CRM_LINKS["biz-wholetailing"]?.url || "https://crm-wholetaling.vercel.app/"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-teal-400/50 transition-all flex items-center justify-between group cursor-pointer"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-teal-500/20 border border-teal-400/30 text-teal-300 flex items-center justify-center shrink-0">
-                <RefreshCw className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-black text-white group-hover:text-teal-300 transition-colors">
-                    CRM Wholetailing
-                  </span>
-                  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-teal-500/30 text-teal-200">
-                    Trading
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-400 truncate">
-                  Gestão de leads, pipelines e contratos de transação rápida
-                </p>
-              </div>
-            </div>
-            <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-teal-300 transition-colors shrink-0 ml-2" />
-          </a>
-
-          {/* Portal Grupo Freitas */}
-          <a
-            href={BUSINESS_EXTERNAL_CRM_LINKS["biz-construcao"]?.url || "https://app.grupofreitasrenovacoes.pt/leads"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-blue-400/50 transition-all flex items-center justify-between group cursor-pointer"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-blue-500/20 border border-blue-400/30 text-blue-300 flex items-center justify-center shrink-0">
-                <HardHat className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-black text-white group-hover:text-blue-300 transition-colors">
-                    Portal Freitas Renovações
-                  </span>
-                  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-blue-500/30 text-blue-200">
-                    Obras &amp; Leads
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-400 truncate">
-                  Acompanhamento de orçamentos, obras em curso e clientes
-                </p>
-              </div>
-            </div>
-            <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-300 transition-colors shrink-0 ml-2" />
-          </a>
-        </div>
-      </div>
-
-      {/* ─── MOBILE VIEW TOGGLE ─── */}
-      <div className="flex sm:hidden items-center justify-between gap-1 p-1 bg-white rounded-xl border border-slate-200 shadow-sm">
-        <button
-          type="button"
-          onClick={() => setMobileLayout("grid")}
-          className={cn(
-            "flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all",
-            mobileLayout === "grid"
-              ? "bg-slate-900 text-white shadow-sm font-extrabold"
-              : "text-slate-600 hover:text-slate-900"
-          )}
-        >
-          Em Grade
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobileLayout("list")}
-          className={cn(
-            "flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all",
-            mobileLayout === "list"
-              ? "bg-slate-900 text-white shadow-sm font-extrabold"
-              : "text-slate-600 hover:text-slate-900"
-          )}
-        >
-          Em Lista
-        </button>
-      </div>
-
-      {/* ─── 1. MOBILE GRID VIEW ─── */}
-      {mobileLayout === "grid" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:hidden">
-          {businesses.map((biz) => {
-            const theme = BIZ_VISUAL_THEMES[biz.id] || DEFAULT_THEME;
-            const BizIcon = getIcon(biz.name);
-            const shortName = getShortName(biz.name);
-            const bizTasks = tasks.filter((t) => t.business_id === biz.id);
-            const pendingTasks = sortTasksByPriorityAndDueDate(bizTasks.filter((t) => t.status !== "DONE"));
-            const doneTasks = bizTasks.filter((t) => t.status === "DONE");
-            const topTasks = pendingTasks.slice(0, 3);
-            const externalCrm = BUSINESS_EXTERNAL_CRM_LINKS[biz.id];
-            const bizProjects = openProjects.filter((p) => p.businessId === biz.id);
-
-            return (
-              <div
-                key={biz.id}
-                className="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-col justify-between shadow-sm relative overflow-hidden"
-              >
-                <div className={cn("h-1.5 w-full absolute top-0 left-0 bg-gradient-to-r", theme.gradientBar)} />
-
-                <div className="space-y-2.5 pt-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border", theme.iconBg, theme.iconBorder, theme.iconText)}>
-                      <BizIcon className="w-4 h-4" />
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {externalCrm && (
-                        <a
-                          href={externalCrm.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={cn("px-2 py-1 text-[10px] font-mono font-bold border rounded-lg flex items-center gap-1", theme.badgeBg, theme.badgeBorder, theme.badgeText)}
-                        >
-                          <span>Abrir CRM</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
-                      <Link
-                        href={`/businesses/${biz.id}`}
-                        className="w-7 h-7 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center"
-                        title="Ver página da frente"
-                      >
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-
-                  <div>
-                    <Link
-                      href={`/businesses/${biz.id}`}
-                      className="font-black text-sm text-slate-900 hover:underline block truncate"
-                    >
-                      {shortName}
-                    </Link>
-                    <div className="flex items-center gap-2 mt-1">
-                      <span className={cn("inline-block text-[9.5px] font-black uppercase tracking-wider px-1.5 py-0.5 border border-l-2", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
-                        {theme.tag}
-                      </span>
-                      {bizProjects.length > 0 && (
-                        <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
-                          {bizProjects.length} {biz.id === "biz-construcao" ? "obras" : "deals"}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Pending Tasks */}
-                  <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] font-extrabold text-slate-500 uppercase tracking-wider">
-                        {pendingTasks.length} {pendingTasks.length === 1 ? "ação ativa" : "ações ativas"}
-                      </span>
-                    </div>
-
-                    {topTasks.length === 0 ? (
-                      <p className="text-[11px] text-slate-400 italic py-1">Sem ações pendentes</p>
-                    ) : (
-                      topTasks.map((t) => (
-                        <div key={t.id} className="flex items-center justify-between gap-1.5 p-1.5 rounded-lg bg-slate-50 border border-slate-100 text-xs">
-                          <div className="flex items-center gap-2 min-w-0 flex-1">
-                            <button
-                              type="button"
-                              onClick={() => onToggleTask(t)}
-                              className="text-slate-400 hover:text-emerald-600 shrink-0 p-0.5"
-                            >
-                              <Circle className="w-4 h-4" />
-                            </button>
-                            <span className="font-semibold text-slate-800 truncate">{t.title}</span>
-                          </div>
-                          <span className={cn("text-[9px] font-bold uppercase px-1 py-0.2 rounded shrink-0", PRIORITY_STYLES[t.priority].badge)}>
-                            {PRIORITY_STYLES[t.priority].label}
-                          </span>
-                        </div>
-                      ))
-                    )}
-                  </div>
-
-                  {/* Dedicated Completed Tasks Navigation */}
-                  {doneTasks.length > 0 && (
-                    <div className="pt-1">
-                      <Link
-                        href={`/businesses/${biz.id}?tab=completed`}
-                        className="w-full text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 px-2.5 py-1.5 rounded-xl border border-teal-200 flex items-center justify-between transition-colors"
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
-                          <span>{doneTasks.length} tarefa{doneTasks.length !== 1 ? "s" : ""} concluída{doneTasks.length !== 1 ? "s" : ""}</span>
-                        </span>
-                        <span className="text-teal-800 font-extrabold">Ver Lista →</span>
-                      </Link>
-                    </div>
-                  )}
-                </div>
-
-                <div className="pt-2.5 mt-2 border-t border-slate-100">
-                  <button
-                    type="button"
-                    onClick={() => onNewTask(biz.id)}
-                    className={cn("w-full py-2 px-2.5 rounded-xl text-white text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-sm active:opacity-75 touch-manipulation cursor-pointer", theme.buttonBg)}
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Nova Tarefa</span>
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* ─── 2. MOBILE LIST VIEW ─── */}
-      {mobileLayout === "list" && (
-        <div className="space-y-3 sm:hidden">
-          {businesses.map((biz) => {
-            const theme = BIZ_VISUAL_THEMES[biz.id] || DEFAULT_THEME;
-            const BizIcon = getIcon(biz.name);
-            const shortName = getShortName(biz.name);
-            const bizTasks = tasks.filter((t) => t.business_id === biz.id);
-            const pendingTasks = sortTasksByPriorityAndDueDate(bizTasks.filter((t) => t.status !== "DONE"));
-            const doneTasks = bizTasks.filter((t) => t.status === "DONE");
-            const externalCrm = BUSINESS_EXTERNAL_CRM_LINKS[biz.id];
-            const bizProjects = openProjects.filter((p) => p.businessId === biz.id);
-
-            return (
-              <div key={biz.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div className={cn("h-1.5 w-full bg-gradient-to-r", theme.gradientBar)} />
-
-                <div className="p-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border", theme.iconBg, theme.iconBorder, theme.iconText)}>
-                      <BizIcon className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <Link href={`/businesses/${biz.id}`} className="font-extrabold text-sm text-slate-900 block truncate">
-                        {shortName}
-                      </Link>
-                      <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className={cn("text-[9.5px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 border border-l-2 inline-block", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
-                          {theme.tag}
-                        </span>
-                        <span className="text-[11px] font-semibold text-slate-500">
-                          {pendingTasks.length} pendentes
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {externalCrm && (
-                      <a
-                        href={externalCrm.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={cn("h-8 px-2 text-xs font-mono font-bold border flex items-center gap-1 rounded-lg", theme.badgeBg, theme.badgeBorder, theme.badgeText)}
-                        title={externalCrm.label}
-                      >
-                        <span>CRM</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => onNewTask(biz.id)}
-                      className={cn("h-8 px-3 rounded-xl text-white text-xs font-bold shadow-sm active:opacity-75 touch-manipulation cursor-pointer", theme.buttonBg)}
-                    >
-                      + Tarefa
-                    </button>
-                  </div>
-                </div>
-
-                {/* Projects/Obras preview if any */}
-                {bizProjects.length > 0 && (
-                  <div className="px-3.5 py-2 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between text-xs">
-                    <span className="text-[10.5px] font-bold text-slate-600 uppercase">
-                      {biz.id === "biz-construcao" ? "Obras em Curso" : "Deals Ativos"}:
-                    </span>
-                    <span className="font-extrabold text-slate-800">
-                      {bizProjects.length} registado{bizProjects.length !== 1 ? "s" : ""}
-                    </span>
-                  </div>
-                )}
-
-                <div className="p-3 space-y-1.5">
-                  {pendingTasks.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic py-1">Tudo em dia nesta frente.</p>
-                  ) : (
-                    pendingTasks.map((t) => (
-                      <div key={t.id} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 border border-slate-100">
-                        <div className="flex items-center gap-2 min-w-0 flex-1">
-                          <button
-                            type="button"
-                            onClick={() => onToggleTask(t)}
-                            className="text-slate-400 hover:text-emerald-600 shrink-0 p-0.5"
-                          >
-                            <Circle className="w-4 h-4" />
-                          </button>
-                          <span className="text-xs font-semibold text-slate-800 truncate">{t.title}</span>
-                        </div>
-                        <span className={cn("text-[9px] font-bold uppercase px-1.5 py-0.5 rounded shrink-0", PRIORITY_STYLES[t.priority].badge)}>
-                          {PRIORITY_STYLES[t.priority].label}
-                        </span>
-                      </div>
-                    ))
-                  )}
-
-                  {/* Dedicated Completed Tasks Navigation */}
-                  {doneTasks.length > 0 && (
-                    <div className="pt-2">
-                      <Link
-                        href={`/businesses/${biz.id}?tab=completed`}
-                        className="w-full text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 px-3 py-2 rounded-xl border border-teal-200 flex items-center justify-between transition-colors"
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
-                          <span>Ver {doneTasks.length} concluída{doneTasks.length !== 1 ? "s" : ""}</span>
-                        </span>
-                        <span className="text-teal-800 font-extrabold">Abrir Lista →</span>
-                      </Link>
-                    </div>
-                  )}
-
-                  <div className="pt-2">
-                    <QuickAddBar bizId={biz.id} buttonBg={theme.buttonBg} />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* ─── 3. DESKTOP CARDS GRID ─── */}
-      <div className="hidden sm:grid sm:grid-cols-2 gap-5 sm:gap-6">
+      {/* ─── GRELHA UNIFICADA DE FRENTES & TAREFAS (1 COLUNA NO TELEMÓVEL, 2 NO DESKTOP) ─── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {businesses.map((biz) => {
           const theme = BIZ_VISUAL_THEMES[biz.id] || DEFAULT_THEME;
           const BizIcon = getIcon(biz.name);
@@ -965,7 +573,12 @@ export function BusinessCommandGrid({
                     )}
                   </div>
 
-                  {pendingTasks.length === 0 ? (
+                  {isLoading ? (
+                    <div className="space-y-2 py-2">
+                      <div className="h-10 rounded-xl bg-slate-100/90 animate-pulse" />
+                      <div className="h-10 rounded-xl bg-slate-100/70 animate-pulse" />
+                    </div>
+                  ) : pendingTasks.length === 0 ? (
                     <div className="py-6 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-1.5">
                       <p className="text-xs font-bold text-slate-700">Sem tarefas pendentes</p>
                       <p className="text-[11px] text-slate-400">Adiciona uma ação rápida em baixo.</p>

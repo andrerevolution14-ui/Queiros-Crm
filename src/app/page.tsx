@@ -13,6 +13,7 @@ export default function DashboardPage() {
     tasks,
     events,
     notes,
+    isLoading,
     toggleTask,
     deleteTask,
     openNewTaskModal,
@@ -44,6 +45,7 @@ export default function DashboardPage() {
             tasks={tasks}
             notes={notes}
             events={events}
+            isLoading={isLoading}
             onToggleTask={toggleTask}
             onNewTask={(bizId) => openNewTaskModal(bizId)}
             onEditTask={openEditTaskModal}

@@ -26,6 +26,7 @@ export default function TasksPage() {
   const {
     businesses,
     tasks,
+    isLoading,
     toggleTask,
     deleteTask,
     openNewTaskModal,
@@ -68,8 +69,8 @@ export default function TasksPage() {
       />
 
       <main className="p-3 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-4 sm:space-y-6">
-        {/* ─── Executive Metric KPI Cards (Clareza Total de Estados) ─── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* ─── Executive Metric KPI Cards (3 Blocos Claros) ─── */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           {/* Card 1: Tarefas Ativas / Pendentes */}
           <div className="p-4 rounded-2xl bg-white border border-amber-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
             <div className="h-1 w-full bg-gradient-to-r from-amber-500 to-orange-500 absolute top-0 left-0" />
@@ -80,7 +81,9 @@ export default function TasksPage() {
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-amber-900">{allPending.length}</span>
+              <span className="text-2xl sm:text-3xl font-black text-amber-900">
+                {isLoading ? "..." : allPending.length}
+              </span>
               <span className="text-xs font-semibold text-amber-700">pendências</span>
             </div>
           </div>
@@ -95,7 +98,9 @@ export default function TasksPage() {
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-rose-900">{allUrgent.length}</span>
+              <span className="text-2xl sm:text-3xl font-black text-rose-900">
+                {isLoading ? "..." : allUrgent.length}
+              </span>
               <span className="text-xs font-semibold text-rose-700">foco crítico</span>
             </div>
           </div>
@@ -110,23 +115,10 @@ export default function TasksPage() {
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-emerald-900">{allDone.length}</span>
+              <span className="text-2xl sm:text-3xl font-black text-emerald-900">
+                {isLoading ? "..." : allDone.length}
+              </span>
               <span className="text-xs font-semibold text-emerald-700">finalizadas</span>
-            </div>
-          </div>
-
-          {/* Card 4: Frentes de Negócio */}
-          <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
-            <div className="h-1 w-full bg-gradient-to-r from-slate-700 to-slate-900 absolute top-0 left-0" />
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Frentes Ativas</span>
-              <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
-                <Layers className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-slate-900">{businesses.length}</span>
-              <span className="text-xs font-semibold text-slate-400">operações</span>
             </div>
           </div>
         </div>
@@ -256,7 +248,19 @@ export default function TasksPage() {
           </div>
 
           {/* Task rows */}
-          {displayed.length === 0 ? (
+          {isLoading ? (
+            <div className="p-6 space-y-3">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-14 rounded-xl bg-slate-100/80 animate-pulse flex items-center px-4 gap-3">
+                  <div className="w-5 h-5 rounded-full bg-slate-200" />
+                  <div className="flex-1 space-y-1.5">
+                    <div className="h-3.5 bg-slate-200 rounded w-1/3" />
+                    <div className="h-2.5 bg-slate-200 rounded w-1/2" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : displayed.length === 0 ? (
             <div className="py-16 text-center text-xs text-slate-400 space-y-2">
               <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto opacity-70" />
               <p className="font-semibold text-slate-600 text-sm">
