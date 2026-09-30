@@ -78,19 +78,31 @@ export function CRMShell({ children }: { children: ReactNode }) {
   // ── Carrega todos os dados do servidor ────────────────────
   const loadData = useCallback(async () => {
     try {
-      const [bData, tData, eData, nData] = await Promise.all([
+      const results = await Promise.allSettled([
         api.getBusinesses(),
         api.getTasks(),
         api.getEvents(),
         api.getNotes(),
       ]);
-      if (bData.businesses && bData.businesses.length > 0) {
-        setBusinesses(bData.businesses);
+
+      const bResult = results[0].status === "fulfilled" ? results[0].value : null;
+      const tResult = results[1].status === "fulfilled" ? results[1].value : [];
+      const eResult = results[2].status === "fulfilled" ? results[2].value : [];
+      const nResult = results[3].status === "fulfilled" ? results[3].value : [];
+
+      if (bResult?.businesses && bResult.businesses.length > 0) {
+        setBusinesses(bResult.businesses);
+        setIsDatabaseLive(bResult.isLive);
       }
-      setIsDatabaseLive(bData.isLive);
-      if (Array.isArray(tData)) setTasks(tData);
-      if (Array.isArray(eData)) setEvents(eData);
-      if (Array.isArray(nData)) setNotes(nData);
+      if (Array.isArray(tResult)) {
+        setTasks(tResult);
+      }
+      if (Array.isArray(eResult)) {
+        setEvents(eResult);
+      }
+      if (Array.isArray(nResult)) {
+        setNotes(nResult);
+      }
     } catch (e) {
       console.error("Erro ao carregar dados no CRMShell:", e);
     } finally {
@@ -100,6 +112,11 @@ export function CRMShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadData();
+    // Warm-up retry: If initial serverless cold start took a moment, re-fetch once after 2s
+    const timer = setTimeout(() => {
+      loadData();
+    }, 2000);
+    return () => clearTimeout(timer);
   }, [loadData]);
 
   // Escuta eventos globais de alteração de dados

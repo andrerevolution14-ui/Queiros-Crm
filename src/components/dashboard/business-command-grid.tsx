@@ -287,9 +287,8 @@ export function BusinessCommandGrid({
   const totalPendingTasks = tasks.filter((t) => t.status !== "DONE").length;
   const totalDoneTasks = tasks.filter((t) => t.status === "DONE").length;
 
-  const todayEvents = (events || []).filter((e) => {
-    try { return isToday(new Date(e.date)); }
-    catch { return false; }
+  const upcomingEvents = [...(events || [])].sort((a, b) => {
+    return new Date(a.date).getTime() - new Date(b.date).getTime();
   });
 
   const handleCreateOpenProject = (bizId: string) => {
@@ -316,17 +315,17 @@ export function BusinessCommandGrid({
   return (
     <div className="space-y-4 sm:space-y-6">
 
-      {/* ─── MOBILE MINIMIZED AGENDA ─── */}
-      <div className="md:hidden luxury-card rounded-2xl p-3.5 sm:p-4 border border-slate-200 relative overflow-hidden bg-white shadow-sm">
+      {/* ─── MOBILE AGENDA & REUNIÕES (VISÍVEL EM TELEMÓVEL E TABLET) ─── */}
+      <div className="xl:hidden luxury-card rounded-2xl p-3.5 sm:p-4 border border-slate-200 relative overflow-hidden bg-white shadow-sm">
         <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-blue-600 to-indigo-600 absolute top-0 left-0" />
 
-        <div className="flex items-center justify-between gap-2 mb-2.5 pt-1">
+        <div className="flex items-center justify-between gap-2 mb-3 pt-1">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center shrink-0">
               <Calendar className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-[13px] font-black text-slate-900 leading-tight">Agenda &amp; Prazos</h2>
+              <h2 className="text-[13px] font-black text-slate-900 leading-tight">Reuniões &amp; Agenda</h2>
               <p className="text-[10.5px] text-slate-500 capitalize truncate">
                 {format(new Date(), "EEEE, d 'de' MMMM", { locale: pt })}
               </p>
@@ -339,46 +338,86 @@ export function BusinessCommandGrid({
                 type="button"
                 onClick={onAddEvent}
                 className="h-8 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm active:opacity-75 touch-manipulation cursor-pointer transition-all"
+                title="Agendar nova reunião ou visita"
               >
                 <Plus className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Evento</span>
+                <span>Reunião</span>
               </button>
             )}
+            <Link
+              href="/calendar"
+              className="h-8 px-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-600 flex items-center transition-colors"
+            >
+              Calendário
+            </Link>
           </div>
         </div>
 
-        {todayEvents.length > 0 ? (
-          <div className="space-y-1.5">
-            {todayEvents.slice(0, 3).map((evt) => (
-              <div
-                key={evt.id}
-                onClick={() => onEditEvent?.(evt)}
-                className="p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 active:bg-slate-100 cursor-pointer transition-colors touch-manipulation"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.5 bg-white text-slate-700 border border-slate-200 shrink-0">
-                    {evt.start_time || "Hoje"}
-                  </span>
-                  <span className="text-xs font-semibold text-slate-900 truncate">{evt.title}</span>
+        {upcomingEvents.length > 0 ? (
+          <div className="space-y-2">
+            {upcomingEvents.slice(0, 5).map((evt) => {
+              const eventDate = new Date(evt.date);
+              const isEvtToday = isToday(eventDate);
+              const isEvtTomorrow = isTomorrow(eventDate);
+              const dateBadge = isEvtToday ? "Hoje" : isEvtTomorrow ? "Amanhã" : format(eventDate, "d MMM", { locale: pt });
+              const timeBadge = evt.start_time ? evt.start_time : null;
+
+              return (
+                <div
+                  key={evt.id}
+                  onClick={() => onEditEvent?.(evt)}
+                  className="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-between gap-2.5 cursor-pointer transition-colors active:scale-98"
+                  title="Clica para ver ou editar reunião"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div className="flex flex-col items-center justify-center px-2 py-1 rounded-lg bg-white border border-slate-200 shrink-0 min-w-[54px] shadow-2xs">
+                      <span className={cn(
+                        "text-[10px] font-black uppercase tracking-wider",
+                        isEvtToday ? "text-rose-600" : isEvtTomorrow ? "text-amber-600" : "text-teal-700"
+                      )}>
+                        {dateBadge}
+                      </span>
+                      {timeBadge && (
+                        <span className="text-[10px] font-mono font-bold text-slate-600">
+                          {timeBadge}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <span className="text-xs font-bold text-slate-900 truncate block">
+                        {evt.title}
+                      </span>
+                      <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                        <span className="text-[10px] text-slate-500 font-medium">
+                          {evt.type === "SITE_VISIT" ? "Visita" : evt.type === "MEETING" ? "Reunião" : evt.type === "CALL" ? "Chamada" : "Evento"}
+                        </span>
+                        {evt.business && (
+                          <>
+                            <span className="text-slate-300">·</span>
+                            <span className="text-[10px] font-semibold text-slate-700 truncate">
+                              {evt.business.name.split("—")[0].trim()}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 </div>
-                <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              </div>
-            ))}
-            {todayEvents.length > 3 && (
-              <p className="text-[10.5px] text-center text-slate-400 font-medium">
-                +{todayEvents.length - 3} mais hoje
+              );
+            })}
+            {upcomingEvents.length > 5 && (
+              <p className="text-[10.5px] text-center text-slate-400 font-medium pt-1">
+                +{upcomingEvents.length - 5} mais no calendário
               </p>
             )}
           </div>
         ) : (
-          <div className="py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-slate-600 truncate">Dia livre para foco total</p>
-            <Link
-              href="/calendar"
-              className="text-[11px] font-bold text-teal-700 hover:underline shrink-0"
-            >
-              Calendario
-            </Link>
+          <div className="py-4 px-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-1">
+            <p className="text-xs font-bold text-slate-700">Sem reuniões ou visitas agendadas</p>
+            <p className="text-[11px] text-slate-400">Clica em "+ Reunião" acima para agendar compromissos.</p>
           </div>
         )}
       </div>
@@ -402,49 +441,52 @@ export function BusinessCommandGrid({
               <div className={cn("h-1.5 w-full bg-gradient-to-r", theme.gradientBar)} />
 
               {/* Card Header */}
-              <div className="p-4 sm:p-5 border-b border-slate-100 space-y-3.5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border shadow-sm", theme.iconBg, theme.iconBorder, theme.iconText)}>
+              <div className="p-3.5 sm:p-5 border-b border-slate-100">
+                <div className="flex items-center justify-between gap-2 sm:gap-3">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div className={cn("w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border shadow-sm", theme.iconBg, theme.iconBorder, theme.iconText)}>
                       <BizIcon className="w-5 h-5" />
                     </div>
 
                     <div className="min-w-0">
                       <Link
                         href={`/businesses/${biz.id}`}
-                        className="text-[15px] font-black text-slate-900 hover:underline transition-colors truncate block"
+                        className="text-sm sm:text-[15px] font-black text-slate-900 hover:underline transition-colors truncate block"
                       >
                         {biz.name}
                       </Link>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className={cn("text-[10px] font-black uppercase tracking-wider px-2 py-0.5 border border-l-2", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span className={cn("text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.2 border border-l-2", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
                           {theme.tag}
                         </span>
-                        <span className="text-[11.5px] font-medium text-slate-500 truncate">
-                          {pendingTasks.length} {pendingTasks.length === 1 ? "ação pendente" : "ações pendentes"}
+                        <span className="text-[11px] font-medium text-slate-500 truncate">
+                          {pendingTasks.length} {pendingTasks.length === 1 ? "ação" : "ações"}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     {externalCrm && (
                       <a
                         href={externalCrm.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={cn("h-8 px-2.5 text-xs font-mono font-bold border flex items-center gap-1.5 shadow-sm rounded-lg", theme.badgeBg, theme.badgeBorder, theme.badgeText)}
+                        className={cn(
+                          "h-8 w-8 sm:w-auto sm:px-2.5 text-xs font-mono font-bold border flex items-center justify-center gap-1.5 shadow-2xs rounded-xl transition-all",
+                          theme.badgeBg, theme.badgeBorder, theme.badgeText
+                        )}
                         title={externalCrm.label}
                       >
-                        <span>Abrir CRM</span>
-                        <ExternalLink className="w-3 h-3" />
+                        <span className="hidden sm:inline">CRM</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     )}
 
                     <button
                       type="button"
                       onClick={() => onNewTask(biz.id)}
-                      className={cn("h-8 px-3 rounded-xl text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:opacity-75 touch-manipulation cursor-pointer", theme.buttonBg)}
+                      className={cn("h-8 px-2.5 sm:px-3 rounded-xl text-white text-xs font-bold flex items-center gap-1 shadow-2xs active:opacity-75 touch-manipulation cursor-pointer", theme.buttonBg)}
                       title="Nova Tarefa"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -453,106 +495,17 @@ export function BusinessCommandGrid({
 
                     <Link
                       href={`/businesses/${biz.id}`}
-                      className="h-8 w-8 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-800 hover:bg-slate-50 flex items-center justify-center transition-colors"
+                      className="h-8 w-8 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-800 hover:bg-slate-50 flex items-center justify-center transition-colors shrink-0"
                       title="Ver página completa"
                     >
                       <ArrowUpRight className="w-4 h-4" />
                     </Link>
                   </div>
                 </div>
-
-                {/* Projetos & Oportunidades */}
-                <div className="rounded-xl border border-slate-100 bg-slate-50 p-2.5 space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <FolderGit2 className={cn("w-3.5 h-3.5", theme.iconText)} />
-                      <span className="font-bold text-slate-700 text-[11px] uppercase tracking-wider">
-                        {biz.id === "biz-construcao" ? "Obras em Curso" : "Oportunidades"}
-                      </span>
-                      <span className={cn("text-[10px] font-bold px-1.5 rounded-full border", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
-                        {bizProjects.length}
-                      </span>
-                    </div>
-
-                    <button
-                      onClick={() => setNewProjectBizId(newProjectBizId === biz.id ? null : biz.id)}
-                      className="text-[11px] font-bold text-slate-600 hover:text-slate-900 hover:underline"
-                    >
-                      {newProjectBizId === biz.id ? "Cancelar" : "+ Adicionar"}
-                    </button>
-                  </div>
-
-                  {newProjectBizId === biz.id && (
-                    <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-2 mt-2 animate-in shadow-sm">
-                      <input
-                        type="text"
-                        placeholder={biz.id === "biz-construcao" ? "Nome da Obra..." : "Nome do Deal..."}
-                        value={newProjectName}
-                        onChange={(e) => setNewProjectName(e.target.value)}
-                        className="w-full h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-800"
-                      />
-                      <div className="grid grid-cols-2 gap-2">
-                        <input
-                          type="text"
-                          placeholder="Fase (ex: Licenciamento)"
-                          value={newProjectStatus}
-                          onChange={(e) => setNewProjectStatus(e.target.value)}
-                          className="h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-800"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Valor (opcional)"
-                          value={newProjectValue}
-                          onChange={(e) => setNewProjectValue(e.target.value)}
-                          className="h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-800"
-                        />
-                      </div>
-                      <div className="flex justify-end gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => setNewProjectBizId(null)}
-                          className="h-7 px-2.5 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100"
-                        >
-                          Cancelar
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleCreateOpenProject(biz.id)}
-                          className={cn("h-7 px-3 rounded-lg text-xs font-bold text-white shadow-sm", theme.buttonBg)}
-                        >
-                          Guardar
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {bizProjects.length > 0 && (
-                    <div className="space-y-1 pt-1">
-                      {bizProjects.map((p) => (
-                        <div
-                          key={p.id}
-                          className="p-2 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-2 shadow-sm"
-                        >
-                          <div className="min-w-0 flex items-center gap-2">
-                            <span className="text-xs font-bold text-slate-900 truncate">{p.name}</span>
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-50 text-slate-600 border border-slate-200">
-                              {p.status}
-                            </span>
-                          </div>
-                          {p.estimatedValue && (
-                            <span className="text-[11px] font-extrabold text-slate-800 shrink-0">
-                              {p.estimatedValue}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
               </div>
 
-              {/* Tarefas Section - Apenas tarefas pendentes, separação total das concluídas */}
-              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+              {/* Card Body - TAREFAS EM PRIMEIRO LUGAR (Ação Imediata) */}
+              <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-[11px] font-black text-slate-900 uppercase tracking-wider">
@@ -584,7 +537,7 @@ export function BusinessCommandGrid({
                       <p className="text-[11px] text-slate-400">Adiciona uma ação rápida em baixo.</p>
                     </div>
                   ) : (
-                    <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                    <div className="space-y-2 max-h-64 overflow-y-auto pr-0.5">
                       {pendingTasks.map((task) => {
                         const isDone = task.status === "DONE";
                         const pStyle = PRIORITY_STYLES[task.priority];
@@ -594,87 +547,93 @@ export function BusinessCommandGrid({
                           <div
                             key={task.id}
                             className={cn(
-                              "group/t flex items-center gap-2.5 p-2.5 rounded-xl border transition-all cursor-default",
+                              "group/t p-2.5 rounded-xl border transition-all cursor-default",
                               isDone
                                 ? "bg-slate-50 border-slate-100 opacity-60"
-                                : "bg-white border-slate-200 hover:border-slate-300 shadow-sm"
+                                : "bg-white border-slate-200 hover:border-slate-300 shadow-2xs"
                             )}
                           >
-                            <button
-                              type="button"
-                              onClick={() => onToggleTask(task)}
-                              className="shrink-0 transition-opacity active:opacity-60 text-slate-400 hover:text-slate-800 touch-manipulation cursor-pointer p-0.5"
-                              title={isDone ? "Marcar como a fazer" : "Marcar como feita"}
-                            >
-                              {isDone ? (
-                                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                              ) : (
-                                <Circle className="w-5 h-5" />
-                              )}
-                            </button>
-
-                            <div className="min-w-0 flex-1">
-                              <span
-                                className={cn(
-                                  "text-[13px] font-bold text-slate-900 block leading-snug",
-                                  isDone && "line-through text-slate-400 font-normal"
-                                )}
+                            <div className="flex items-start gap-2.5">
+                              <button
+                                type="button"
+                                onClick={() => onToggleTask(task)}
+                                className="mt-0.5 shrink-0 transition-opacity active:opacity-60 text-slate-400 hover:text-slate-800 touch-manipulation cursor-pointer p-0.5"
+                                title={isDone ? "Marcar como a fazer" : "Marcar como feita"}
                               >
-                                {task.title}
-                              </span>
-                              {task.description && !isDone && (
-                                <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
-                                  {task.description}
-                                </p>
-                              )}
-                            </div>
-
-                            <div className="flex items-center gap-2 shrink-0">
-                              <span className={cn("px-2 py-0.5 text-[10px] font-bold uppercase", pStyle.badge)}>
-                                {pStyle.label}
-                              </span>
-
-                              {due && !isDone && (
-                                <span
-                                  className={cn(
-                                    "flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5",
-                                    due.isOverdue
-                                      ? "bg-red-50 text-red-700 border border-red-200"
-                                      : due.isToday
-                                      ? "bg-amber-50 text-amber-800 border border-amber-200 font-bold"
-                                      : "bg-slate-50 text-slate-600 border border-slate-200"
-                                  )}
-                                >
-                                  <Clock className="w-3 h-3" />
-                                  <span>{due.text}</span>
-                                </span>
-                              )}
-
-                              <div className="relative">
-                                <button
-                                  onClick={() => setMenuTaskId(menuTaskId === task.id ? null : task.id)}
-                                  className="p-1 rounded-lg opacity-0 group-hover/t:opacity-100 transition-opacity hover:bg-slate-100 text-slate-400 touch-manipulation cursor-pointer"
-                                >
-                                  <MoreHorizontal className="w-3.5 h-3.5" />
-                                </button>
-                                {menuTaskId === task.id && (
-                                  <div className="absolute right-0 top-7 z-30 w-32 rounded-xl bg-white border border-slate-200 py-1 shadow-xl">
-                                    <button
-                                      onClick={() => { setMenuTaskId(null); onEditTask(task); }}
-                                      className="w-full px-3 py-1.5 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2"
-                                    >
-                                      <Edit2 className="w-3.5 h-3.5 text-slate-500" />
-                                      <span>Editar</span>
-                                    </button>
-                                    <button
-                                      onClick={() => { setMenuTaskId(null); onDeleteTask(task.id); }}
-                                      className="w-full px-3 py-1.5 text-left text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-2"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5" />
-                                      <span>Eliminar</span>
-                                    </button>
-                                  </div>
+                                {isDone ? (
+                                  <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                                ) : (
+                                  <Circle className="w-5 h-5" />
                                 )}
+                              </button>
+
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-start justify-between gap-1.5">
+                                  <span
+                                    className={cn(
+                                      "text-[13px] font-bold text-slate-900 block leading-snug break-words",
+                                      isDone && "line-through text-slate-400 font-normal"
+                                    )}
+                                  >
+                                    {task.title}
+                                  </span>
+
+                                  <div className="relative shrink-0">
+                                    <button
+                                      onClick={() => setMenuTaskId(menuTaskId === task.id ? null : task.id)}
+                                      className="p-1 rounded-lg opacity-80 sm:opacity-0 sm:group-hover/t:opacity-100 transition-opacity hover:bg-slate-100 text-slate-400 touch-manipulation cursor-pointer"
+                                      title="Opções da tarefa"
+                                    >
+                                      <MoreHorizontal className="w-3.5 h-3.5" />
+                                    </button>
+                                    {menuTaskId === task.id && (
+                                      <div className="absolute right-0 top-7 z-30 w-32 rounded-xl bg-white border border-slate-200 py-1 shadow-xl">
+                                        <button
+                                          onClick={() => { setMenuTaskId(null); onEditTask(task); }}
+                                          className="w-full px-3 py-1.5 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                                        >
+                                          <Edit2 className="w-3.5 h-3.5 text-slate-500" />
+                                          <span>Editar</span>
+                                        </button>
+                                        <button
+                                          onClick={() => { setMenuTaskId(null); onDeleteTask(task.id); }}
+                                          className="w-full px-3 py-1.5 text-left text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-2"
+                                        >
+                                          <Trash2 className="w-3.5 h-3.5" />
+                                          <span>Eliminar</span>
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {task.description && !isDone && (
+                                  <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5 leading-relaxed">
+                                    {task.description}
+                                  </p>
+                                )}
+
+                                <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
+                                  <span className={cn("px-1.5 py-0.5 text-[9.5px] font-bold uppercase rounded-md", pStyle.badge)}>
+                                    {pStyle.label}
+                                  </span>
+
+                                  {due && !isDone && (
+                                    <span
+                                      className={cn(
+                                        "flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md",
+                                        due.isOverdue
+                                          ? "bg-red-50 text-red-700 border border-red-200"
+                                          : due.isToday
+                                          ? "bg-amber-50 text-amber-800 border border-amber-200 font-bold"
+                                          : "bg-slate-50 text-slate-600 border border-slate-200"
+                                      )}
+                                    >
+                                      <Clock className="w-3 h-3" />
+                                      <span>{due.text}</span>
+                                    </span>
+                                  )}
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -685,9 +644,107 @@ export function BusinessCommandGrid({
                 </div>
 
                 {/* Quick Add Bar */}
-                <div className="mt-4 pt-3.5 border-t border-slate-100">
+                <div className="mt-3 pt-3 border-t border-slate-100">
                   <QuickAddBar bizId={biz.id} buttonBg={theme.buttonBg} />
                 </div>
+
+                {/* Projetos & Oportunidades - Bloco Recolhível Discreto na Base */}
+                <details className="group/deals rounded-xl border border-slate-100 bg-slate-50/80 overflow-hidden mt-3">
+                  <summary className="p-2.5 flex items-center justify-between text-xs cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden hover:bg-slate-100/70 transition-colors">
+                    <div className="flex items-center gap-2">
+                      <FolderGit2 className={cn("w-3.5 h-3.5", theme.iconText)} />
+                      <span className="font-bold text-slate-700 text-[11px] uppercase tracking-wider">
+                        {biz.id === "biz-construcao" ? "Obras em Curso" : "Oportunidades & Deals"}
+                      </span>
+                      <span className={cn("text-[10px] font-bold px-1.5 rounded-full border", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
+                        {bizProjects.length}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-bold text-slate-400 group-open/deals:rotate-90 transition-transform">
+                      ▶
+                    </span>
+                  </summary>
+
+                  <div className="p-2.5 pt-1 space-y-2 border-t border-slate-100">
+                    <div className="flex justify-end pt-1">
+                      <button
+                        onClick={() => setNewProjectBizId(newProjectBizId === biz.id ? null : biz.id)}
+                        className="text-[11px] font-bold text-slate-600 hover:text-slate-900 hover:underline"
+                      >
+                        {newProjectBizId === biz.id ? "Cancelar" : "+ Adicionar"}
+                      </button>
+                    </div>
+
+                    {newProjectBizId === biz.id && (
+                      <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-2 animate-in shadow-sm">
+                        <input
+                          type="text"
+                          placeholder={biz.id === "biz-construcao" ? "Nome da Obra..." : "Nome do Deal..."}
+                          value={newProjectName}
+                          onChange={(e) => setNewProjectName(e.target.value)}
+                          className="w-full h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-800"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            placeholder="Fase (ex: Licenciamento)"
+                            value={newProjectStatus}
+                            onChange={(e) => setNewProjectStatus(e.target.value)}
+                            className="h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-800"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Valor (opcional)"
+                            value={newProjectValue}
+                            onChange={(e) => setNewProjectValue(e.target.value)}
+                            className="h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-800"
+                          />
+                        </div>
+                        <div className="flex justify-end gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setNewProjectBizId(null)}
+                            className="h-7 px-2.5 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100"
+                          >
+                            Cancelar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCreateOpenProject(biz.id)}
+                            className={cn("h-7 px-3 rounded-lg text-xs font-bold text-white shadow-sm", theme.buttonBg)}
+                          >
+                            Guardar
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {bizProjects.length > 0 ? (
+                      <div className="space-y-1 pt-1">
+                        {bizProjects.map((p) => (
+                          <div
+                            key={p.id}
+                            className="p-2 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-2 shadow-sm"
+                          >
+                            <div className="min-w-0 flex items-center gap-2">
+                              <span className="text-xs font-bold text-slate-900 truncate">{p.name}</span>
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-50 text-slate-600 border border-slate-200">
+                                {p.status}
+                              </span>
+                            </div>
+                            {p.estimatedValue && (
+                              <span className="text-[11px] font-extrabold text-slate-800 shrink-0">
+                                {p.estimatedValue}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-slate-400 py-1 text-center">Sem itens adicionados.</p>
+                    )}
+                  </div>
+                </details>
               </div>
             </div>
           );

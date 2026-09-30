@@ -13,20 +13,30 @@ async function apiFetch<T>(
   url: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const res = await fetch(url, {
+  const isGet = !options.method || options.method.toUpperCase() === "GET";
+  // Cache busting query param for GET requests to guarantee fresh mobile network fetches
+  const separator = url.includes("?") ? "&" : "?";
+  const finalUrl = isGet ? `${url}${separator}_t=${Date.now()}` : url;
+
+  const headers: Record<string, string> = {
+    ...(options.headers as Record<string, string>),
+  };
+  if (!isGet && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  const res = await fetch(finalUrl, {
     cache: "no-store",
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      "Cache-Control": "no-cache, no-store, must-revalidate",
-      Pragma: "no-cache",
-      ...options.headers,
-    },
+    headers,
   });
+
   if (!res.ok) {
     const text = await res.text();
+    console.error(`[API ERROR] ${url} -> ${res.status}:`, text);
     throw new Error(`API ${url} → ${res.status}: ${text}`);
   }
+
   const json: ApiResponse<T> = await res.json();
   if (!json.success) throw new Error(json.error || "API error");
   return json.data as T;
