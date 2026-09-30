@@ -290,7 +290,7 @@ export function BusinessCommandGrid({
   onAddEvent,
   onEditEvent,
 }: Props) {
-  const { deleteNote, currentDateStr } = useCRM();
+  const { deleteNote, currentDateStr, openBusiness } = useCRM();
   const [mounted, setMounted] = useState(false);
   const [menuTaskId, setMenuTaskId] = useState<string | null>(null);
   const [selectedNotePreview, setSelectedNotePreview] = useState<Note | null>(null);
@@ -472,17 +472,23 @@ export function BusinessCommandGrid({
               <div className="p-3.5 sm:p-5 border-b border-slate-100">
                 <div className="flex items-center justify-between gap-2 sm:gap-3">
                   <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                    <div className={cn("w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border shadow-sm", theme.iconBg, theme.iconBorder, theme.iconText)}>
+                    <button
+                      type="button"
+                      onClick={() => openBusiness(biz.id)}
+                      className={cn("w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border shadow-sm cursor-pointer touch-manipulation", theme.iconBg, theme.iconBorder, theme.iconText)}
+                      title={`Abrir ${biz.name}`}
+                    >
                       <BizIcon className="w-5 h-5" />
-                    </div>
+                    </button>
 
                     <div className="min-w-0">
-                      <Link
-                        href={`/businesses/${biz.id}`}
-                        className="text-sm sm:text-[15px] font-black text-slate-900 hover:underline transition-colors truncate block"
+                      <button
+                        type="button"
+                        onClick={() => openBusiness(biz.id)}
+                        className="text-sm sm:text-[15px] font-black text-slate-900 hover:underline transition-colors truncate block text-left cursor-pointer touch-manipulation"
                       >
                         {biz.name}
-                      </Link>
+                      </button>
                       <div className="flex items-center gap-2 mt-0.5">
                         <span className={cn("text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.2 border border-l-2", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
                           {theme.tag}
@@ -521,13 +527,14 @@ export function BusinessCommandGrid({
                       <span>Tarefa</span>
                     </button>
 
-                    <Link
-                      href={`/businesses/${biz.id}`}
-                      className="h-8 w-8 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-800 hover:bg-slate-50 flex items-center justify-center transition-colors shrink-0"
+                    <button
+                      type="button"
+                      onClick={() => openBusiness(biz.id)}
+                      className="h-8 w-8 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-800 hover:bg-slate-50 flex items-center justify-center transition-colors shrink-0 cursor-pointer touch-manipulation"
                       title="Ver página completa"
                     >
                       <ArrowUpRight className="w-4 h-4" />
-                    </Link>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -542,15 +549,28 @@ export function BusinessCommandGrid({
                         : "Tarefas em Dia"}
                     </span>
                     {doneTasks.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setShowCompletedBiz((prev) => ({ ...prev, [biz.id]: !prev[biz.id] }))}
-                        className="text-xs font-bold text-teal-700 hover:text-teal-800 flex items-center gap-1 bg-teal-50 hover:bg-teal-100/80 px-2.5 py-1.5 rounded-lg border border-teal-200 transition-colors touch-manipulation cursor-pointer"
-                        title={showCompletedBiz[biz.id] ? "Ocultar tarefas concluídas" : "Ver tarefas concluídas"}
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
-                        <span>{showCompletedBiz[biz.id] ? "Ocultar" : "Ver"} Concluídas ({doneTasks.length})</span>
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setShowCompletedBiz((prev) => ({ ...prev, [biz.id]: !prev[biz.id] }))}
+                          className="text-xs font-bold text-teal-700 hover:text-teal-800 flex items-center gap-1 bg-teal-50 hover:bg-teal-100/80 px-2.5 py-1.5 rounded-lg border border-teal-200 transition-colors touch-manipulation cursor-pointer"
+                          title={showCompletedBiz[biz.id] ? "Ocultar tarefas concluídas" : "Ver tarefas concluídas"}
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
+                          <span>{showCompletedBiz[biz.id] ? "Ocultar" : "Ver"} Concluídas ({doneTasks.length})</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            doneTasks.forEach((t) => onDeleteTask(t.id));
+                          }}
+                          className="text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100/80 px-2 py-1.5 rounded-lg border border-rose-200 transition-colors touch-manipulation cursor-pointer flex items-center gap-1"
+                          title="Eliminar todas as tarefas concluídas desta frente"
+                        >
+                          <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                          <span className="hidden sm:inline">Limpar</span>
+                        </button>
+                      </div>
                     )}
                   </div>
 
@@ -684,13 +704,12 @@ export function BusinessCommandGrid({
                         <button
                           type="button"
                           onClick={() => {
-                            if (confirm(`Eliminar definitivamente todas as ${doneTasks.length} tarefas concluídas desta frente?`)) {
-                              doneTasks.forEach((t) => onDeleteTask(t.id));
-                            }
+                            doneTasks.forEach((t) => onDeleteTask(t.id));
                           }}
-                          className="text-[11px] font-bold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer touch-manipulation"
+                          className="text-[11px] font-bold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer touch-manipulation flex items-center gap-1"
                         >
-                          Limpar Todas
+                          <Trash2 className="w-3 h-3 text-rose-500" />
+                          <span>Limpar Todas</span>
                         </button>
                       </div>
 
@@ -710,7 +729,7 @@ export function BusinessCommandGrid({
                             </button>
                             <span
                               onClick={() => onToggleTask(t)}
-                              className="text-xs text-slate-400 line-through flex-1 truncate cursor-pointer"
+                              className="text-xs text-slate-400 line-through flex-1 truncate cursor-pointer select-none py-1"
                               title="Clica para reabrir tarefa"
                             >
                               {t.title}
@@ -718,10 +737,10 @@ export function BusinessCommandGrid({
                             <button
                               type="button"
                               onClick={() => onDeleteTask(t.id)}
-                              className="p-1.5 text-slate-300 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer touch-manipulation shrink-0"
+                              className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer touch-manipulation shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center"
                               title="Eliminar definitivamente"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
                         ))}

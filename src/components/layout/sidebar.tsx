@@ -37,7 +37,7 @@ export function Sidebar({
   onOpenCommandBar,
 }: SidebarProps) {
   const pathname = usePathname();
-  const { activeTab, setActiveTab } = useCRM();
+  const { activeTab, setActiveTab, openBusiness, selectedBizId } = useCRM();
 
   return (
     <>
@@ -148,19 +148,22 @@ export function Sidebar({
           </div>
           <div className="space-y-0.5">
             {businesses.map((biz) => {
-              const isActive = pathname === `/businesses/${biz.id}`;
+              const isActive = (activeTab === "business" && selectedBizId === biz.id) || pathname === `/businesses/${biz.id}`;
               return (
-                <Link
+                <button
                   key={biz.id}
-                  href={`/businesses/${biz.id}`}
-                  onClick={onCloseMobile}
+                  type="button"
+                  onClick={() => {
+                    onCloseMobile();
+                    openBusiness(biz.id);
+                  }}
                   style={{
                     borderLeftColor: isActive ? biz.color_code : "transparent",
                     borderLeftWidth: "3px",
                     backgroundColor: isActive ? `${biz.color_code}15` : undefined,
                   }}
                   className={cn(
-                    "flex items-center px-3 py-2 rounded-xl text-[13px] transition-all",
+                    "w-full flex items-center px-3 py-2 rounded-xl text-[13px] transition-all text-left cursor-pointer touch-manipulation",
                     isActive
                       ? "text-slate-900 font-extrabold shadow-2xs"
                       : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium"
@@ -174,7 +177,7 @@ export function Sidebar({
                     />
                     <span className="truncate">{biz.name.split("—")[0].trim()}</span>
                   </div>
-                </Link>
+                </button>
               );
             })}
           </div>

@@ -56,6 +56,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
     openNewEventModal,
     openMobileMenu,
     onOpenCommandBar,
+    setActiveTab: setCRMTab,
   } = useCRM();
 
   const currentBusiness = businesses.find((b) => b.id === id) || initialBusiness;
@@ -145,13 +146,14 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
       <main className="p-4 sm:p-6 lg:p-8 space-y-5 flex-1 max-w-[1600px] mx-auto w-full">
         {/* Back breadcrumb */}
         <div className="flex items-center gap-2">
-          <Link
-            href="/"
-            className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0d9488] transition-colors"
+          <button
+            type="button"
+            onClick={() => setCRMTab("dashboard")}
+            className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0d9488] transition-colors cursor-pointer touch-manipulation py-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Voltar ao Dashboard</span>
-          </Link>
+          </button>
         </div>
 
         {/* ═══ 1. PAINEL DE LEITURA EM 3 SEGUNDOS (INSTANT SNAPSHOT) ═══ */}
@@ -413,8 +415,21 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
               </div>
 
               {doneTasks.length > 0 && (
-                <div className="text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl">
-                  {doneTasks.length} {doneTasks.length === 1 ? "tarefa finalizada" : "tarefas finalizadas"}
+                <div className="flex items-center gap-2 flex-wrap">
+                  <div className="text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl">
+                    {doneTasks.length} {doneTasks.length === 1 ? "tarefa finalizada" : "tarefas finalizadas"}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      doneTasks.forEach((t) => handleDeleteTask(t.id));
+                    }}
+                    className="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer touch-manipulation flex items-center gap-1.5"
+                    title="Eliminar todas as tarefas concluídas desta frente"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Limpar Todas ({doneTasks.length})</span>
+                  </button>
                 </div>
               )}
             </div>
@@ -429,7 +444,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                 <button
                   type="button"
                   onClick={() => setActiveTab("ALL_TASKS")}
-                  className="mt-2 text-xs font-bold text-teal-700 hover:underline cursor-pointer"
+                  className="mt-2 text-xs font-bold text-teal-700 hover:underline cursor-pointer touch-manipulation"
                 >
                   Ver tarefas pendentes →
                 </button>
@@ -448,13 +463,16 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                         <button
                           type="button"
                           onClick={() => handleToggleTaskStatus(task)}
-                          className="shrink-0 text-emerald-600 hover:text-slate-400 transition-colors cursor-pointer touch-manipulation pt-0.5 sm:pt-0"
+                          className="shrink-0 -m-1.5 p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center text-emerald-600 hover:text-slate-400 transition-colors cursor-pointer touch-manipulation"
                           title="Clique para reativar tarefa"
                         >
                           <CheckCircle2 className="w-5 h-5" />
                         </button>
 
-                        <div className="min-w-0 flex-1">
+                        <div
+                          className="min-w-0 flex-1 cursor-pointer select-none"
+                          onClick={() => handleToggleTaskStatus(task)}
+                        >
                           <span className="text-xs sm:text-sm font-medium line-through text-slate-500 block truncate">
                             {task.title}
                           </span>

@@ -258,14 +258,12 @@ export function TasksViewContent() {
                 <button
                   type="button"
                   onClick={() => {
-                    if (confirm(`Eliminar definitivamente todas as ${done.length} tarefas concluídas?`)) {
-                      done.forEach((t) => deleteTask(t.id));
-                    }
+                    done.forEach((t) => deleteTask(t.id));
                   }}
-                  className="px-2.5 py-1 rounded-xl text-xs font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer touch-manipulation flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-xl text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer touch-manipulation flex items-center gap-1"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Limpar Concluídas</span>
+                  <span>Limpar Concluídas ({done.length})</span>
                 </button>
               )}
 
@@ -409,7 +407,7 @@ export function TasksViewContent() {
                       <button
                         type="button"
                         onClick={() => openEditTaskModal(task)}
-                        className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity hover:bg-slate-100 text-slate-400 hover:text-slate-800 cursor-pointer touch-manipulation"
+                        className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity hover:bg-slate-100 text-slate-400 hover:text-slate-800 cursor-pointer touch-manipulation"
                         title="Editar tarefa"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -417,7 +415,7 @@ export function TasksViewContent() {
                       <button
                         type="button"
                         onClick={() => handleDelete(task.id)}
-                        className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity hover:bg-rose-50 text-slate-400 hover:text-rose-600 cursor-pointer touch-manipulation"
+                        className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity hover:bg-rose-50 text-slate-400 hover:text-rose-600 cursor-pointer touch-manipulation"
                         title="Eliminar tarefa"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

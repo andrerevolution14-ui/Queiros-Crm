@@ -177,8 +177,12 @@ export function GlobalTaskList({
                 {/* Checkbox and title */}
                 <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                   <button
-                    onClick={() => onToggleStatus(task)}
-                    className="mt-0.5 sm:mt-0 shrink-0 transition-transform active:scale-75"
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleStatus(task);
+                    }}
+                    className="shrink-0 -m-2 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center transition-transform active:scale-80 cursor-pointer touch-manipulation"
                     title={isDone ? "Marcar como a fazer" : "Marcar como concluída"}
                   >
                     {isDone ? (
@@ -188,7 +192,10 @@ export function GlobalTaskList({
                     )}
                   </button>
 
-                  <div className="min-w-0 flex-1">
+                  <div
+                    className="min-w-0 flex-1 cursor-pointer select-none"
+                    onClick={() => onToggleStatus(task)}
+                  >
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className={cn(
@@ -220,62 +227,47 @@ export function GlobalTaskList({
                 </div>
 
                 {/* Priority, Due Date & Actions */}
-                <div className="flex items-center gap-2.5 shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   {/* Priority Tag */}
                   <span className={cn("px-2 py-0.5 rounded text-[10px] font-semibold", priorityStyle.badge)}>
                     {priorityStyle.label}
                   </span>
 
-                    {/* Due Date Indicator */}
-                    {dueInfo && !isDone && (
-                      <div
-                        className={cn(
-                          "flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded",
-                          dueInfo.isOverdue
-                            ? "bg-rose-50 text-rose-700 border border-rose-200"
-                            : dueInfo.isToday
-                            ? "bg-teal-50 text-teal-800 border border-teal-200"
-                            : "bg-slate-50 text-slate-600 border border-slate-200"
-                        )}
-                      >
-                        {dueInfo.isOverdue ? <AlertCircle className="w-3 h-3 text-rose-600" /> : <Clock className="w-3 h-3 text-slate-500" />}
-                        <span>{dueInfo.text}</span>
-                      </div>
-                    )}
-
-                  {/* Context Menu Button */}
-                  <div className="relative">
-                    <button
-                      onClick={() => setActiveMenuTaskId(activeMenuTaskId === task.id ? null : task.id)}
-                      className="p-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-slate-200 text-slate-500"
+                  {/* Due Date Indicator */}
+                  {dueInfo && !isDone && (
+                    <div
+                      className={cn(
+                        "hidden sm:flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded",
+                        dueInfo.isOverdue
+                          ? "bg-rose-50 text-rose-700 border border-rose-200"
+                          : dueInfo.isToday
+                          ? "bg-teal-50 text-teal-800 border border-teal-200"
+                          : "bg-slate-50 text-slate-600 border border-slate-200"
+                      )}
                     >
-                      <MoreVertical className="w-4 h-4" />
-                    </button>
+                      {dueInfo.isOverdue ? <AlertCircle className="w-3 h-3 text-rose-600" /> : <Clock className="w-3 h-3 text-slate-500" />}
+                      <span>{dueInfo.text}</span>
+                    </div>
+                  )}
 
-                    {activeMenuTaskId === task.id && (
-                      <div className="absolute right-0 top-7 z-30 w-32 rounded-lg bg-white border border-[#e2e8f0] py-1 shadow-xl">
-                        <button
-                          onClick={() => {
-                            setActiveMenuTaskId(null);
-                            onEditTask(task);
-                          }}
-                          className="w-full px-3 py-1.5 text-left text-xs font-semibold text-slate-700 hover:bg-[#f8fafc] hover:text-[#0d9488] flex items-center gap-2"
-                        >
-                          <Edit2 className="w-3.5 h-3.5 text-[#0d9488]" />
-                          <span>Editar</span>
-                        </button>
-                        <button
-                          onClick={() => {
-                            setActiveMenuTaskId(null);
-                            onDeleteTask(task.id);
-                          }}
-                          className="w-full px-3 py-1.5 text-left text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center gap-2"
-                        >
-                          <Trash2 className="w-3.5 h-3.5 text-red-600" />
-                          <span>Eliminar</span>
-                        </button>
-                      </div>
-                    )}
+                  {/* Direct Actions: Edit & Delete (Always accessible on mobile) */}
+                  <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      onClick={() => onEditTask(task)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer touch-manipulation min-w-[34px] min-h-[34px] flex items-center justify-center"
+                      title="Editar tarefa"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteTask(task.id)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer touch-manipulation min-w-[34px] min-h-[34px] flex items-center justify-center"
+                      title="Eliminar tarefa"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
               </div>

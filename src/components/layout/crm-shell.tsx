@@ -9,8 +9,9 @@ import { Business, Task, Priority, TaskStatus, Event, Note } from "@/lib/types";
 import { api } from "@/lib/api-client";
 import { PRECONFIGURED_BUSINESSES } from "@/lib/constants";
 import { MobileTabBar } from "./mobile-tab-bar";
+import { AppViewOrchestrator } from "./app-view-orchestrator";
 
-export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes";
+export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "business";
 
 interface CRMContextType {
   businesses: Business[];
@@ -20,7 +21,9 @@ interface CRMContextType {
   notes: Note[];
   isLoading: boolean;
   activeTab: ActiveTab;
-  setActiveTab: (tab: ActiveTab) => void;
+  setActiveTab: (tab: ActiveTab, bizId?: string) => void;
+  selectedBizId: string | null;
+  openBusiness: (bizId: string) => void;
   currentDateStr: string;
   refreshData: () => Promise<void>;
   saveTask: (data: {
@@ -97,13 +100,35 @@ export function CRMShell({
   const [taskToEdit, setTaskToEdit] = useState<Task | null>(null);
   const [eventToEdit, setEventToEdit] = useState<Event | null>(null);
   const [activeTab, setActiveTabState] = useState<ActiveTab>("dashboard");
+  const [selectedBizId, setSelectedBizId] = useState<string | null>(null);
+  const [isClientMounted, setIsClientMounted] = useState(false);
   const [modalDefaultBizId, setModalDefaultBizId] = useState<string | undefined>();
   const [modalDefaultDate, setModalDefaultDate] = useState<string | undefined>();
 
-  const setActiveTab = useCallback((tab: ActiveTab) => {
+  const openBusiness = useCallback((bizId: string) => {
+    setSelectedBizId(bizId);
+    setActiveTabState("business");
+    if (typeof window !== "undefined") {
+      const url = `/businesses/${bizId}`;
+      if (window.location.pathname !== url) {
+        window.history.pushState(null, "", url);
+      }
+    }
+  }, []);
+
+  const setActiveTab = useCallback((tab: ActiveTab, bizId?: string) => {
+    if (tab === "business" && bizId) {
+      setSelectedBizId(bizId);
+    } else if (tab !== "business") {
+      setSelectedBizId(null);
+    }
     setActiveTabState(tab);
     if (typeof window !== "undefined") {
-      const url = tab === "dashboard" ? "/" : `/${tab}`;
+      const url = tab === "dashboard"
+        ? "/"
+        : tab === "business" && bizId
+        ? `/businesses/${bizId}`
+        : `/${tab}`;
       if (window.location.pathname !== url) {
         window.history.pushState(null, "", url);
       }
@@ -111,13 +136,27 @@ export function CRMShell({
   }, []);
 
   useEffect(() => {
+    setIsClientMounted(true);
     const handlePopState = () => {
       if (typeof window === "undefined") return;
       const path = window.location.pathname;
-      if (path.startsWith("/tasks")) setActiveTabState("tasks");
-      else if (path.startsWith("/calendar")) setActiveTabState("calendar");
-      else if (path.startsWith("/notes")) setActiveTabState("notes");
-      else setActiveTabState("dashboard");
+      if (path.startsWith("/tasks") || path.startsWith("/tarefas")) {
+        setActiveTabState("tasks");
+        setSelectedBizId(null);
+      } else if (path.startsWith("/calendar") || path.startsWith("/agenda")) {
+        setActiveTabState("calendar");
+        setSelectedBizId(null);
+      } else if (path.startsWith("/notes") || path.startsWith("/notas")) {
+        setActiveTabState("notes");
+        setSelectedBizId(null);
+      } else if (path.startsWith("/businesses/")) {
+        const bizId = path.replace("/businesses/", "");
+        setSelectedBizId(bizId);
+        setActiveTabState("business");
+      } else {
+        setActiveTabState("dashboard");
+        setSelectedBizId(null);
+      }
     };
     handlePopState();
     window.addEventListener("popstate", handlePopState);
@@ -469,6 +508,8 @@ export function CRMShell({
         isLoading,
         activeTab,
         setActiveTab,
+        selectedBizId,
+        openBusiness,
         currentDateStr,
         refreshData: loadData,
         saveTask: handleSaveTask,
@@ -494,7 +535,7 @@ export function CRMShell({
           onOpenCommandBar={() => setIsCommandBarOpen(true)}
         />
         <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] pb-20 lg:pb-0">
-          {children}
+          {isClientMounted ? <AppViewOrchestrator /> : children}
         </div>
         <MobileTabBar />
 
