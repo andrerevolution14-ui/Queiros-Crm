@@ -21,6 +21,7 @@ interface CRMContextType {
   isLoading: boolean;
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
+  currentDateStr: string;
   refreshData: () => Promise<void>;
   saveTask: (data: {
     id?: string;
@@ -69,6 +70,7 @@ interface CRMShellProps {
   initialTasks?: Task[];
   initialEvents?: Event[];
   initialNotes?: Note[];
+  currentDateStr?: string;
 }
 
 export function CRMShell({
@@ -77,6 +79,7 @@ export function CRMShell({
   initialTasks = [],
   initialEvents = [],
   initialNotes = [],
+  currentDateStr = "Qua, 30 de setembro",
 }: CRMShellProps) {
   const [businesses, setBusinesses] = useState<Business[]>(
     initialBusinesses && initialBusinesses.length > 0 ? initialBusinesses : INITIAL_BUSINESSES
@@ -466,6 +469,7 @@ export function CRMShell({
         isLoading,
         activeTab,
         setActiveTab,
+        currentDateStr,
         refreshData: loadData,
         saveTask: handleSaveTask,
         toggleTask,

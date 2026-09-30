@@ -5,6 +5,8 @@ import { Plus, CalendarPlus, FileEdit, Menu, Search, Command, Calendar } from "l
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 
+import { useCRM } from "./crm-shell";
+
 interface HeaderProps {
   title: string;
   subtitle?: string;
@@ -24,16 +26,7 @@ export function Header({
   onNewNoteClick,
   onOpenSearch,
 }: HeaderProps) {
-  const [dateStr, setDateStr] = useState("");
-
-  useEffect(() => {
-    try {
-      const formatted = format(new Date(), "EEE, d 'de' MMMM", { locale: pt });
-      setDateStr(formatted.charAt(0).toUpperCase() + formatted.slice(1));
-    } catch {
-      setDateStr(new Date().toLocaleDateString("pt-PT"));
-    }
-  }, []);
+  const { currentDateStr } = useCRM();
 
   return (
     <header className="h-14 sm:h-16 px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-[#e2e8f0]">
@@ -57,7 +50,7 @@ export function Header({
             className="text-[11px] font-bold text-teal-700 capitalize flex items-center gap-1 leading-none mt-0.5 sm:hidden"
           >
             <Calendar className="w-3 h-3 text-teal-600 inline shrink-0" />
-            <span suppressHydrationWarning>{dateStr || "Centenario CRM"}</span>
+            <span>{currentDateStr}</span>
           </p>
           {subtitle && (
             <p className="text-[11.5px] text-slate-500 hidden sm:block truncate">
@@ -87,11 +80,10 @@ export function Header({
       {/* Right: Date + Quick Action Buttons */}
       <div className="flex items-center gap-1.5 sm:gap-2.5">
         <span
-          suppressHydrationWarning
           className="text-xs font-mono font-bold hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs"
         >
           <Calendar className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-          <span suppressHydrationWarning>{dateStr || "—"}</span>
+          <span>{currentDateStr}</span>
         </span>
 
         <div className="flex items-center gap-1.5 sm:gap-2">

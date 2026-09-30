@@ -39,6 +39,13 @@ export default async function RootLayout({
     getNotes().catch(() => []),
   ]);
 
+  const rawDate = new Intl.DateTimeFormat("pt-PT", {
+    weekday: "short",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
+  const currentDateStr = rawDate.charAt(0).toUpperCase() + rawDate.slice(1);
+
   return (
     <html
       lang="pt"
@@ -51,6 +58,7 @@ export default async function RootLayout({
           initialTasks={tasks}
           initialEvents={events}
           initialNotes={notes}
+          currentDateStr={currentDateStr}
         >
           {children}
         </CRMShell>

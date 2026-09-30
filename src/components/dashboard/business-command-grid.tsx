@@ -290,7 +290,7 @@ export function BusinessCommandGrid({
   onAddEvent,
   onEditEvent,
 }: Props) {
-  const { deleteNote } = useCRM();
+  const { deleteNote, currentDateStr } = useCRM();
   const [mounted, setMounted] = useState(false);
   const [menuTaskId, setMenuTaskId] = useState<string | null>(null);
   const [selectedNotePreview, setSelectedNotePreview] = useState<Note | null>(null);
@@ -347,8 +347,8 @@ export function BusinessCommandGrid({
             </div>
             <div className="min-w-0">
               <h2 className="text-[13px] font-black text-slate-900 leading-tight">Reuniões &amp; Agenda</h2>
-              <p suppressHydrationWarning className="text-[10.5px] text-slate-500 capitalize truncate">
-                {mounted ? format(new Date(), "EEEE, d 'de' MMMM", { locale: pt }) : ""}
+              <p className="text-[10.5px] text-slate-500 capitalize truncate">
+                {currentDateStr}
               </p>
             </div>
           </div>
