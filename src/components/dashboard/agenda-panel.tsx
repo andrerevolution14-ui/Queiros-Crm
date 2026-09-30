@@ -6,6 +6,7 @@ import { isToday, isTomorrow, format } from "date-fns";
 import { pt } from "date-fns/locale";
 import { Calendar, Plus, MapPin, Users, Phone, Clock, ChevronRight, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { getUpcomingEvents } from "@/lib/event-utils";
 
 interface AgendaPanelProps {
   events: Event[];
@@ -24,8 +25,9 @@ function getIcon(type: string) {
 }
 
 function groupEvents(events: Event[]) {
+  const upcomingEvents = getUpcomingEvents(events);
   const today: Event[] = [], tomorrow: Event[] = [], upcoming: Event[] = [];
-  events.forEach((e) => {
+  upcomingEvents.forEach((e) => {
     try {
       const d = new Date(e.date);
       if (isToday(d)) today.push(e);

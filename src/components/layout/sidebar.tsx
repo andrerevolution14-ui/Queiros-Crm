@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import {
   LayoutDashboard, CheckSquare, Calendar, FileText,
   Building2, HardHat, Home, RefreshCw, Sun,
@@ -36,6 +37,14 @@ export function Sidebar({
   onOpenCommandBar,
 }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    router.prefetch("/");
+    router.prefetch("/tasks");
+    router.prefetch("/calendar");
+    router.prefetch("/notes");
+  }, [router]);
 
   return (
     <>

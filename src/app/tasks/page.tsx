@@ -256,10 +256,27 @@ export default function TasksPage() {
               </button>
             </div>
 
-            <div className="text-xs font-semibold text-slate-500">
-              {activeListTab === "PENDING"
-                ? `${pending.length} tarefas a aguardar resolução`
-                : `${done.length} tarefas finalizadas`}
+            <div className="flex items-center gap-2 flex-wrap">
+              {activeListTab === "DONE" && done.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirm(`Eliminar definitivamente todas as ${done.length} tarefas concluídas?`)) {
+                      done.forEach((t) => deleteTask(t.id));
+                    }
+                  }}
+                  className="px-2.5 py-1 rounded-xl text-xs font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer touch-manipulation flex items-center gap-1"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Limpar Concluídas</span>
+                </button>
+              )}
+
+              <div className="text-xs font-semibold text-slate-500">
+                {activeListTab === "PENDING"
+                  ? `${pending.length} tarefas a aguardar resolução`
+                  : `${done.length} tarefas finalizadas`}
+              </div>
             </div>
           </div>
 
@@ -313,10 +330,14 @@ export default function TasksPage() {
                       isDone ? "bg-slate-50/60 opacity-60" : "hover:bg-slate-50/80"
                     )}
                   >
-                    {/* Toggle Button */}
+                    {/* Toggle Button with 44px Touch Target */}
                     <button
-                      onClick={() => handleToggle(task)}
-                      className="shrink-0 transition-transform active:scale-75 cursor-pointer touch-manipulation"
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggle(task);
+                      }}
+                      className="shrink-0 -m-2 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center transition-transform active:scale-80 cursor-pointer touch-manipulation"
                       title={isDone ? "Marcar como pendente" : "Marcar como concluída"}
                     >
                       {isDone ? (
@@ -326,8 +347,11 @@ export default function TasksPage() {
                       )}
                     </button>
 
-                    {/* Content */}
-                    <div className="min-w-0 flex-1">
+                    {/* Content Clickable */}
+                    <div
+                      className="min-w-0 flex-1 cursor-pointer select-none"
+                      onClick={() => handleToggle(task)}
+                    >
                       <span
                         className={cn(
                           "text-xs sm:text-[13.5px] font-bold text-slate-900 block",
@@ -344,7 +368,7 @@ export default function TasksPage() {
                     </div>
 
                     {/* Badges */}
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-1 sm:gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
                       {biz && (
                         <span
                           className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-0.5 rounded-lg border shadow-2xs"
@@ -385,15 +409,17 @@ export default function TasksPage() {
                       ) : null}
 
                       <button
+                        type="button"
                         onClick={() => openEditTaskModal(task)}
-                        className="p-1.5 rounded-lg opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity hover:bg-slate-100 text-slate-400 hover:text-slate-800 cursor-pointer touch-manipulation"
+                        className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity hover:bg-slate-100 text-slate-400 hover:text-slate-800 cursor-pointer touch-manipulation"
                         title="Editar tarefa"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleDelete(task.id)}
-                        className="p-1.5 rounded-lg opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity hover:bg-rose-50 text-slate-400 hover:text-rose-600 cursor-pointer touch-manipulation"
+                        className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity hover:bg-rose-50 text-slate-400 hover:text-rose-600 cursor-pointer touch-manipulation"
                         title="Eliminar tarefa"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

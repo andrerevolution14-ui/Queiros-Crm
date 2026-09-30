@@ -21,6 +21,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useCRM } from "@/components/layout/crm-shell";
+import { getUpcomingEvents } from "@/lib/event-utils";
 
 interface Props {
   businesses: Business[];
@@ -305,14 +306,11 @@ export function BusinessCommandGrid({
   const [newProjectStatus, setNewProjectStatus] = useState("");
   const [newProjectValue, setNewProjectValue] = useState("");
 
+  const [showCompletedBiz, setShowCompletedBiz] = useState<Record<string, boolean>>({});
   const totalPendingTasks = (tasks || []).filter((t) => t?.status !== "DONE").length;
   const totalDoneTasks = (tasks || []).filter((t) => t?.status === "DONE").length;
 
-  const upcomingEvents = [...(events || [])].sort((a, b) => {
-    const timeA = a?.date ? new Date(a.date).getTime() : 0;
-    const timeB = b?.date ? new Date(b.date).getTime() : 0;
-    return timeA - timeB;
-  });
+  const upcomingEvents = getUpcomingEvents(events || []);
 
   const handleCreateOpenProject = (bizId: string) => {
     if (!newProjectName.trim()) return;
@@ -446,8 +444,8 @@ export function BusinessCommandGrid({
           </div>
         ) : (
           <div className="py-4 px-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-1">
-            <p className="text-xs font-bold text-slate-700">Sem reuniões ou visitas agendadas</p>
-            <p className="text-[11px] text-slate-400">Clica em "+ Reunião" acima para agendar compromissos.</p>
+            <p className="text-xs font-bold text-slate-700">Sem reuniões pendentes</p>
+            <p className="text-[11px] text-slate-400">Reuniões passadas já não são exibidas na agenda rápida.</p>
           </div>
         )}
       </div>
@@ -544,15 +542,15 @@ export function BusinessCommandGrid({
                         : "Tarefas em Dia"}
                     </span>
                     {doneTasks.length > 0 && (
-                      <Link
-                        href={`/businesses/${biz.id}?tab=completed`}
-                        className="text-xs font-bold text-teal-700 hover:text-teal-800 hover:underline flex items-center gap-1 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200 transition-colors"
-                        title="Abrir aba de tarefas concluídas desta frente"
+                      <button
+                        type="button"
+                        onClick={() => setShowCompletedBiz((prev) => ({ ...prev, [biz.id]: !prev[biz.id] }))}
+                        className="text-xs font-bold text-teal-700 hover:text-teal-800 flex items-center gap-1 bg-teal-50 hover:bg-teal-100/80 px-2.5 py-1.5 rounded-lg border border-teal-200 transition-colors touch-manipulation cursor-pointer"
+                        title={showCompletedBiz[biz.id] ? "Ocultar tarefas concluídas" : "Ver tarefas concluídas"}
                       >
                         <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
-                        <span>Ver Concluídas ({doneTasks.length})</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </Link>
+                        <span>{showCompletedBiz[biz.id] ? "Ocultar" : "Ver"} Concluídas ({doneTasks.length})</span>
+                      </button>
                     )}
                   </div>
 
@@ -577,27 +575,34 @@ export function BusinessCommandGrid({
                           <div
                             key={task.id}
                             className={cn(
-                              "group/t p-2.5 rounded-xl border transition-all cursor-default",
+                              "group/t p-2.5 rounded-xl border transition-all cursor-pointer",
                               isDone
                                 ? "bg-slate-50 border-slate-100 opacity-60"
                                 : "bg-white border-slate-200 hover:border-slate-300 shadow-2xs"
                             )}
                           >
                             <div className="flex items-start gap-2.5">
+                              {/* Large 44px Touch Target Checkbox */}
                               <button
                                 type="button"
-                                onClick={() => onToggleTask(task)}
-                                className="mt-0.5 shrink-0 transition-opacity active:opacity-60 text-slate-400 hover:text-slate-800 touch-manipulation cursor-pointer p-0.5"
-                                title={isDone ? "Marcar como a fazer" : "Marcar como feita"}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onToggleTask(task);
+                                }}
+                                className="shrink-0 -m-2 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center transition-transform active:scale-80 text-slate-400 hover:text-emerald-600 touch-manipulation cursor-pointer"
+                                title="Marcar como concluída"
                               >
                                 {isDone ? (
                                   <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                                 ) : (
-                                  <Circle className="w-5 h-5" />
+                                  <Circle className="w-5 h-5 text-slate-300 hover:text-emerald-600" />
                                 )}
                               </button>
 
-                              <div className="min-w-0 flex-1">
+                              <div
+                                className="min-w-0 flex-1 cursor-pointer select-none"
+                                onClick={() => onToggleTask(task)}
+                              >
                                 <div className="flex items-start justify-between gap-1.5">
                                   <span
                                     className={cn(
@@ -608,32 +613,23 @@ export function BusinessCommandGrid({
                                     {task.title}
                                   </span>
 
-                                  <div className="relative shrink-0">
+                                  <div className="flex items-center gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                                     <button
-                                      onClick={() => setMenuTaskId(menuTaskId === task.id ? null : task.id)}
-                                      className="p-1 rounded-lg opacity-80 sm:opacity-0 sm:group-hover/t:opacity-100 transition-opacity hover:bg-slate-100 text-slate-400 touch-manipulation cursor-pointer"
-                                      title="Opções da tarefa"
+                                      type="button"
+                                      onClick={() => onDeleteTask(task.id)}
+                                      className="p-1.5 rounded-lg text-slate-300 hover:text-red-600 hover:bg-red-50 transition-colors touch-manipulation cursor-pointer min-w-[32px] min-h-[32px] flex items-center justify-center"
+                                      title="Eliminar tarefa"
                                     >
-                                      <MoreHorizontal className="w-3.5 h-3.5" />
+                                      <Trash2 className="w-3.5 h-3.5" />
                                     </button>
-                                    {menuTaskId === task.id && (
-                                      <div className="absolute right-0 top-7 z-30 w-32 rounded-xl bg-white border border-slate-200 py-1 shadow-xl">
-                                        <button
-                                          onClick={() => { setMenuTaskId(null); onEditTask(task); }}
-                                          className="w-full px-3 py-1.5 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2"
-                                        >
-                                          <Edit2 className="w-3.5 h-3.5 text-slate-500" />
-                                          <span>Editar</span>
-                                        </button>
-                                        <button
-                                          onClick={() => { setMenuTaskId(null); onDeleteTask(task.id); }}
-                                          className="w-full px-3 py-1.5 text-left text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-2"
-                                        >
-                                          <Trash2 className="w-3.5 h-3.5" />
-                                          <span>Eliminar</span>
-                                        </button>
-                                      </div>
-                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() => onEditTask(task)}
+                                      className="p-1.5 rounded-lg text-slate-300 hover:text-slate-700 hover:bg-slate-100 transition-colors touch-manipulation cursor-pointer min-w-[32px] min-h-[32px] flex items-center justify-center"
+                                      title="Editar tarefa"
+                                    >
+                                      <Edit2 className="w-3.5 h-3.5" />
+                                    </button>
                                   </div>
                                 </div>
 
@@ -674,6 +670,62 @@ export function BusinessCommandGrid({
                           </div>
                         );
                       })}
+                    </div>
+                  )}
+
+                  {/* Inline Completed Tasks Drawer */}
+                  {showCompletedBiz[biz.id] && doneTasks.length > 0 && (
+                    <div className="mt-3 pt-3 border-t border-slate-200/90 space-y-2 bg-slate-50/70 p-3 rounded-xl border border-dashed border-slate-200">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
+                          <span>Concluídas ({doneTasks.length})</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (confirm(`Eliminar definitivamente todas as ${doneTasks.length} tarefas concluídas desta frente?`)) {
+                              doneTasks.forEach((t) => onDeleteTask(t.id));
+                            }
+                          }}
+                          className="text-[11px] font-bold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer touch-manipulation"
+                        >
+                          Limpar Todas
+                        </button>
+                      </div>
+
+                      <div className="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
+                        {doneTasks.map((t) => (
+                          <div
+                            key={t.id}
+                            className="p-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 shadow-2xs"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => onToggleTask(t)}
+                              className="shrink-0 -m-1.5 p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center text-emerald-600 cursor-pointer touch-manipulation"
+                              title="Restaurar para pendente"
+                            >
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                            </button>
+                            <span
+                              onClick={() => onToggleTask(t)}
+                              className="text-xs text-slate-400 line-through flex-1 truncate cursor-pointer"
+                              title="Clica para reabrir tarefa"
+                            >
+                              {t.title}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => onDeleteTask(t.id)}
+                              className="p-1.5 text-slate-300 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer touch-manipulation shrink-0"
+                              title="Eliminar definitivamente"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>

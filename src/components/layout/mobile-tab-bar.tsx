@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { LayoutDashboard, CheckSquare, Calendar, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +15,15 @@ const navItems = [
 
 export function MobileTabBar() {
   const pathname = usePathname();
+  const router = useRouter();
+
+  // Instant prefetch all primary views on mount so client router has 0ms latency
+  useEffect(() => {
+    router.prefetch("/");
+    router.prefetch("/tasks");
+    router.prefetch("/calendar");
+    router.prefetch("/notes");
+  }, [router]);
 
   return (
     <nav
@@ -38,6 +48,11 @@ export function MobileTabBar() {
             key={item.href}
             href={item.href}
             prefetch={true}
+            onClick={() => {
+              if (pathname !== item.href) {
+                router.push(item.href);
+              }
+            }}
             className={cn(
               "flex flex-col items-center justify-center flex-1 h-full gap-0.5 transition-all duration-150 active:scale-95 select-none touch-manipulation cursor-pointer",
               isActive ? "text-teal-700" : "text-slate-500 hover:text-slate-800"

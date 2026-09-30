@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "date-fns"],
+    staleTimes: {
+      dynamic: 300,
+      static: 300,
+    },
   },
 };
 
