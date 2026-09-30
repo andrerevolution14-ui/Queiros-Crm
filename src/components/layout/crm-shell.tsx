@@ -8,6 +8,7 @@ import { CommandBar } from "../search/command-bar";
 import { Business, Task, Priority, TaskStatus, Event, Note } from "@/lib/types";
 import { api } from "@/lib/api-client";
 import { PRECONFIGURED_BUSINESSES } from "@/lib/constants";
+import { MobileTabBar } from "./mobile-tab-bar";
 
 interface CRMContextType {
   businesses: Business[];
@@ -75,36 +76,42 @@ export function CRMShell({ children }: { children: ReactNode }) {
   const [modalDefaultBizId, setModalDefaultBizId] = useState<string | undefined>();
   const [modalDefaultDate, setModalDefaultDate] = useState<string | undefined>();
 
-  // ── Carrega todos os dados do servidor ────────────────────
+  // ── Carrega todos os dados do servidor via Bootstrap Unificado ──
   const loadData = useCallback(async () => {
     try {
-      const results = await Promise.allSettled([
-        api.getBusinesses(),
-        api.getTasks(),
-        api.getEvents(),
-        api.getNotes(),
-      ]);
-
-      const bResult = results[0].status === "fulfilled" ? results[0].value : null;
-      const tResult = results[1].status === "fulfilled" ? results[1].value : [];
-      const eResult = results[2].status === "fulfilled" ? results[2].value : [];
-      const nResult = results[3].status === "fulfilled" ? results[3].value : [];
-
-      if (bResult?.businesses && bResult.businesses.length > 0) {
-        setBusinesses(bResult.businesses);
-        setIsDatabaseLive(bResult.isLive);
+      const data = await api.getBootstrap();
+      if (data.businesses && data.businesses.length > 0) {
+        setBusinesses(data.businesses);
+        setIsDatabaseLive(data.databaseLive);
       }
-      if (Array.isArray(tResult)) {
-        setTasks(tResult);
+      if (Array.isArray(data.tasks)) {
+        setTasks(data.tasks);
       }
-      if (Array.isArray(eResult)) {
-        setEvents(eResult);
+      if (Array.isArray(data.events)) {
+        setEvents(data.events);
       }
-      if (Array.isArray(nResult)) {
-        setNotes(nResult);
+      if (Array.isArray(data.notes)) {
+        setNotes(data.notes);
       }
     } catch (e) {
-      console.error("Erro ao carregar dados no CRMShell:", e);
+      console.warn("Bootstrap sync error, falling back to separate calls:", e);
+      try {
+        const [biz, tks, evts, nts] = await Promise.all([
+          api.getBusinesses().catch(() => null),
+          api.getTasks().catch(() => []),
+          api.getEvents().catch(() => []),
+          api.getNotes().catch(() => []),
+        ]);
+        if (biz?.businesses) {
+          setBusinesses(biz.businesses);
+          setIsDatabaseLive(biz.isLive);
+        }
+        if (Array.isArray(tks)) setTasks(tks);
+        if (Array.isArray(evts)) setEvents(evts);
+        if (Array.isArray(nts)) setNotes(nts);
+      } catch (fallbackErr) {
+        console.error("All fetch fallbacks failed:", fallbackErr);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -112,11 +119,15 @@ export function CRMShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadData();
-    // Warm-up retry: If initial serverless cold start took a moment, re-fetch once after 2s
-    const timer = setTimeout(() => {
-      loadData();
-    }, 2000);
-    return () => clearTimeout(timer);
+
+    // Auto-polling sync (idêntico ao CRM-wholetaling): cada 10s quando a página está visível
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        loadData();
+      }
+    }, 10000);
+
+    return () => clearInterval(interval);
   }, [loadData]);
 
   // Escuta eventos globais de alteração de dados
@@ -423,9 +434,10 @@ export function CRMShell({ children }: { children: ReactNode }) {
           onOpenNewTaskModal={() => openNewTaskModal()}
           onOpenCommandBar={() => setIsCommandBarOpen(true)}
         />
-        <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc]">
+        <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] pb-20 lg:pb-0">
           {children}
         </div>
+        <MobileTabBar />
 
         {/* Global Modals */}
         <TaskModal

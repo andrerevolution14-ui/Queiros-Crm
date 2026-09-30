@@ -1,5 +1,16 @@
 import { PrismaClient } from "@prisma/client";
 
+const DEFAULT_DATABASE_URL =
+  "postgresql://neondb_owner:npg_JtZdE7fHM5Uz@ep-plain-pond-b11twg41-pooler.c-5.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+
+function getSanitizedDatabaseUrl(): string {
+  const url = process.env.DATABASE_URL?.trim() || DEFAULT_DATABASE_URL;
+  return url;
+}
+
+const activeDbUrl = getSanitizedDatabaseUrl();
+process.env.DATABASE_URL = activeDbUrl;
+
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
@@ -7,12 +18,12 @@ const globalForPrisma = globalThis as unknown as {
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
     datasources: {
       db: {
-        url: process.env.DATABASE_URL,
+        url: activeDbUrl,
       },
     },
+    log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
   });
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;

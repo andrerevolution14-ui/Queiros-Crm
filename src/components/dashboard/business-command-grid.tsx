@@ -18,7 +18,7 @@ import {
   Calendar, Users,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useCRM } from "@/components/layout/crm-shell";
 
@@ -279,8 +279,13 @@ export function BusinessCommandGrid({
   onEditEvent,
 }: Props) {
   const { deleteNote } = useCRM();
+  const [mounted, setMounted] = useState(false);
   const [menuTaskId, setMenuTaskId] = useState<string | null>(null);
   const [selectedNotePreview, setSelectedNotePreview] = useState<Note | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Open projects state
   const [openProjects, setOpenProjects] = useState<OpenProject[]>(INITIAL_OPEN_PROJECTS);
@@ -334,7 +339,7 @@ export function BusinessCommandGrid({
             <div className="min-w-0">
               <h2 className="text-[13px] font-black text-slate-900 leading-tight">Reuniões &amp; Agenda</h2>
               <p suppressHydrationWarning className="text-[10.5px] text-slate-500 capitalize truncate">
-                {format(new Date(), "EEEE, d 'de' MMMM", { locale: pt })}
+                {mounted ? format(new Date(), "EEEE, d 'de' MMMM", { locale: pt }) : ""}
               </p>
             </div>
           </div>
