@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Task, Business, Priority, TaskStatus } from "@/lib/types";
 import { PRIORITY_LABELS } from "@/lib/constants";
 import { X, AlertCircle } from "lucide-react";
@@ -28,22 +28,50 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const prevOpenRef = useRef(false);
+  const prevInitialTaskIdRef = useRef<string | undefined>(undefined);
+
   useEffect(() => {
-    if (!isOpen) return;
-    if (initialTask) {
-      setTitle(initialTask.title);
-      setDescription(initialTask.description || "");
-      setBusinessId(initialTask.business_id);
-      setPriority(initialTask.priority);
-      setStatus(initialTask.status === "DONE" ? "DONE" : "TODO");
-      try { setDueDate(initialTask.due_date ? format(new Date(initialTask.due_date), "yyyy-MM-dd") : ""); }
-      catch { setDueDate(""); }
-    } else {
-      setTitle(""); setDescription(""); setPriority("MEDIUM"); setStatus("TODO"); setDueDate("");
+    if (!isOpen) {
+      prevOpenRef.current = false;
+      return;
+    }
+
+    const isNewlyOpening = !prevOpenRef.current;
+    const isTaskChanged = initialTask?.id !== prevInitialTaskIdRef.current;
+
+    if (isNewlyOpening || isTaskChanged) {
+      if (initialTask) {
+        setTitle(initialTask.title || "");
+        setDescription(initialTask.description || "");
+        setBusinessId(initialTask.business_id || defaultBusinessId || businesses[0]?.id || "");
+        setPriority(initialTask.priority || "MEDIUM");
+        setStatus(initialTask.status === "DONE" ? "DONE" : "TODO");
+        try {
+          setDueDate(initialTask.due_date ? format(new Date(initialTask.due_date), "yyyy-MM-dd") : "");
+        } catch {
+          setDueDate("");
+        }
+      } else {
+        setTitle("");
+        setDescription("");
+        setPriority("MEDIUM");
+        setStatus("TODO");
+        setDueDate("");
+        setBusinessId(defaultBusinessId || businesses[0]?.id || "");
+      }
+      setError(null);
+    }
+
+    prevOpenRef.current = true;
+    prevInitialTaskIdRef.current = initialTask?.id;
+  }, [isOpen, initialTask, defaultBusinessId, businesses]);
+
+  useEffect(() => {
+    if (isOpen && !businessId && businesses.length > 0) {
       setBusinessId(defaultBusinessId || businesses[0]?.id || "");
     }
-    setError(null);
-  }, [isOpen, initialTask, defaultBusinessId, businesses]);
+  }, [isOpen, businessId, defaultBusinessId, businesses]);
 
   if (!isOpen) return null;
 

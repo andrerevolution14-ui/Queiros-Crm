@@ -67,3 +67,41 @@ export function getUpcomingEvents<T extends EventLike>(events: T[]): T[] {
       return startA.localeCompare(startB);
     });
 }
+
+/**
+ * Calcula a hora final automática ("até") garantindo no mínimo 1 hora de duração
+ * a partir da hora de início indicada (ex: 15:00 -> 16:00).
+ */
+export function getAutoEndTime(newStart: string, currentEnd?: string): string {
+  if (!newStart || !newStart.includes(":")) return currentEnd || "";
+  const [shStr, smStr] = newStart.split(":");
+  const sh = parseInt(shStr, 10);
+  const sm = parseInt(smStr, 10);
+  if (isNaN(sh) || isNaN(sm)) return currentEnd || "";
+
+  const startMinutes = sh * 60 + sm;
+  const minEndMinutes = startMinutes + 60; // No mínimo uma hora depois
+
+  let currentEndMinutes = -1;
+  if (currentEnd && currentEnd.includes(":")) {
+    const [ehStr, emStr] = currentEnd.split(":");
+    const eh = parseInt(ehStr, 10);
+    const em = parseInt(emStr, 10);
+    if (!isNaN(eh) && !isNaN(em)) {
+      currentEndMinutes = eh * 60 + em;
+    }
+  }
+
+  // Se a hora de fim for vazia, inválida ou inferior ao mínimo de 1 hora após o início
+  if (currentEndMinutes === -1 || currentEndMinutes < minEndMinutes) {
+    if (minEndMinutes >= 24 * 60) {
+      return "23:59";
+    }
+    const endH = Math.floor(minEndMinutes / 60);
+    const endM = minEndMinutes % 60;
+    return `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
+  }
+
+  return currentEnd || "";
+}
+

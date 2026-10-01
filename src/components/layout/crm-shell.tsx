@@ -178,17 +178,45 @@ export function CRMShell({
     try {
       const data = await api.getBootstrap();
       if (data.businesses && data.businesses.length > 0) {
-        setBusinesses(data.businesses);
+        setBusinesses((prev) => {
+          if (
+            prev.length === data.businesses.length &&
+            prev.every(
+              (b, i) =>
+                b.id === data.businesses[i].id &&
+                b.name === data.businesses[i].name &&
+                b.color_code === data.businesses[i].color_code
+            )
+          ) {
+            return prev;
+          }
+          return data.businesses;
+        });
         setIsDatabaseLive(data.databaseLive);
       }
       if (Array.isArray(data.tasks)) {
-        setTasks(data.tasks);
+        setTasks((prev) => {
+          const pending = prev.filter((t) => t.id.startsWith("temp-"));
+          if (pending.length === 0) return data.tasks;
+          return [
+            ...pending,
+            ...data.tasks.filter((t) => !pending.some((p) => p.title === t.title && p.business_id === t.business_id)),
+          ];
+        });
       }
       if (Array.isArray(data.events)) {
-        setEvents(data.events);
+        setEvents((prev) => {
+          const pending = prev.filter((e) => e.id.startsWith("temp-"));
+          if (pending.length === 0) return data.events;
+          return [...pending, ...data.events];
+        });
       }
       if (Array.isArray(data.notes)) {
-        setNotes(data.notes);
+        setNotes((prev) => {
+          const pending = prev.filter((n) => n.id.startsWith("temp-"));
+          if (pending.length === 0) return data.notes;
+          return [...pending, ...data.notes];
+        });
       }
     } catch (e) {
       console.warn("Bootstrap sync error, falling back to separate calls:", e);
@@ -200,10 +228,29 @@ export function CRMShell({
           api.getNotes().catch(() => []),
         ]);
         if (biz?.businesses) {
-          setBusinesses(biz.businesses);
+          setBusinesses((prev) => {
+            if (
+              prev.length === biz.businesses.length &&
+              prev.every(
+                (b, i) =>
+                  b.id === biz.businesses[i].id &&
+                  b.name === biz.businesses[i].name &&
+                  b.color_code === biz.businesses[i].color_code
+              )
+            ) {
+              return prev;
+            }
+            return biz.businesses;
+          });
           setIsDatabaseLive(biz.isLive);
         }
-        if (Array.isArray(tks)) setTasks(tks);
+        if (Array.isArray(tks)) {
+          setTasks((prev) => {
+            const pending = prev.filter((t) => t.id.startsWith("temp-"));
+            if (pending.length === 0) return tks;
+            return [...pending, ...tks.filter((t) => !pending.some((p) => p.title === t.title && p.business_id === t.business_id))];
+          });
+        }
         if (Array.isArray(evts)) setEvents(evts);
         if (Array.isArray(nts)) setNotes(nts);
       } catch (fallbackErr) {
@@ -287,6 +334,7 @@ export function CRMShell({
   };
 
   // ── Task mutations (Instant Optimistic UI + Async Background Sync) ──
+  // ── Task mutations (Instant Optimistic UI + Server Sync) ──
   const handleSaveTask = async (data: {
     id?: string;
     title: string;
@@ -314,9 +362,10 @@ export function CRMShell({
       } catch (e) {
         console.error("Erro ao actualizar tarefa:", e);
         await loadData(); // rollback
+        throw e;
       }
     } else {
-      // Instant Optimistic Create (0ms percebido!)
+      // Instant Optimistic Create
       const tempId = `temp-task-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
       const targetBiz = businesses.find((b) => b.id === data.business_id);
       const optimisticTask: Task = {
@@ -341,23 +390,32 @@ export function CRMShell({
 
       setTasks((prev) => [optimisticTask, ...prev]);
 
-      // Fire and sync in background - resolves immediately to close modal without lag!
-      api
-        .createTask({
+      try {
+        const created = await api.createTask({
           title: data.title,
           description: data.description,
           priority,
           status,
           due_date: data.due_date,
           business_id: data.business_id,
-        })
-        .then((created) => {
-          setTasks((prev) => prev.map((t) => (t.id === tempId ? created : t)));
-        })
-        .catch((e) => {
-          console.error("Erro ao criar tarefa:", e);
-          setTasks((prev) => prev.filter((t) => t.id !== tempId));
         });
+
+        setTasks((prev) => {
+          const hasTemp = prev.some((t) => t.id === tempId);
+          if (hasTemp) {
+            return prev.map((t) => (t.id === tempId ? created : t));
+          }
+          const exists = prev.some((t) => t.id === created.id);
+          if (!exists) {
+            return [created, ...prev];
+          }
+          return prev;
+        });
+      } catch (e) {
+        console.error("Erro ao criar tarefa:", e);
+        setTasks((prev) => prev.filter((t) => t.id !== tempId));
+        throw e;
+      }
     }
   };
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Business, EventType } from "@/lib/types";
 import { EVENT_TYPE_LABELS } from "@/lib/constants";
-import { X, AlertCircle } from "lucide-react";
+import { getAutoEndTime } from "@/lib/event-utils";
+import { X, AlertCircle, Clock } from "lucide-react";
 import { format } from "date-fns";
 
 interface EventModalProps {
@@ -43,14 +44,28 @@ export function EventModal({
   const [isDeleting, setIsDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const prevOpenRef = useRef(false);
+  const prevInitialEventIdRef = useRef<string | undefined>(undefined);
+
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) {
+      prevOpenRef.current = false;
+      return;
+    }
+
+    const isNewlyOpening = !prevOpenRef.current;
+    const isEventChanged = initialEvent?.id !== prevInitialEventIdRef.current;
+
+    if (isNewlyOpening || isEventChanged) {
       if (initialEvent) {
         setTitle(initialEvent.title || "");
-        const d = initialEvent.date ? format(new Date(initialEvent.date), "yyyy-MM-dd") : format(new Date(), "yyyy-MM-dd");
+        const d = initialEvent.date
+          ? format(new Date(initialEvent.date), "yyyy-MM-dd")
+          : format(new Date(), "yyyy-MM-dd");
         setDate(d);
-        setStartTime(initialEvent.start_time || "10:00");
-        setEndTime(initialEvent.end_time || "11:00");
+        const sTime = initialEvent.start_time || "10:00";
+        setStartTime(sTime);
+        setEndTime(initialEvent.end_time || getAutoEndTime(sTime));
         setType((initialEvent.type as EventType) || "MEETING");
         setBusinessId(initialEvent.business_id || "NONE");
       } else {
@@ -63,7 +78,16 @@ export function EventModal({
       }
       setErrorMessage(null);
     }
+
+    prevOpenRef.current = true;
+    prevInitialEventIdRef.current = initialEvent?.id;
   }, [isOpen, initialEvent, defaultDate]);
+
+  const handleStartTimeChange = (newVal: string) => {
+    setStartTime(newVal);
+    const nextEnd = getAutoEndTime(newVal, endTime);
+    setEndTime(nextEnd);
+  };
 
   if (!isOpen) return null;
 
@@ -77,6 +101,18 @@ export function EventModal({
       setErrorMessage("Selecione uma data.");
       return;
     }
+
+    if (startTime && endTime) {
+      const [sh, sm] = startTime.split(":").map(Number);
+      const [eh, em] = endTime.split(":").map(Number);
+      if (!isNaN(sh) && !isNaN(sm) && !isNaN(eh) && !isNaN(em)) {
+        if (eh * 60 + em <= sh * 60 + sm) {
+          setErrorMessage("A hora \"até\" (fim) deve ser posterior à hora de início (mínimo 1 hora recomendado).");
+          return;
+        }
+      }
+    }
+
     try {
       setIsSubmitting(true);
       setErrorMessage(null);
@@ -208,13 +244,13 @@ export function EventModal({
               <input
                 type="time"
                 value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
+                onChange={(e) => handleStartTimeChange(e.target.value)}
                 className={inputCls}
               />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
-                Hora Fim
+                Hora Fim (Até)
               </label>
               <input
                 type="time"
