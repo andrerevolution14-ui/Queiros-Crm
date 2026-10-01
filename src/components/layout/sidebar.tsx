@@ -164,8 +164,8 @@ export function Sidebar({
                   className={cn(
                     "w-full flex items-center px-3 py-2 rounded-xl text-[13px] transition-all text-left cursor-pointer touch-manipulation",
                     isActive
-                      ? "text-slate-900 font-extrabold shadow-2xs"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium"
+                      ? "text-slate-900 dark:text-white font-extrabold shadow-2xs"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 font-medium"
                   )}
                   title={biz.name}
                 >
@@ -183,34 +183,34 @@ export function Sidebar({
         </div>
 
         {/* Footer with Theme Switch & Database Status */}
-        <div className="p-3 border-t border-slate-200/80 bg-slate-50/50 space-y-2">
+        <div className="p-3 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-2">
           <button
             type="button"
             onClick={toggleTheme}
-            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer shadow-2xs active:scale-[0.98]"
+            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer shadow-2xs active:scale-[0.98]"
             title={theme === "dark" ? "Ativar Modo Claro" : "Ativar Modo Noite"}
           >
             <div className="flex items-center gap-2">
               {theme === "dark" ? (
                 <Sun className="w-3.5 h-3.5 text-amber-400" />
               ) : (
-                <Moon className="w-3.5 h-3.5 text-slate-500" />
+                <Moon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
               )}
               <span>{theme === "dark" ? "Modo Claro" : "Modo Noite"}</span>
             </div>
-            <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+            <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-slate-200 dark:border-slate-600">
               {theme === "dark" ? "ON" : "OFF"}
             </span>
           </button>
 
-          <div className="flex items-center justify-between px-1.5 text-xs text-slate-600">
+          <div className="flex items-center justify-between px-1.5 text-xs text-slate-600 dark:text-slate-300">
             <div className="flex items-center gap-1.5 font-medium">
               <Database className="w-3.5 h-3.5 text-slate-400" />
               <span>Base de Dados</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className={cn("w-2 h-2 rounded-full", isDatabaseLive ? "bg-emerald-500 animate-pulse" : "bg-slate-400")} />
-              <span className="font-extrabold text-[11px] text-slate-900">
+              <span className="font-extrabold text-[11px] text-slate-900 dark:text-white">
                 {isDatabaseLive ? "Neon Cloud" : "Local"}
               </span>
             </div>

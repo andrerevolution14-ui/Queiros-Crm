@@ -75,7 +75,7 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     badgeBorder: "border-blue-200",
     buttonBg: "bg-blue-600 hover:bg-blue-700",
     buttonHover: "hover:bg-blue-50 hover:text-blue-700",
-    tag: "Obras & Remodelaoes",
+    tag: "Obras & Remodelações",
   },
   "biz-promocao": {
     color: "#d97706",
@@ -114,7 +114,7 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     badgeBorder: "border-purple-200",
     buttonBg: "bg-purple-600 hover:bg-purple-700",
     buttonHover: "hover:bg-purple-50 hover:text-purple-700",
-    tag: "Reabilitacao Agil",
+    tag: "Reabilitação Ágil",
   },
   "biz-renovaveis": {
     color: "#0891b2",
@@ -127,23 +127,66 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     badgeBorder: "border-cyan-200",
     buttonBg: "bg-cyan-600 hover:bg-cyan-700",
     buttonHover: "hover:bg-cyan-50 hover:text-cyan-700",
-    tag: "Captacao & Vendas",
+    tag: "Captação & Vendas",
   },
 };
 
-const DEFAULT_THEME = {
-  color: "#0d9488",
-  gradientBar: "from-teal-500 to-emerald-600",
-  iconBg: "bg-slate-50",
-  iconText: "text-slate-700",
-  iconBorder: "border-slate-200",
-  badgeBg: "bg-slate-50",
-  badgeText: "text-slate-700",
-  badgeBorder: "border-slate-200",
-  buttonBg: "bg-slate-800 hover:bg-slate-900",
-  buttonHover: "hover:bg-slate-100",
-  tag: "Operacao Ativa",
-};
+export function getBusinessTheme(biz: { id?: string; name?: string; color_code?: string }) {
+  // 1. Direct ID match
+  if (biz.id && BIZ_VISUAL_THEMES[biz.id]) {
+    return BIZ_VISUAL_THEMES[biz.id];
+  }
+
+  // 2. Keyword match by business name
+  const name = (biz.name || "").toLowerCase();
+  if (name.includes("wholetail")) return BIZ_VISUAL_THEMES["biz-wholetailing"];
+  if (name.includes("freitas") || name.includes("constru") || name.includes("renovaç") || name.includes("renovac") || name.includes("obra")) {
+    return BIZ_VISUAL_THEMES["biz-construcao"];
+  }
+  if (name.includes("moradia")) return BIZ_VISUAL_THEMES["biz-promocao"];
+  if (name.includes("prédio") || name.includes("predio") || name.includes("edifí") || name.includes("edifi")) {
+    return BIZ_VISUAL_THEMES["biz-predios"];
+  }
+  if (name.includes("promo")) {
+    return BIZ_VISUAL_THEMES["biz-promocao"];
+  }
+  if (name.includes("fix") || name.includes("flip")) return BIZ_VISUAL_THEMES["biz-fixflip"];
+  if (name.includes("aquisi") || name.includes("cliente") || name.includes("solar") || name.includes("energ") || name.includes("renov")) {
+    return BIZ_VISUAL_THEMES["biz-renovaveis"];
+  }
+
+  // 3. Match by color code
+  const color = (biz.color_code || "").toLowerCase();
+  if (color.includes("0284c7") || color.includes("0ea5e9") || color.includes("38bdf8")) {
+    return BIZ_VISUAL_THEMES["biz-wholetailing"];
+  }
+  if (color.includes("2563eb") || color.includes("3b82f6")) {
+    return BIZ_VISUAL_THEMES["biz-construcao"];
+  }
+  if (color.includes("d97706") || color.includes("f59e0b")) {
+    return BIZ_VISUAL_THEMES["biz-promocao"];
+  }
+  if (color.includes("6366f1") || color.includes("4f46e5")) {
+    return BIZ_VISUAL_THEMES["biz-predios"];
+  }
+  if (color.includes("7c3aed") || color.includes("8b5cf6") || color.includes("ec4899")) {
+    return BIZ_VISUAL_THEMES["biz-fixflip"];
+  }
+  if (color.includes("059669") || color.includes("10b981") || color.includes("0891b2") || color.includes("0d9488")) {
+    return BIZ_VISUAL_THEMES["biz-renovaveis"];
+  }
+
+  // Fallback to Wholetailing (Vibrant Ocean/Teal), never dull gray
+  return BIZ_VISUAL_THEMES["biz-wholetailing"];
+}
+
+export function getExternalCrm(biz: { id?: string; name?: string }) {
+  if (biz.id && BUSINESS_EXTERNAL_CRM_LINKS[biz.id]) return BUSINESS_EXTERNAL_CRM_LINKS[biz.id];
+  const name = (biz.name || "").toLowerCase();
+  if (name.includes("wholetail")) return BUSINESS_EXTERNAL_CRM_LINKS["biz-wholetailing"];
+  if (name.includes("freitas") || name.includes("constru")) return BUSINESS_EXTERNAL_CRM_LINKS["biz-construcao"];
+  return undefined;
+}
 
 function getIcon(name: string) {
   if (name.includes("Moradia")) return Home;
@@ -236,7 +279,7 @@ function QuickAddBar({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="w-full py-2 px-3 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-all flex items-center justify-center gap-2 active:opacity-75 touch-manipulation cursor-pointer"
+        className="w-full py-2 px-3 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-all flex items-center justify-center gap-2 active:opacity-75 touch-manipulation cursor-pointer"
       >
         <Plus className="w-3.5 h-3.5" />
         <span>Adicionar tarefa</span>
@@ -249,29 +292,29 @@ function QuickAddBar({
       <input
         type="text"
         autoFocus
-        placeholder="Titulo da tarefa..."
+        placeholder="Título da tarefa..."
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") handleAdd();
           if (e.key === "Escape") { setIsOpen(false); setTitle(""); }
         }}
-        className="flex-1 h-9 px-3 rounded-xl text-xs font-medium bg-slate-50 border border-slate-300 focus:outline-none focus:border-slate-800 text-slate-900 focus:bg-white transition-colors touch-manipulation"
+        className="flex-1 h-9 px-3 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-slate-800 dark:focus:border-teal-400 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 transition-colors touch-manipulation"
       />
       <button
         type="button"
         onClick={handleAdd}
         disabled={saving || !title.trim()}
-        className={cn("h-9 px-3 rounded-xl text-white text-xs font-bold transition-all shadow-sm disabled:opacity-40 active:opacity-75 touch-manipulation cursor-pointer", buttonBg)}
+        className={cn("h-9 px-3.5 rounded-xl text-white text-xs font-bold transition-all shadow-sm disabled:opacity-40 active:opacity-75 touch-manipulation cursor-pointer", buttonBg)}
       >
         OK
       </button>
       <button
         type="button"
         onClick={() => { setIsOpen(false); setTitle(""); }}
-        className="h-9 px-2 rounded-lg text-xs text-slate-400 hover:text-slate-700 cursor-pointer touch-manipulation"
+        className="h-9 px-2 rounded-lg text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer touch-manipulation"
       >
-        X
+        ✕
       </button>
     </div>
   );
@@ -343,17 +386,17 @@ export function BusinessCommandGrid({
     <div className="space-y-4 sm:space-y-6">
 
       {/* ─── MOBILE AGENDA & REUNIÕES (VISÍVEL EM TELEMÓVEL E TABLET) ─── */}
-      <div className="xl:hidden luxury-card rounded-2xl p-3.5 sm:p-4 border border-slate-200 relative overflow-hidden bg-white shadow-sm">
+      <div className="xl:hidden luxury-card rounded-2xl p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 relative overflow-hidden bg-white dark:bg-slate-900 shadow-sm">
         <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-blue-600 to-indigo-600 absolute top-0 left-0" />
 
         <div className="flex items-center justify-between gap-2 mb-3 pt-1">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0">
               <Calendar className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-[13px] font-black text-slate-900 leading-tight">Reuniões &amp; Agenda</h2>
-              <p suppressHydrationWarning className="text-[10.5px] text-slate-500 capitalize truncate">
+              <h2 className="text-[13px] font-black text-slate-900 dark:text-white leading-tight">Reuniões &amp; Agenda</h2>
+              <p suppressHydrationWarning className="text-[10.5px] text-slate-500 dark:text-slate-400 capitalize truncate">
                 {currentDateStr}
               </p>
             </div>
@@ -364,16 +407,16 @@ export function BusinessCommandGrid({
               <button
                 type="button"
                 onClick={onAddEvent}
-                className="h-8 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm active:opacity-75 touch-manipulation cursor-pointer transition-all"
+                className="h-8 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-teal-600 dark:hover:bg-teal-700 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm active:opacity-75 touch-manipulation cursor-pointer transition-all"
                 title="Agendar nova reunião ou visita"
               >
-                <Plus className="w-3.5 h-3.5 text-emerald-400" />
+                <Plus className="w-3.5 h-3.5 text-emerald-400 dark:text-white" />
                 <span>Reunião</span>
               </button>
             )}
             <Link
               href="/calendar"
-              className="h-8 px-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-600 flex items-center transition-colors"
+              className="h-8 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-300 flex items-center transition-colors"
             >
               Calendário
             </Link>
@@ -404,39 +447,39 @@ export function BusinessCommandGrid({
                 <div
                   key={evt.id}
                   onClick={() => onEditEvent?.(evt)}
-                  className="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-between gap-2.5 cursor-pointer transition-colors active:scale-98"
+                  className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2.5 cursor-pointer transition-colors active:scale-98"
                   title="Clica para ver ou editar reunião"
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <div className="flex flex-col items-center justify-center px-2 py-1 rounded-lg bg-white border border-slate-200 shrink-0 min-w-[54px] shadow-2xs">
+                    <div className="flex flex-col items-center justify-center px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shrink-0 min-w-[54px] shadow-2xs">
                       <span
                         suppressHydrationWarning
                         className={cn(
                           "text-[10px] font-black uppercase tracking-wider",
-                          isEvtToday ? "text-rose-600" : isEvtTomorrow ? "text-amber-600" : "text-teal-700"
+                          isEvtToday ? "text-rose-600 dark:text-rose-400" : isEvtTomorrow ? "text-amber-600 dark:text-amber-400" : "text-teal-700 dark:text-teal-400"
                         )}
                       >
                         {dateBadge}
                       </span>
                       {timeBadge && (
-                        <span suppressHydrationWarning className="text-[10px] font-mono font-bold text-slate-600">
+                        <span suppressHydrationWarning className="text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300">
                           {timeBadge}
                         </span>
                       )}
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <span className="text-xs font-bold text-slate-900 truncate block">
+                      <span className="text-xs font-bold text-slate-900 dark:text-white truncate block">
                         {evt.title}
                       </span>
                       <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                        <span className="text-[10px] text-slate-500 font-medium">
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
                           {evt.type === "SITE_VISIT" ? "Visita" : evt.type === "MEETING" ? "Reunião" : evt.type === "CALL" ? "Chamada" : "Evento"}
                         </span>
                         {evt.business && (
                           <>
-                            <span className="text-slate-300">·</span>
-                            <span className="text-[10px] font-semibold text-slate-700 truncate">
+                            <span className="text-slate-300 dark:text-slate-600">·</span>
+                            <span className="text-[10px] font-semibold text-slate-700 dark:text-slate-300 truncate">
                               {evt.business.name.split("—")[0].trim()}
                             </span>
                           </>
@@ -450,15 +493,15 @@ export function BusinessCommandGrid({
               );
             })}
             {upcomingEvents.length > 5 && (
-              <p className="text-[10.5px] text-center text-slate-400 font-medium pt-1">
+              <p className="text-[10.5px] text-center text-slate-400 dark:text-slate-400 font-medium pt-1">
                 +{upcomingEvents.length - 5} mais no calendário
               </p>
             )}
           </div>
         ) : (
-          <div className="py-4 px-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-1">
-            <p className="text-xs font-bold text-slate-700">Sem reuniões pendentes</p>
-            <p className="text-[11px] text-slate-400">Reuniões passadas já não são exibidas na agenda rápida.</p>
+          <div className="py-4 px-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700 text-center space-y-1">
+            <p className="text-xs font-bold text-slate-700 dark:text-slate-200">Sem reuniões pendentes</p>
+            <p className="text-[11px] text-slate-400 dark:text-slate-400">Reuniões passadas já não são exibidas na agenda rápida.</p>
           </div>
         )}
       </div>
@@ -466,23 +509,23 @@ export function BusinessCommandGrid({
       {/* ─── GRELHA UNIFICADA DE FRENTES & TAREFAS (1 COLUNA NO TELEMÓVEL, 2 NO DESKTOP) ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {businesses.map((biz) => {
-          const theme = BIZ_VISUAL_THEMES[biz.id] || DEFAULT_THEME;
+          const theme = getBusinessTheme(biz);
           const BizIcon = getIcon(biz.name);
           const bizTasks = tasks.filter((t) => t.business_id === biz.id);
           const doneTasks = bizTasks.filter((t) => t.status === "DONE");
           const pendingTasks = sortTasksByPriorityAndDueDate(bizTasks.filter((t) => t.status !== "DONE"));
-          const externalCrm = BUSINESS_EXTERNAL_CRM_LINKS[biz.id];
+          const externalCrm = getExternalCrm(biz);
           const bizProjects = openProjects.filter((p) => p.businessId === biz.id);
 
           return (
             <div
               key={biz.id}
-              className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 transition-all overflow-hidden flex flex-col relative"
+              className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all overflow-hidden flex flex-col relative"
             >
               <div className={cn("h-1.5 w-full bg-gradient-to-r", theme.gradientBar)} />
 
               {/* Card Header */}
-              <div className="p-3.5 sm:p-5 border-b border-slate-100">
+              <div className="p-3.5 sm:p-5 border-b border-slate-100 dark:border-slate-800/80">
                 <div className="flex items-center justify-between gap-2 sm:gap-3">
                   <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                     <button
@@ -498,7 +541,7 @@ export function BusinessCommandGrid({
                       <button
                         type="button"
                         onClick={() => openBusiness(biz.id)}
-                        className="text-sm sm:text-[15px] font-black text-slate-900 hover:underline transition-colors truncate block text-left cursor-pointer touch-manipulation"
+                        className="text-sm sm:text-[15px] font-black text-slate-900 dark:text-white hover:underline transition-colors truncate block text-left cursor-pointer touch-manipulation"
                       >
                         {biz.name}
                       </button>
@@ -506,7 +549,7 @@ export function BusinessCommandGrid({
                         <span className={cn("text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.2 border border-l-2", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
                           {theme.tag}
                         </span>
-                        <span className="text-[11px] font-medium text-slate-500 truncate">
+                        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 truncate">
                           {pendingTasks.length} {pendingTasks.length === 1 ? "ação" : "ações"}
                         </span>
                       </div>
@@ -543,7 +586,7 @@ export function BusinessCommandGrid({
                     <button
                       type="button"
                       onClick={() => openBusiness(biz.id)}
-                      className="h-8 w-8 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-800 hover:bg-slate-50 flex items-center justify-center transition-colors shrink-0 cursor-pointer touch-manipulation"
+                      className="h-8 w-8 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center transition-colors shrink-0 cursor-pointer touch-manipulation"
                       title="Ver página completa"
                     >
                       <ArrowUpRight className="w-4 h-4" />
@@ -556,7 +599,7 @@ export function BusinessCommandGrid({
               <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] font-black text-slate-900 uppercase tracking-wider">
+                    <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider">
                       {pendingTasks.length > 0
                         ? `${pendingTasks.length} ${pendingTasks.length === 1 ? "ação em aberto" : "ações em aberto"}`
                         : "Tarefas em Dia"}
@@ -589,13 +632,13 @@ export function BusinessCommandGrid({
 
                   {isLoading ? (
                     <div className="space-y-2 py-2">
-                      <div className="h-10 rounded-xl bg-slate-100/90 animate-pulse" />
-                      <div className="h-10 rounded-xl bg-slate-100/70 animate-pulse" />
+                      <div className="h-10 rounded-xl bg-slate-100/90 dark:bg-slate-800/60 animate-pulse" />
+                      <div className="h-10 rounded-xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse" />
                     </div>
                   ) : pendingTasks.length === 0 ? (
-                    <div className="py-6 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-1.5">
-                      <p className="text-xs font-bold text-slate-700">Sem tarefas pendentes</p>
-                      <p className="text-[11px] text-slate-400">Adiciona uma ação rápida em baixo.</p>
+                    <div className="py-6 px-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700 text-center space-y-1.5">
+                      <p className="text-xs font-bold text-slate-700 dark:text-slate-200">Sem tarefas pendentes</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">Adiciona uma ação rápida em baixo.</p>
                     </div>
                   ) : (
                     <div className="space-y-2 max-h-64 overflow-y-auto pr-0.5">
@@ -610,8 +653,8 @@ export function BusinessCommandGrid({
                             className={cn(
                               "group/t p-2.5 rounded-xl border transition-all cursor-pointer",
                               isDone
-                                ? "bg-slate-50 border-slate-100 opacity-60"
-                                : "bg-white border-slate-200 hover:border-slate-300 shadow-2xs"
+                                ? "bg-slate-50 dark:bg-slate-900/60 border-slate-100 dark:border-slate-800 opacity-60"
+                                : "bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600 shadow-2xs"
                             )}
                           >
                             <div className="flex items-start gap-2.5">
@@ -628,7 +671,7 @@ export function BusinessCommandGrid({
                                 {isDone ? (
                                   <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                                 ) : (
-                                  <Circle className="w-5 h-5 text-slate-300 hover:text-emerald-600" />
+                                  <Circle className="w-5 h-5 text-slate-300 dark:text-slate-600 hover:text-emerald-600" />
                                 )}
                               </button>
 
@@ -639,8 +682,8 @@ export function BusinessCommandGrid({
                                 <div className="flex items-start justify-between gap-1.5">
                                   <span
                                     className={cn(
-                                      "text-[13px] font-bold text-slate-900 block leading-snug break-words",
-                                      isDone && "line-through text-slate-400 font-normal"
+                                      "text-[13px] font-bold text-slate-900 dark:text-white block leading-snug break-words",
+                                      isDone && "line-through text-slate-400 dark:text-slate-500 font-normal"
                                     )}
                                   >
                                     {task.title}
@@ -650,7 +693,7 @@ export function BusinessCommandGrid({
                                     <button
                                       type="button"
                                       onClick={() => onDeleteTask(task.id)}
-                                      className="p-1.5 rounded-lg text-slate-300 hover:text-red-600 hover:bg-red-50 transition-colors touch-manipulation cursor-pointer min-w-[32px] min-h-[32px] flex items-center justify-center"
+                                      className="p-1.5 rounded-lg text-slate-300 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors touch-manipulation cursor-pointer min-w-[32px] min-h-[32px] flex items-center justify-center"
                                       title="Eliminar tarefa"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
@@ -658,7 +701,7 @@ export function BusinessCommandGrid({
                                     <button
                                       type="button"
                                       onClick={() => onEditTask(task)}
-                                      className="p-1.5 rounded-lg text-slate-300 hover:text-slate-700 hover:bg-slate-100 transition-colors touch-manipulation cursor-pointer min-w-[32px] min-h-[32px] flex items-center justify-center"
+                                      className="p-1.5 rounded-lg text-slate-300 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors touch-manipulation cursor-pointer min-w-[32px] min-h-[32px] flex items-center justify-center"
                                       title="Editar tarefa"
                                     >
                                       <Edit2 className="w-3.5 h-3.5" />
@@ -667,7 +710,7 @@ export function BusinessCommandGrid({
                                 </div>
 
                                 {task.description && !isDone && (
-                                  <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5 leading-relaxed">
+                                  <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-2 mt-0.5 leading-relaxed font-medium">
                                     {task.description}
                                   </p>
                                 )}
@@ -683,10 +726,10 @@ export function BusinessCommandGrid({
                                       className={cn(
                                         "flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md",
                                         due.isOverdue
-                                          ? "bg-red-50 text-red-700 border border-red-200"
+                                          ? "bg-red-50 text-red-700 border border-red-200 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800"
                                           : due.isToday
-                                          ? "bg-amber-50 text-amber-800 border border-amber-200 font-bold"
-                                          : "bg-slate-50 text-slate-600 border border-slate-200"
+                                          ? "bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800 font-bold"
+                                          : "bg-slate-50 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700"
                                       )}
                                     >
                                       <Clock className="w-3 h-3" />
@@ -695,9 +738,9 @@ export function BusinessCommandGrid({
                                   ) : task.created_at ? (
                                     <span
                                       suppressHydrationWarning
-                                      className="flex items-center gap-1 text-[10px] font-medium text-slate-600 bg-slate-50 border border-slate-200 px-1.5 py-0.5 rounded-md"
+                                      className="flex items-center gap-1 text-[10px] font-medium text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 rounded-md"
                                     >
-                                      <Calendar className="w-3 h-3 text-slate-500" />
+                                      <Calendar className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                                       <span suppressHydrationWarning>{fmtCreated(task.created_at)}</span>
                                     </span>
                                   ) : null}
@@ -712,10 +755,10 @@ export function BusinessCommandGrid({
 
                   {/* Inline Completed Tasks Drawer */}
                   {showCompletedBiz[biz.id] && doneTasks.length > 0 && (
-                    <div className="mt-3 pt-3 border-t border-slate-200/90 space-y-2 bg-slate-50/70 p-3 rounded-xl border border-dashed border-slate-200">
+                    <div className="mt-3 pt-3 border-t border-slate-200/90 dark:border-slate-800 space-y-2 bg-slate-50/70 dark:bg-slate-900/60 p-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
+                        <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                           <span>Concluídas ({doneTasks.length})</span>
                         </span>
                         <button
@@ -723,7 +766,7 @@ export function BusinessCommandGrid({
                           onClick={() => {
                             doneTasks.forEach((t) => onDeleteTask(t.id));
                           }}
-                          className="text-[11px] font-bold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer touch-manipulation flex items-center gap-1"
+                          className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:text-rose-700 hover:underline cursor-pointer touch-manipulation flex items-center gap-1"
                         >
                           <Trash2 className="w-3 h-3 text-rose-500" />
                           <span>Limpar Todas</span>
@@ -734,19 +777,19 @@ export function BusinessCommandGrid({
                         {doneTasks.map((t) => (
                           <div
                             key={t.id}
-                            className="p-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 shadow-2xs"
+                            className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 shadow-2xs"
                           >
                             <button
                               type="button"
                               onClick={() => onToggleTask(t)}
-                              className="shrink-0 -m-1.5 p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center text-emerald-600 cursor-pointer touch-manipulation"
+                              className="shrink-0 -m-1.5 p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center text-emerald-600 dark:text-emerald-400 cursor-pointer touch-manipulation"
                               title="Restaurar para pendente"
                             >
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                             </button>
                             <span
                               onClick={() => onToggleTask(t)}
-                              className="text-xs text-slate-400 line-through flex-1 truncate cursor-pointer select-none py-1"
+                              className="text-xs text-slate-400 dark:text-slate-400 line-through flex-1 truncate cursor-pointer select-none py-1"
                               title="Clica para reabrir tarefa"
                             >
                               {t.title}
@@ -754,7 +797,7 @@ export function BusinessCommandGrid({
                             <button
                               type="button"
                               onClick={() => onDeleteTask(t.id)}
-                              className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer touch-manipulation shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center"
+                              className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg cursor-pointer touch-manipulation shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center"
                               title="Eliminar definitivamente"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -767,16 +810,16 @@ export function BusinessCommandGrid({
                 </div>
 
                 {/* Quick Add Bar */}
-                <div className="mt-3 pt-3 border-t border-slate-100">
+                <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                   <QuickAddBar bizId={biz.id} buttonBg={theme.buttonBg} />
                 </div>
 
                 {/* Projetos & Oportunidades - Bloco Recolhível Discreto na Base */}
-                <details className="group/deals rounded-xl border border-slate-100 bg-slate-50/80 overflow-hidden mt-3">
-                  <summary className="p-2.5 flex items-center justify-between text-xs cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden hover:bg-slate-100/70 transition-colors">
+                <details className="group/deals rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 overflow-hidden mt-3">
+                  <summary className="p-2.5 flex items-center justify-between text-xs cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors">
                     <div className="flex items-center gap-2">
                       <FolderGit2 className={cn("w-3.5 h-3.5", theme.iconText)} />
-                      <span className="font-bold text-slate-700 text-[11px] uppercase tracking-wider">
+                      <span className="font-bold text-slate-700 dark:text-slate-200 text-[11px] uppercase tracking-wider">
                         {biz.id === "biz-construcao" ? "Obras em Curso" : "Oportunidades & Deals"}
                       </span>
                       <span className={cn("text-[10px] font-bold px-1.5 rounded-full border", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
@@ -883,27 +926,27 @@ export function BusinessCommandGrid({
           tabIndex={0}
         >
           <div
-            className="w-full max-w-lg bg-white rounded-2xl p-6 border border-slate-200 shadow-2xl space-y-4 text-slate-900"
+            className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 text-slate-900 dark:text-white"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-slate-700" />
-                <h3 className="text-base font-extrabold text-slate-900">
+                <FileText className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
                   {selectedNotePreview.title}
                 </h3>
               </div>
               <button
                 onClick={() => setSelectedNotePreview(null)}
-                className="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-800"
+                className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-800 dark:hover:text-white cursor-pointer"
               >
                 ✕
               </button>
             </div>
-            <div className="text-xs sm:text-sm text-slate-700 whitespace-pre-wrap max-h-96 overflow-y-auto leading-relaxed">
+            <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 whitespace-pre-wrap max-h-96 overflow-y-auto leading-relaxed font-normal">
               {selectedNotePreview.content}
             </div>
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={async () => {
@@ -912,16 +955,16 @@ export function BusinessCommandGrid({
                     setSelectedNotePreview(null);
                   }
                 }}
-                className="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-red-700 dark:text-rose-300 border border-red-200 dark:border-rose-800 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Eliminar</span>
               </button>
               <Link
                 href="/notes"
-                className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition-colors shadow-sm flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-teal-600 dark:hover:bg-teal-700 text-white text-xs font-extrabold transition-colors shadow-sm flex items-center gap-1.5"
               >
-                <Edit2 className="w-3.5 h-3.5 text-teal-400" />
+                <Edit2 className="w-3.5 h-3.5 text-teal-400 dark:text-white" />
                 <span>Abrir e Editar na Base de Conhecimento</span>
               </Link>
             </div>

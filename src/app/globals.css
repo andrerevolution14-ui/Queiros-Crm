@@ -233,27 +233,30 @@ button, [role="button"] {
 .dark .text-\[\#0f172a\],
 .dark .text-\[\#1c1917\],
 .dark .text-slate-900 {
-  color: #f8fafc !important;
+  color: #ffffff !important;
 }
 
 .dark .text-slate-800 {
-  color: #f1f5f9 !important;
+  color: #f8fafc !important;
 }
 
 .dark .text-slate-700 {
-  color: #e2e8f0 !important;
+  color: #f1f5f9 !important;
 }
 
 .dark .text-slate-600 {
+  color: #e2e8f0 !important;
+}
+
+.dark .text-slate-500,
+.dark .text-\[\#8c827a\],
+.dark .text-\[\#78716c\],
+.dark .text-\[\#a8a29e\] {
   color: #cbd5e1 !important;
 }
 
-.dark .text-slate-500 {
-  color: #94a3b8 !important;
-}
-
 .dark .text-slate-400 {
-  color: #64748b !important;
+  color: #94a3b8 !important;
 }
 
 /* Hover States */
@@ -294,6 +297,12 @@ button, [role="button"] {
   color: #f8fafc !important;
 }
 
+.dark input.bg-transparent,
+.dark textarea.bg-transparent {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
 .dark input:focus,
 .dark select:focus,
 .dark textarea:focus {
@@ -303,7 +312,7 @@ button, [role="button"] {
 
 .dark input::placeholder,
 .dark textarea::placeholder {
-  color: #52637f !important;
+  color: #64748b !important;
 }
 
 .dark select option {
@@ -330,68 +339,185 @@ button, [role="button"] {
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
 }
 
-/* KPI Cards Accents in Dark Mode */
+/* ═══ JEWEL PALETTES (DARK MODE ACCENTS) ═══ */
+
+/* Blue (Freitas Renovações / Reuniões) */
+.dark .bg-blue-50,
+.dark .bg-blue-50\/80,
+.dark .bg-blue-100 {
+  background-color: rgba(30, 64, 175, 0.28) !important;
+}
+.dark .text-blue-900,
+.dark .text-blue-800 {
+  color: #bfdbfe !important;
+}
+.dark .text-blue-700 {
+  color: #60a5fa !important;
+}
+.dark .text-blue-600 {
+  color: #93c5fd !important;
+}
+.dark .border-blue-200,
+.dark .border-blue-200\/80,
+.dark .border-blue-300 {
+  border-color: rgba(59, 130, 246, 0.45) !important;
+}
+
+/* Indigo (Promoção Imobiliária — Prédios) */
+.dark .bg-indigo-50,
+.dark .bg-indigo-50\/80,
+.dark .bg-indigo-100 {
+  background-color: rgba(49, 46, 129, 0.32) !important;
+}
+.dark .text-indigo-900,
+.dark .text-indigo-800 {
+  color: #c7d2fe !important;
+}
+.dark .text-indigo-700 {
+  color: #a5b4fc !important;
+}
+.dark .text-indigo-600 {
+  color: #c7d2fe !important;
+}
+.dark .border-indigo-200,
+.dark .border-indigo-200\/80,
+.dark .border-indigo-300 {
+  border-color: rgba(99, 102, 241, 0.45) !important;
+}
+
+/* Purple & Violet (Fix and Flip / Chamadas) */
+.dark .bg-purple-50,
+.dark .bg-purple-50\/80,
+.dark .bg-purple-100,
+.dark .bg-violet-50 {
+  background-color: rgba(88, 28, 135, 0.32) !important;
+}
+.dark .text-purple-900,
+.dark .text-purple-800 {
+  color: #e9d5ff !important;
+}
+.dark .text-purple-700,
+.dark .text-violet-700 {
+  color: #c084fc !important;
+}
+.dark .text-purple-600 {
+  color: #d8b4fe !important;
+}
+.dark .border-purple-200,
+.dark .border-purple-200\/80,
+.dark .border-purple-300,
+.dark .border-violet-200 {
+  border-color: rgba(168, 85, 247, 0.45) !important;
+}
+
+/* Cyan (Aquisição de Clientes / Vendas) */
+.dark .bg-cyan-50,
+.dark .bg-cyan-50\/80,
+.dark .bg-cyan-100 {
+  background-color: rgba(8, 51, 68, 0.45) !important;
+}
+.dark .text-cyan-900,
+.dark .text-cyan-800 {
+  color: #a5f3fc !important;
+}
+.dark .text-cyan-700 {
+  color: #38bdf8 !important;
+}
+.dark .text-cyan-600 {
+  color: #67e8f9 !important;
+}
+.dark .border-cyan-200,
+.dark .border-cyan-200\/80,
+.dark .border-cyan-300 {
+  border-color: rgba(6, 182, 212, 0.45) !important;
+}
+
+/* Amber (Promoção Moradias / Alta Prioridade) */
 .dark .bg-amber-50,
-.dark .bg-amber-50\/80 {
-  background-color: rgba(69, 26, 3, 0.35) !important;
+.dark .bg-amber-50\/80,
+.dark .bg-amber-100 {
+  background-color: rgba(69, 26, 3, 0.38) !important;
 }
 .dark .text-amber-900,
 .dark .text-amber-800 {
-  color: #fbbf24 !important;
+  color: #fde68a !important;
 }
 .dark .text-amber-700 {
-  color: #f59e0b !important;
+  color: #fbbf24 !important;
+}
+.dark .text-amber-600 {
+  color: #fcd34d !important;
 }
 .dark .border-amber-200,
-.dark .border-amber-200\/80 {
-  border-color: #78350f !important;
+.dark .border-amber-200\/80,
+.dark .border-amber-300 {
+  border-color: rgba(245, 158, 11, 0.45) !important;
 }
 
+/* Rose & Red (Urgente / Risco / Eliminar) */
 .dark .bg-rose-50,
-.dark .bg-rose-50\/80 {
-  background-color: rgba(76, 5, 25, 0.35) !important;
+.dark .bg-rose-50\/80,
+.dark .bg-red-50 {
+  background-color: rgba(76, 5, 25, 0.38) !important;
 }
 .dark .text-rose-900,
-.dark .text-rose-800 {
-  color: #fb7185 !important;
+.dark .text-rose-800,
+.dark .text-red-700 {
+  color: #fecdd3 !important;
 }
 .dark .text-rose-700 {
+  color: #fb7185 !important;
+}
+.dark .text-rose-600 {
   color: #f43f5e !important;
 }
 .dark .border-rose-200,
-.dark .border-rose-200\/80 {
-  border-color: #881337 !important;
+.dark .border-rose-200\/80,
+.dark .border-red-200 {
+  border-color: rgba(244, 63, 94, 0.45) !important;
 }
 
+/* Emerald (Feita / Concluída) */
 .dark .bg-emerald-50,
-.dark .bg-emerald-50\/80 {
-  background-color: rgba(2, 44, 34, 0.35) !important;
+.dark .bg-emerald-50\/80,
+.dark .bg-emerald-100 {
+  background-color: rgba(2, 44, 34, 0.4) !important;
 }
 .dark .text-emerald-900,
 .dark .text-emerald-800 {
-  color: #34d399 !important;
+  color: #a7f3d0 !important;
 }
 .dark .text-emerald-700 {
-  color: #10b981 !important;
+  color: #34d399 !important;
+}
+.dark .text-emerald-600 {
+  color: #6ee7b7 !important;
 }
 .dark .border-emerald-200,
-.dark .border-emerald-200\/80 {
-  border-color: #064e3b !important;
+.dark .border-emerald-200\/80,
+.dark .border-emerald-300 {
+  border-color: rgba(16, 185, 129, 0.45) !important;
 }
 
+/* Teal (Wholetailing / Sistema) */
 .dark .bg-teal-50,
-.dark .bg-teal-50\/80 {
-  background-color: rgba(4, 47, 46, 0.4) !important;
+.dark .bg-teal-50\/80,
+.dark .bg-teal-100 {
+  background-color: rgba(4, 47, 46, 0.45) !important;
 }
 .dark .text-teal-900,
 .dark .text-teal-800 {
-  color: #5eead4 !important;
+  color: #99f6e4 !important;
 }
 .dark .text-teal-700 {
   color: #2dd4bf !important;
 }
-.dark .border-teal-200 {
-  border-color: #115e59 !important;
+.dark .text-teal-600 {
+  color: #5eead4 !important;
+}
+.dark .border-teal-200,
+.dark .border-teal-300 {
+  border-color: rgba(20, 184, 166, 0.45) !important;
 }
 
 /* Modals Overlay & Body in Dark Mode */

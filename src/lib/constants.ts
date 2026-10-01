@@ -61,31 +61,31 @@ export const PRIORITY_STYLES: Record<
   { badge: string; dot: string; border: string; text: string; label: string; }
 > = {
   URGENT: {
-    badge: "bg-rose-600 text-white border border-rose-700 font-extrabold shadow-2xs",
+    badge: "bg-rose-600 text-white border border-rose-700 font-extrabold shadow-2xs dark:bg-rose-600 dark:text-white dark:border-rose-500",
     dot: "bg-rose-600",
     border: "border-l-rose-500",
-    text: "text-rose-600",
+    text: "text-rose-600 dark:text-rose-400 font-bold",
     label: "Urgente",
   },
   HIGH: {
-    badge: "bg-amber-500 text-white border border-amber-600 font-bold shadow-2xs",
+    badge: "bg-amber-500 text-white border border-amber-600 font-bold shadow-2xs dark:bg-amber-600 dark:text-white dark:border-amber-500",
     dot: "bg-amber-500",
     border: "border-l-amber-500",
-    text: "text-amber-700",
+    text: "text-amber-700 dark:text-amber-400 font-bold",
     label: "Alta",
   },
   MEDIUM: {
-    badge: "bg-teal-50 text-teal-800 border border-teal-200 font-bold",
+    badge: "bg-teal-50 text-teal-800 border border-teal-300 font-bold dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-700/80",
     dot: "bg-teal-600",
     border: "border-l-teal-500",
-    text: "text-teal-700",
+    text: "text-teal-700 dark:text-teal-300 font-semibold",
     label: "Média",
   },
   LOW: {
-    badge: "bg-slate-100 text-slate-700 border border-slate-300 font-semibold",
+    badge: "bg-slate-100 text-slate-800 border border-slate-300 font-semibold dark:bg-slate-800/90 dark:text-slate-200 dark:border-slate-700",
     dot: "bg-slate-500",
     border: "border-l-slate-400",
-    text: "text-slate-600",
+    text: "text-slate-700 dark:text-slate-300",
     label: "Baixa",
   },
 };
@@ -104,18 +104,18 @@ export const STATUS_STYLES: Record<
   { badge: string; text: string; label: string }
 > = {
   TODO: {
-    badge: "bg-[#18181b] text-[#a1a1aa] border border-[#272732] font-medium",
-    text: "text-[#a1a1aa]",
+    badge: "bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800/90 dark:text-slate-200 dark:border-slate-700 font-semibold",
+    text: "text-slate-700 dark:text-slate-200",
     label: "Não Feita",
   },
   IN_PROGRESS: {
-    badge: "bg-[#2a1705] text-[#f59e0b] border border-[#f59e0b]/40 font-medium",
-    text: "text-[#f59e0b]",
+    badge: "bg-amber-50 text-amber-800 border border-amber-300 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-700/80 font-bold shadow-xs",
+    text: "text-amber-700 dark:text-amber-400 font-bold",
     label: "Em curso",
   },
   DONE: {
-    badge: "bg-[#2a1705] text-[#f59e0b] border border-[#f59e0b]/60 font-bold shadow-[0_0_8px_rgba(245,158,11,0.25)]",
-    text: "text-[#f59e0b]",
+    badge: "bg-emerald-50 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-700/80 font-bold shadow-xs",
+    text: "text-emerald-700 dark:text-emerald-400 font-bold",
     label: "Feita",
   },
 };
@@ -131,31 +131,31 @@ export const EVENT_TYPE_LABELS: Record<string, string> = {
 export const EVENT_TYPE_STYLES: Record<string, { label: string; badge: string; dot: string; border: string }> = {
   MEETING: {
     label: "Reunião",
-    badge: "bg-blue-50 text-blue-700 border-blue-200",
+    badge: "bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950/70 dark:text-blue-300 dark:border-blue-800 font-bold",
     dot: "bg-blue-600",
     border: "border-l-blue-500",
   },
   SITE_VISIT: {
     label: "Visita a Obra",
-    badge: "bg-amber-50 text-amber-800 border-amber-200",
+    badge: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800 font-bold",
     dot: "bg-amber-600",
     border: "border-l-amber-500",
   },
   DEADLINE: {
     label: "Prazo / Escritura",
-    badge: "bg-rose-50 text-rose-700 border-rose-200",
+    badge: "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800 font-bold",
     dot: "bg-rose-600",
     border: "border-l-rose-500",
   },
   CALL: {
     label: "Chamada",
-    badge: "bg-purple-50 text-purple-700 border-purple-200",
+    badge: "bg-purple-50 text-purple-800 border-purple-200 dark:bg-purple-950/70 dark:text-purple-300 dark:border-purple-800 font-bold",
     dot: "bg-purple-600",
     border: "border-l-purple-500",
   },
   OTHER: {
     label: "Outro",
-    badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    badge: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800 font-bold",
     dot: "bg-emerald-600",
     border: "border-l-emerald-500",
   },
