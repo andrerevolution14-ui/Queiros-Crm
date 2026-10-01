@@ -1,47 +1,95 @@
 @import "tailwindcss";
 
-:root {
-  /* ═══ LUXURY EXECUTIVE THEME (SOFT VELVET CANVAS & JEWEL ACCENTS) ═══ */
-  --bg-app:        #f6f8fb;   /* soothing, soft executive light canvas — zero eye strain */
-  --bg-sidebar:    #ffffff;   /* crisp white sidebar */
-  --bg-card:       #ffffff;   /* elevated floating cards */
-  --bg-card-subtle:#f8fafc;   /* clean secondary surface */
-  --bg-card-hover: #f1f5f9;   /* subtle hover state */
-  --bg-elevated:   #ffffff;   /* modals, dropdowns */
-  --bg-input:      #f8fafc;   /* crisp inputs */
+@custom-variant dark (&:where(.dark, .dark *));
 
-  /* ═══ BORDERS (refined architectural lines) ═══ */
-  --border-1: #e2e8f0;   /* clean subtle border */
-  --border-2: #cbd5e1;   /* defined card border */
+:root {
+  /* ═══ LUXURY EXECUTIVE LIGHT THEME ═══ */
+  --bg-app:        #f6f8fb;
+  --bg-sidebar:    #ffffff;
+  --bg-card:       #ffffff;
+  --bg-card-subtle:#f8fafc;
+  --bg-card-hover: #f1f5f9;
+  --bg-elevated:   #ffffff;
+  --bg-input:      #f8fafc;
+
+  /* ═══ BORDERS ═══ */
+  --border-1: #e2e8f0;
+  --border-2: #cbd5e1;
   --border-3: rgba(13, 148, 136, 0.3);
 
-  /* ═══ TYPOGRAPHY (deep executive slate) ═══ */
-  --text-primary:   #0f172a;  /* deep obsidian slate */
-  --text-secondary: #334155;  /* medium refined slate */
-  --text-muted:     #64748b;  /* muted slate */
+  /* ═══ TYPOGRAPHY ═══ */
+  --text-primary:   #0f172a;
+  --text-secondary: #334155;
+  --text-muted:     #64748b;
   --text-white:     #ffffff;
 
   /* ═══ EXECUTIVE JEWEL ACCENTS ═══ */
-  --teal-primary:   #0d9488;  /* emerald teal */
-  --teal-dark:      #0f766e;  /* deep teal */
-  --teal-light:     #f0fdfa;  /* fresh soft wash */
-  --teal-border:    #99f6e4;  /* luminous border */
+  --teal-primary:   #0d9488;
+  --teal-dark:      #0f766e;
+  --teal-light:     #f0fdfa;
+  --teal-border:    #99f6e4;
 
-  --blue-primary:   #2563eb;  /* cobalt royal */
+  --blue-primary:   #2563eb;
   --blue-light:     #eff6ff;
   --blue-border:    #bfdbfe;
 
-  --amber-primary:  #d97706;  /* warm gold / cognac */
+  --amber-primary:  #d97706;
   --amber-light:    #fffbeb;
   --amber-border:   #fde68a;
 
-  --purple-primary: #7c3aed;  /* royal amethyst */
+  --purple-primary: #7c3aed;
   --purple-light:   #faf5ff;
   --purple-border:  #e9d5ff;
 
-  --cyan-primary:   #0891b2;  /* electric cyan */
+  --cyan-primary:   #0891b2;
   --cyan-light:     #ecfeff;
   --cyan-border:    #a5f3fc;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* ═══ LUXURY OBSIDIAN EXECUTIVE DARK THEME ═══ */
+  --bg-app:        #080c14;   /* deep obsidian velvet canvas */
+  --bg-sidebar:    #0b101b;   /* architectural midnight navy */
+  --bg-card:       #0f1728;   /* card surface */
+  --bg-card-subtle:#131c31;   /* secondary elevated surface */
+  --bg-card-hover: #17223b;   /* hover state */
+  --bg-elevated:   #151f36;   /* modals / popovers */
+  --bg-input:      #0a0f1c;   /* crisp dark inputs */
+
+  /* ═══ DARK BORDERS ═══ */
+  --border-1: #1c263c;
+  --border-2: #283754;
+  --border-3: rgba(20, 184, 166, 0.4);
+
+  /* ═══ DARK TYPOGRAPHY ═══ */
+  --text-primary:   #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted:     #94a3b8;
+  --text-white:     #ffffff;
+
+  /* ═══ DARK ACCENTS ═══ */
+  --teal-primary:   #14b8a6;
+  --teal-dark:      #2dd4bf;
+  --teal-light:     #042f2e;
+  --teal-border:    #115e59;
+
+  --blue-primary:   #3b82f6;
+  --blue-light:     #172554;
+  --blue-border:    #1e40af;
+
+  --amber-primary:  #f59e0b;
+  --amber-light:    #451a03;
+  --amber-border:   #78350f;
+
+  --purple-primary: #a855f7;
+  --purple-light:   #2e1065;
+  --purple-border:  #581c87;
+
+  --cyan-primary:   #06b6d4;
+  --cyan-light:     #083344;
+  --cyan-border:    #155e75;
 }
 
 /* ═══ BASE STYLES & IOS SAFARI FIXES ═══ */
@@ -55,15 +103,20 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
 body {
-  background-color: #f6f8fb;
-  color: #0f172a;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
   font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   letter-spacing: -0.011em;
   touch-action: manipulation;
   -webkit-overflow-scrolling: touch;
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Ensure all buttons and interactive controls register clicks on iOS Safari without delay */
@@ -86,10 +139,17 @@ button, [role="button"] {
 }
 ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
+.dark ::-webkit-scrollbar-thumb {
+  background: #233148;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #334464;
+}
+
 /* ═══ EXECUTIVE CLEAN CARDS (Elevation & Soft Layering) ═══ */
 .exec-card, .luxury-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-1);
   border-radius: 1.125rem;
   box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 4px 14px -2px rgba(15, 23, 42, 0.03);
 }
@@ -98,7 +158,7 @@ button, [role="button"] {
   transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .luxury-card-hover:hover {
-  border-color: #cbd5e1;
+  border-color: var(--border-2);
   transform: translateY(-2px);
   box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 12px 24px -4px rgba(15, 23, 42, 0.06);
 }
@@ -109,3 +169,251 @@ button, [role="button"] {
   to   { opacity: 1; transform: translateY(0); }
 }
 .animate-in { animation: fadeUp 0.15s ease-out forwards; }
+
+/* ═════════════════════════════════════════════════════════════
+   ═══ COMPLETE LUXURY DARK MODE STYLES & OVERRIDES ═══
+   ═════════════════════════════════════════════════════════════ */
+
+/* Canvas & Containers */
+.dark body,
+.dark .bg-\[\#f8fafc\],
+.dark .bg-\[\#f6f8fb\],
+.dark .bg-\[\#fdfcf9\],
+.dark .bg-\[\#faf8f5\] {
+  background-color: #080c14 !important;
+}
+
+/* Cards, Panels & Modals */
+.dark .bg-white {
+  background-color: #0f1728 !important;
+}
+
+.dark .bg-white\/95,
+.dark .bg-white\/90,
+.dark .bg-white\/80 {
+  background-color: rgba(15, 23, 40, 0.95) !important;
+}
+
+/* Subsurfaces */
+.dark .bg-slate-50,
+.dark .bg-slate-50\/50,
+.dark .bg-slate-50\/80 {
+  background-color: #0c121f !important;
+}
+
+.dark .bg-slate-100,
+.dark .bg-slate-100\/80 {
+  background-color: #141d30 !important;
+}
+
+.dark .bg-slate-200 {
+  background-color: #1d2942 !important;
+}
+
+/* Borders */
+.dark .border-\[\#e2e8f0\],
+.dark .border-\[\#eae5dc\],
+.dark .border-slate-200,
+.dark .border-slate-200\/80,
+.dark .border-slate-200\/60,
+.dark .border-slate-100 {
+  border-color: #1c263c !important;
+}
+
+.dark .border-\[\#cbd5e1\],
+.dark .border-slate-300 {
+  border-color: #273652 !important;
+}
+
+.dark .border-slate-400 {
+  border-color: #3b4d70 !important;
+}
+
+/* Typography Overrides */
+.dark .text-\[\#0f172a\],
+.dark .text-\[\#1c1917\],
+.dark .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+.dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+.dark .text-slate-700 {
+  color: #e2e8f0 !important;
+}
+
+.dark .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+.dark .text-slate-400 {
+  color: #64748b !important;
+}
+
+/* Hover States */
+.dark .hover\:bg-slate-50:hover {
+  background-color: #111a2d !important;
+}
+
+.dark .hover\:bg-slate-100:hover {
+  background-color: #162139 !important;
+}
+
+.dark .hover\:bg-\[\#f1f5f9\]:hover {
+  background-color: #162139 !important;
+}
+
+.dark .hover\:border-slate-300:hover {
+  border-color: #2d3e5e !important;
+}
+
+.dark .hover\:text-slate-900:hover {
+  color: #ffffff !important;
+}
+
+.dark .hover\:text-slate-800:hover {
+  color: #f8fafc !important;
+}
+
+.dark .hover\:text-slate-700:hover {
+  color: #e2e8f0 !important;
+}
+
+/* Form Controls: Inputs, Textareas, Selects */
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark select,
+.dark textarea {
+  background-color: #0b101c !important;
+  border-color: #223049 !important;
+  color: #f8fafc !important;
+}
+
+.dark input:focus,
+.dark select:focus,
+.dark textarea:focus {
+  background-color: #0d1424 !important;
+  border-color: #14b8a6 !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #52637f !important;
+}
+
+.dark select option {
+  background-color: #0f1728 !important;
+  color: #f8fafc !important;
+}
+
+/* Card Shadows & Elevation */
+.dark .exec-card,
+.dark .luxury-card {
+  background: #0f1728;
+  border-color: #1c263c;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
+}
+
+.dark .shadow-sm,
+.dark .shadow-xs,
+.dark .shadow-2xs {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.dark .shadow-2xl,
+.dark .shadow-xl {
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+}
+
+/* KPI Cards Accents in Dark Mode */
+.dark .bg-amber-50,
+.dark .bg-amber-50\/80 {
+  background-color: rgba(69, 26, 3, 0.35) !important;
+}
+.dark .text-amber-900,
+.dark .text-amber-800 {
+  color: #fbbf24 !important;
+}
+.dark .text-amber-700 {
+  color: #f59e0b !important;
+}
+.dark .border-amber-200,
+.dark .border-amber-200\/80 {
+  border-color: #78350f !important;
+}
+
+.dark .bg-rose-50,
+.dark .bg-rose-50\/80 {
+  background-color: rgba(76, 5, 25, 0.35) !important;
+}
+.dark .text-rose-900,
+.dark .text-rose-800 {
+  color: #fb7185 !important;
+}
+.dark .text-rose-700 {
+  color: #f43f5e !important;
+}
+.dark .border-rose-200,
+.dark .border-rose-200\/80 {
+  border-color: #881337 !important;
+}
+
+.dark .bg-emerald-50,
+.dark .bg-emerald-50\/80 {
+  background-color: rgba(2, 44, 34, 0.35) !important;
+}
+.dark .text-emerald-900,
+.dark .text-emerald-800 {
+  color: #34d399 !important;
+}
+.dark .text-emerald-700 {
+  color: #10b981 !important;
+}
+.dark .border-emerald-200,
+.dark .border-emerald-200\/80 {
+  border-color: #064e3b !important;
+}
+
+.dark .bg-teal-50,
+.dark .bg-teal-50\/80 {
+  background-color: rgba(4, 47, 46, 0.4) !important;
+}
+.dark .text-teal-900,
+.dark .text-teal-800 {
+  color: #5eead4 !important;
+}
+.dark .text-teal-700 {
+  color: #2dd4bf !important;
+}
+.dark .border-teal-200 {
+  border-color: #115e59 !important;
+}
+
+/* Modals Overlay & Body in Dark Mode */
+.dark .bg-slate-900\/50 {
+  background-color: rgba(3, 7, 18, 0.75) !important;
+}
+
+/* Mobile Tab Bar in Dark Mode */
+.dark nav[style*="rgba(255, 255, 255"] {
+  background: rgba(11, 16, 27, 0.98) !important;
+  border-top-color: #1c263c !important;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Primary Action Buttons */
+.dark .bg-slate-900:not(.badge-override) {
+  background-color: #0d9488 !important;
+  color: #ffffff !important;
+}
+.dark .hover\:bg-slate-800:hover {
+  background-color: #0f766e !important;
+}
+.dark .border-slate-800 {
+  border-color: #0d9488 !important;
+}

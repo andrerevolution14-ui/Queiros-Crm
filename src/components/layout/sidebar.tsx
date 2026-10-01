@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCRM, ActiveTab } from "./crm-shell";
 import {
   LayoutDashboard, CheckSquare, Calendar, FileText,
-  Building2, HardHat, Home, RefreshCw, Sun,
+  Building2, HardHat, Home, RefreshCw, Sun, Moon,
   Database, Plus, X, Search,
 } from "lucide-react";
 import { Business } from "@/lib/types";
@@ -37,7 +37,7 @@ export function Sidebar({
   onOpenCommandBar,
 }: SidebarProps) {
   const pathname = usePathname();
-  const { activeTab, setActiveTab, openBusiness, selectedBizId } = useCRM();
+  const { activeTab, setActiveTab, openBusiness, selectedBizId, theme, toggleTheme } = useCRM();
 
   return (
     <>
@@ -182,8 +182,27 @@ export function Sidebar({
           </div>
         </div>
 
-        {/* Footer with Database Status */}
-        <div className="p-3.5 border-t border-slate-200/80 bg-slate-50/50">
+        {/* Footer with Theme Switch & Database Status */}
+        <div className="p-3 border-t border-slate-200/80 bg-slate-50/50 space-y-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer shadow-2xs active:scale-[0.98]"
+            title={theme === "dark" ? "Ativar Modo Claro" : "Ativar Modo Noite"}
+          >
+            <div className="flex items-center gap-2">
+              {theme === "dark" ? (
+                <Sun className="w-3.5 h-3.5 text-amber-400" />
+              ) : (
+                <Moon className="w-3.5 h-3.5 text-slate-500" />
+              )}
+              <span>{theme === "dark" ? "Modo Claro" : "Modo Noite"}</span>
+            </div>
+            <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+              {theme === "dark" ? "ON" : "OFF"}
+            </span>
+          </button>
+
           <div className="flex items-center justify-between px-1.5 text-xs text-slate-600">
             <div className="flex items-center gap-1.5 font-medium">
               <Database className="w-3.5 h-3.5 text-slate-400" />

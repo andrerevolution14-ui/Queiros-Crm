@@ -26,6 +26,8 @@ interface CRMContextType {
   selectedBizId: string | null;
   openBusiness: (bizId: string) => void;
   currentDateStr: string;
+  theme: "light" | "dark";
+  toggleTheme: () => void;
   refreshData: () => Promise<void>;
   saveTask: (data: {
     id?: string;
@@ -128,6 +130,39 @@ export function CRMShell({
     }
     return null;
   });
+
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("crm-theme");
+      if (
+        saved === "dark" ||
+        (!saved && typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches)
+      ) {
+        setTheme("dark");
+        document.documentElement.classList.add("dark");
+      } else {
+        setTheme("light");
+        document.documentElement.classList.remove("dark");
+      }
+    } catch {}
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem("crm-theme", next);
+      } catch {}
+      if (next === "dark") {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     try {
@@ -584,6 +619,8 @@ export function CRMShell({
         selectedBizId,
         openBusiness,
         currentDateStr,
+        theme,
+        toggleTheme,
         refreshData: loadData,
         saveTask: handleSaveTask,
         toggleTask,
@@ -598,7 +635,7 @@ export function CRMShell({
         onOpenCommandBar: () => setIsCommandBarOpen(true),
       }}
     >
-      <div className="flex min-h-screen bg-[#f8fafc]">
+      <div className="flex min-h-screen bg-[#f8fafc] dark:bg-[#080c14] text-[#0f172a] dark:text-[#f8fafc] transition-colors duration-200">
         <Sidebar
           businesses={businesses}
           isDatabaseLive={isDatabaseLive}
@@ -607,7 +644,7 @@ export function CRMShell({
           onOpenNewTaskModal={() => openNewTaskModal()}
           onOpenCommandBar={() => setIsCommandBarOpen(true)}
         />
-        <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] pb-20 lg:pb-0">
+        <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] dark:bg-[#080c14] pb-20 lg:pb-0 transition-colors duration-200">
           {children}
         </div>
         <MobileTabBar />

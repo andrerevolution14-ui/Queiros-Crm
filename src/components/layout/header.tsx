@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, CalendarPlus, FileEdit, Menu, Search, Command, Calendar } from "lucide-react";
+import { Plus, CalendarPlus, FileEdit, Menu, Search, Command, Calendar, Sun, Moon } from "lucide-react";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 
@@ -26,7 +26,7 @@ export function Header({
   onNewNoteClick,
   onOpenSearch,
 }: HeaderProps) {
-  const { currentDateStr } = useCRM();
+  const { currentDateStr, theme, toggleTheme } = useCRM();
 
   return (
     <header className="h-14 sm:h-16 px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-[#e2e8f0]">
@@ -86,6 +86,27 @@ export function Header({
           <Calendar className="w-3.5 h-3.5 text-teal-600 shrink-0" />
           <span suppressHydrationWarning>{currentDateStr}</span>
         </span>
+
+        {/* Theme Toggle Button (Modo Noite / Modo Claro) */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          title={theme === "dark" ? "Mudar para modo claro" : "Mudar para modo noite"}
+          aria-label={theme === "dark" ? "Mudar para modo claro" : "Mudar para modo noite"}
+          className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer touch-manipulation active:scale-95"
+        >
+          {theme === "dark" ? (
+            <>
+              <Sun className="w-4 h-4 text-amber-400 animate-in spin-in-90" />
+              <span className="hidden sm:inline font-bold">Claro</span>
+            </>
+          ) : (
+            <>
+              <Moon className="w-4 h-4 text-slate-600 animate-in spin-in-90" />
+              <span className="hidden sm:inline font-bold">Noite</span>
+            </>
+          )}
+        </button>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
           {onNewNoteClick && (
