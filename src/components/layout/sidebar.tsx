@@ -21,11 +21,11 @@ interface SidebarProps {
   onOpenCommandBar?: () => void;
 }
 
-const navItems: { label: string; tab: ActiveTab; icon: typeof LayoutDashboard }[] = [
-  { label: "Dashboard", tab: "dashboard", icon: LayoutDashboard },
-  { label: "Tarefas", tab: "tasks", icon: CheckSquare },
-  { label: "Calendário", tab: "calendar", icon: Calendar },
-  { label: "Notas & Guiões", tab: "notes", icon: FileText },
+const navItems: { label: string; tab: ActiveTab; href: string; icon: typeof LayoutDashboard }[] = [
+  { label: "Dashboard", tab: "dashboard", href: "/", icon: LayoutDashboard },
+  { label: "Tarefas", tab: "tasks", href: "/tasks", icon: CheckSquare },
+  { label: "Calendário", tab: "calendar", href: "/calendar", icon: Calendar },
+  { label: "Notas & Guiões", tab: "notes", href: "/notes", icon: FileText },
 ];
 
 export function Sidebar({
@@ -52,7 +52,6 @@ export function Sidebar({
       )}
 
       <aside
-        aria-hidden={!isOpenMobile}
         className={cn(
           "w-64 flex-col h-screen shrink-0 bg-white border-r border-[#e2e8f0]",
           isOpenMobile
@@ -62,8 +61,8 @@ export function Sidebar({
       >
         {/* Brand Area with Prominent Centenario Logo */}
         <div className="h-24 px-5 flex items-center justify-between border-b border-[#e2e8f0] bg-white">
-          <button
-            type="button"
+          <Link
+            href="/"
             onClick={() => {
               onCloseMobile();
               setActiveTab("dashboard");
@@ -71,7 +70,7 @@ export function Sidebar({
             className="flex-1 flex items-center justify-center overflow-hidden cursor-pointer touch-manipulation"
           >
             <CentenarioLogo size="xl" />
-          </button>
+          </Link>
           <button
             type="button"
             onClick={onCloseMobile}
@@ -117,12 +116,12 @@ export function Sidebar({
             Menu Principal
           </div>
           {navItems.map((item) => {
-            const isActive = activeTab === item.tab;
+            const isActive = activeTab === item.tab || pathname === item.href;
             const Icon = item.icon;
             return (
-              <button
+              <Link
                 key={item.tab}
-                type="button"
+                href={item.href}
                 onClick={() => {
                   onCloseMobile();
                   setActiveTab(item.tab);
@@ -136,7 +135,7 @@ export function Sidebar({
               >
                 <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-teal-400" : "text-slate-400")} />
                 <span>{item.label}</span>
-              </button>
+              </Link>
             );
           })}
         </nav>
@@ -150,9 +149,9 @@ export function Sidebar({
             {businesses.map((biz) => {
               const isActive = (activeTab === "business" && selectedBizId === biz.id) || pathname === `/businesses/${biz.id}`;
               return (
-                <button
+                <Link
                   key={biz.id}
-                  type="button"
+                  href={`/businesses/${biz.id}`}
                   onClick={() => {
                     onCloseMobile();
                     openBusiness(biz.id);
@@ -177,7 +176,7 @@ export function Sidebar({
                     />
                     <span className="truncate">{biz.name.split("—")[0].trim()}</span>
                   </div>
-                </button>
+                </Link>
               );
             })}
           </div>

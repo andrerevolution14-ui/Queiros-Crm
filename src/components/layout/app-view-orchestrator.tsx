@@ -36,14 +36,8 @@ export function AppViewOrchestrator({
     deleteNote,
   } = useCRM();
 
-  useEffect(() => {
-    if (initialTab && initialTab !== activeTab) {
-      setActiveTab(initialTab, initialBizId);
-    }
-  }, [initialTab, initialBizId, activeTab, setActiveTab]);
-
-  const effectiveTab = activeTab || initialTab || "dashboard";
-  const effectiveBizId = selectedBizId || initialBizId;
+  const effectiveTab = initialTab || activeTab || "dashboard";
+  const effectiveBizId = initialBizId || selectedBizId;
 
   if (effectiveTab === "tasks") {
     return <TasksViewContent />;

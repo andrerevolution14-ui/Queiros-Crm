@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCRM, ActiveTab } from "./crm-shell";
 import { LayoutDashboard, CheckSquare, Calendar, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -19,6 +21,7 @@ const navItems: NavItem[] = [
 ];
 
 export function MobileTabBar() {
+  const pathname = usePathname();
   const { activeTab, setActiveTab } = useCRM();
 
   return (
@@ -35,12 +38,12 @@ export function MobileTabBar() {
       }}
     >
       {navItems.map((item) => {
-        const isActive = activeTab === item.tab;
+        const isActive = activeTab === item.tab || pathname === item.href;
         const Icon = item.icon;
         return (
-          <button
+          <Link
             key={item.tab}
-            type="button"
+            href={item.href}
             onClick={() => setActiveTab(item.tab)}
             className={cn(
               "flex flex-col items-center justify-center flex-1 h-full gap-0.5 transition-all duration-100 active:scale-90 select-none touch-manipulation cursor-pointer",
@@ -68,7 +71,7 @@ export function MobileTabBar() {
             >
               {item.label}
             </span>
-          </button>
+          </Link>
         );
       })}
     </nav>

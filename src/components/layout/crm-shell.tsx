@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, createContext, useContext, ReactNode } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import { Sidebar } from "./sidebar";
 import { TaskModal } from "../tasks/task-modal";
 import { EventModal } from "../events/event-modal";
@@ -84,6 +85,27 @@ export function CRMShell({
   initialNotes = [],
   currentDateStr: initialCurrentDateStr = "",
 }: CRMShellProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const getTabFromPath = useCallback((path: string): { tab: ActiveTab; bizId: string | null } => {
+    if (!path) return { tab: "dashboard", bizId: null };
+    if (path.startsWith("/tasks") || path.startsWith("/tarefas")) {
+      return { tab: "tasks", bizId: null };
+    }
+    if (path.startsWith("/calendar") || path.startsWith("/agenda")) {
+      return { tab: "calendar", bizId: null };
+    }
+    if (path.startsWith("/notes") || path.startsWith("/notas")) {
+      return { tab: "notes", bizId: null };
+    }
+    if (path.startsWith("/businesses/")) {
+      const bizId = path.replace("/businesses/", "");
+      return { tab: "business", bizId: bizId || null };
+    }
+    return { tab: "dashboard", bizId: null };
+  }, []);
+
   const [businesses, setBusinesses] = useState<Business[]>(
     initialBusinesses && initialBusinesses.length > 0 ? initialBusinesses : INITIAL_BUSINESSES
   );
@@ -93,6 +115,19 @@ export function CRMShell({
   const [notes, setNotes] = useState<Note[]>(initialNotes);
   const [isLoading, setIsLoading] = useState(initialTasks.length === 0);
   const [currentDateStr, setCurrentDateStr] = useState<string>(initialCurrentDateStr);
+
+  const [activeTab, setActiveTabState] = useState<ActiveTab>(() => {
+    if (typeof window !== "undefined") {
+      return getTabFromPath(window.location.pathname).tab;
+    }
+    return "dashboard";
+  });
+  const [selectedBizId, setSelectedBizId] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return getTabFromPath(window.location.pathname).bizId;
+    }
+    return null;
+  });
 
   useEffect(() => {
     try {
@@ -111,21 +146,22 @@ export function CRMShell({
   const [isOpenMobile, setIsOpenMobile] = useState(false);
   const [taskToEdit, setTaskToEdit] = useState<Task | null>(null);
   const [eventToEdit, setEventToEdit] = useState<Event | null>(null);
-  const [activeTab, setActiveTabState] = useState<ActiveTab>("dashboard");
-  const [selectedBizId, setSelectedBizId] = useState<string | null>(null);
   const [modalDefaultBizId, setModalDefaultBizId] = useState<string | undefined>();
   const [modalDefaultDate, setModalDefaultDate] = useState<string | undefined>();
+
+  // Synchronize state when pathname changes via Next.js router
+  useEffect(() => {
+    if (!pathname) return;
+    const { tab, bizId } = getTabFromPath(pathname);
+    setActiveTabState(tab);
+    setSelectedBizId(bizId);
+  }, [pathname, getTabFromPath]);
 
   const openBusiness = useCallback((bizId: string) => {
     setSelectedBizId(bizId);
     setActiveTabState("business");
-    if (typeof window !== "undefined") {
-      const url = `/businesses/${bizId}`;
-      if (window.location.pathname !== url) {
-        window.history.pushState(null, "", url);
-      }
-    }
-  }, []);
+    router.push(`/businesses/${bizId}`);
+  }, [router]);
 
   const setActiveTab = useCallback((tab: ActiveTab, bizId?: string) => {
     if (tab === "business" && bizId) {
@@ -134,44 +170,13 @@ export function CRMShell({
       setSelectedBizId(null);
     }
     setActiveTabState(tab);
-    if (typeof window !== "undefined") {
-      const url = tab === "dashboard"
-        ? "/"
-        : tab === "business" && bizId
-        ? `/businesses/${bizId}`
-        : `/${tab}`;
-      if (window.location.pathname !== url) {
-        window.history.pushState(null, "", url);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    const handlePopState = () => {
-      if (typeof window === "undefined") return;
-      const path = window.location.pathname;
-      if (path.startsWith("/tasks") || path.startsWith("/tarefas")) {
-        setActiveTabState("tasks");
-        setSelectedBizId(null);
-      } else if (path.startsWith("/calendar") || path.startsWith("/agenda")) {
-        setActiveTabState("calendar");
-        setSelectedBizId(null);
-      } else if (path.startsWith("/notes") || path.startsWith("/notas")) {
-        setActiveTabState("notes");
-        setSelectedBizId(null);
-      } else if (path.startsWith("/businesses/")) {
-        const bizId = path.replace("/businesses/", "");
-        setSelectedBizId(bizId);
-        setActiveTabState("business");
-      } else {
-        setActiveTabState("dashboard");
-        setSelectedBizId(null);
-      }
-    };
-    handlePopState();
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
+    const targetUrl = tab === "dashboard"
+      ? "/"
+      : tab === "business" && bizId
+      ? `/businesses/${bizId}`
+      : `/${tab}`;
+    router.push(targetUrl);
+  }, [router]);
 
   // ── Carrega todos os dados do servidor via Bootstrap Unificado ──
   const loadData = useCallback(async () => {
