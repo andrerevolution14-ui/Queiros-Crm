@@ -5,6 +5,7 @@ import { Note, Business } from "@/lib/types";
 import { useCRM } from "@/components/layout/crm-shell";
 import { Lightbulb, Send, Check, ArrowRight, Trash2, CheckSquare, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { stripHtml } from "@/lib/note-utils";
 
 interface UniversalInboxProps {
   inboxNotes: Note[];
@@ -157,7 +158,7 @@ export function UniversalInbox({ inboxNotes, businesses, onRefresh }: UniversalI
                         {note.title}
                       </span>
                       <p className="text-[11px] text-[#78716c] line-clamp-2 mt-0.5">
-                        {note.content}
+                        {stripHtml(note.content)}
                       </p>
                     </div>
 

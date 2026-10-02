@@ -2,6 +2,7 @@ import { prisma, withRetry } from "./prisma";
 import { PRECONFIGURED_BUSINESSES } from "./constants";
 import { Business, Task, Event, Note, TaskStatus, Priority } from "./types";
 import { sortTasksByPriorityAndDueDate } from "./task-utils";
+import { stripHtml } from "./note-utils";
 
 // ─── Mappers ──────────────────────────────────────────────────
 function mapTask(t: any): Task {
@@ -289,7 +290,8 @@ export async function createNote(data: {
   content: string;
   business_id?: string | null;
 }): Promise<Note> {
-  const searchable_index = `${data.title} ${data.content}`.replace(/[#*`\n_-]/g, " ");
+  const plainText = stripHtml(data.content);
+  const searchable_index = `${data.title} ${plainText}`.replace(/[#*`\n_-]/g, " ").trim();
   const created = await withRetry(() =>
     prisma.note.create({
       data: { title: data.title, content: data.content, searchable_index, business_id: data.business_id ?? null },
@@ -309,7 +311,8 @@ export async function updateNote(
     const title = data.title !== undefined ? data.title : existing.title;
     const content = data.content !== undefined ? data.content : existing.content;
     const business_id = data.business_id !== undefined ? data.business_id : existing.business_id;
-    const searchable_index = `${title} ${content}`.replace(/[#*`\n_-]/g, " ");
+    const plainText = stripHtml(content);
+    const searchable_index = `${title} ${plainText}`.replace(/[#*`\n_-]/g, " ").trim();
     const updated = await withRetry(() =>
       prisma.note.update({
         where: { id },

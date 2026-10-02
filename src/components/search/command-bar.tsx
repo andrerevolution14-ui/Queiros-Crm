@@ -6,6 +6,7 @@ import { Search, CheckSquare, FileText, Calendar, Building2, Plus, ArrowRight, X
 import { api } from "@/lib/api-client";
 import { Task, Note, Event, Business } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { stripHtml } from "@/lib/note-utils";
 
 interface CommandBarProps {
   isOpen: boolean;
@@ -65,7 +66,7 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
   );
 
   const filteredNotes = notes.filter(
-    (n) => !q || n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q)
+    (n) => !q || n.title.toLowerCase().includes(q) || stripHtml(n.content).toLowerCase().includes(q)
   );
 
   const filteredEvents = events.filter(
@@ -243,7 +244,7 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
                           {n.title || "Sem título"}
                         </span>
                         <p className="text-[11px] text-slate-500 line-clamp-1">
-                          {(n.content || "").replace(/[#*`-]/g, "")}
+                          {stripHtml(n.content)}
                         </p>
                       </div>
                     </div>

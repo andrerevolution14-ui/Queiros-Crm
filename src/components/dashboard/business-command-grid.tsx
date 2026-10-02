@@ -22,6 +22,7 @@ import { useState, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { useCRM } from "@/components/layout/crm-shell";
 import { getUpcomingEvents } from "@/lib/event-utils";
+import { markdownOrTextToHtml } from "@/lib/note-utils";
 
 interface Props {
   businesses: Business[];
@@ -943,9 +944,12 @@ export function BusinessCommandGrid({
                 ✕
               </button>
             </div>
-            <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 whitespace-pre-wrap max-h-96 overflow-y-auto leading-relaxed font-normal">
-              {selectedNotePreview.content}
-            </div>
+            <div
+              className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 max-h-96 overflow-y-auto leading-relaxed font-normal prose prose-slate dark:prose-invert max-w-none [&_mark]:px-1 [&_mark]:rounded-xs"
+              dangerouslySetInnerHTML={{
+                __html: markdownOrTextToHtml(selectedNotePreview.content || ""),
+              }}
+            />
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
               <button
                 type="button"
