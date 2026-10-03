@@ -35,14 +35,14 @@ export function GoalsView() {
     onOpenCommandBar,
   } = useCRM();
 
-  // Trimestre atual padrão (ex: Q1 2026 para outubro seria Q4, vamos detetar dinamicamente)
+  // Trimestre atual padrão (Q4 2026)
   const currentQStr = useMemo(() => {
     const now = new Date();
     const qNum = Math.floor(now.getMonth() / 3) + 1;
     return `Q${qNum} ${now.getFullYear()}`;
   }, []);
 
-  const [selectedQuarter, setSelectedQuarter] = useState<string>("ALL");
+  const [selectedQuarter, setSelectedQuarter] = useState<string>("Q4 2026");
   const [selectedBizId, setSelectedBizId] = useState<string>("ALL");
   const [activeTab, setActiveTab] = useState<"ACTIVE" | "COMPLETED">("ACTIVE");
 
@@ -53,7 +53,7 @@ export function GoalsView() {
   // Estados do formulário
   const [formTitle, setFormTitle] = useState("");
   const [formDescription, setFormDescription] = useState("");
-  const [formQuarter, setFormQuarter] = useState(currentQStr);
+  const [formQuarter, setFormQuarter] = useState("Q4 2026");
   const [formBizId, setFormBizId] = useState("NONE");
   const [formTarget, setFormTarget] = useState("");
   const [formCurrent, setFormCurrent] = useState("");
@@ -61,13 +61,20 @@ export function GoalsView() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Obter lista única de quarters registados mais os defaults
+  // Obter lista única de trimestres a partir de Q4 2026 para cima, ordenada cronologicamente
   const availableQuarters = useMemo(() => {
-    const set = new Set<string>([currentQStr, ...DEFAULT_QUARTERS]);
+    const set = new Set<string>(DEFAULT_QUARTERS);
+    if (currentQStr) set.add(currentQStr);
     goals.forEach((g) => {
       if (g.quarter) set.add(g.quarter);
     });
-    return Array.from(set);
+    return Array.from(set).sort((a, b) => {
+      const matchA = a.match(/Q([1-4])\s*(\d{4})/i);
+      const matchB = b.match(/Q([1-4])\s*(\d{4})/i);
+      const valA = matchA ? parseInt(matchA[2], 10) * 10 + parseInt(matchA[1], 10) : 0;
+      const valB = matchB ? parseInt(matchB[2], 10) * 10 + parseInt(matchB[1], 10) : 0;
+      return valA - valB;
+    });
   }, [goals, currentQStr]);
 
   // Filtragem

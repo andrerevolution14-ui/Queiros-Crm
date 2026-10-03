@@ -183,11 +183,14 @@ export const DEAL_STATUS_LABELS: Record<string, string> = {
 };
 
 export const DEFAULT_QUARTERS = [
-  "Q1 2026",
-  "Q2 2026",
-  "Q3 2026",
   "Q4 2026",
   "Q1 2027",
   "Q2 2027",
+  "Q3 2027",
+  "Q4 2027",
+  "Q1 2028",
+  "Q2 2028",
+  "Q3 2028",
+  "Q4 2028",
 ];
 
