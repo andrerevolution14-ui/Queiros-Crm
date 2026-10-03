@@ -128,6 +128,14 @@ export const EVENT_TYPE_LABELS: Record<string, string> = {
   OTHER: "Outro",
 };
 
+export const RECURRENCE_LABELS: Record<string, string> = {
+  NONE: "Não repete",
+  WEEKLY: "Todas as semanas",
+  BIWEEKLY: "A cada 2 semanas",
+  MONTHLY: "Todos os meses",
+  DAILY: "Todos os dias",
+};
+
 export const EVENT_TYPE_STYLES: Record<string, { label: string; badge: string; dot: string; border: string }> = {
   MEETING: {
     label: "Reunião",
@@ -160,4 +168,26 @@ export const EVENT_TYPE_STYLES: Record<string, { label: string; badge: string; d
     border: "border-l-emerald-500",
   },
 };
+
+export const DEAL_TYPE_LABELS: Record<string, string> = {
+  SALE: "Venda Imobiliária",
+  COMMISSION: "Comissão / Intermediação",
+  REVENUE: "Margem de Obra / Serviço",
+  CONSULTING: "Consultoria & Estratégia",
+  OTHER: "Outro Rendimento",
+};
+
+export const DEAL_STATUS_LABELS: Record<string, string> = {
+  COMPLETED: "Recebido / Concluído",
+  PENDING: "Pendente / Em Fecho",
+};
+
+export const DEFAULT_QUARTERS = [
+  "Q1 2026",
+  "Q2 2026",
+  "Q3 2026",
+  "Q4 2026",
+  "Q1 2027",
+  "Q2 2027",
+];
 

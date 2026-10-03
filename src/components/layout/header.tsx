@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, CalendarPlus, FileEdit, Menu, Search, Command, Calendar, Sun, Moon } from "lucide-react";
+import { Plus, CalendarPlus, FileEdit, Menu, Search, Command, Calendar, Sun, Moon, Eye, EyeOff } from "lucide-react";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
+import { cn } from "@/lib/utils";
 
 import { useCRM } from "./crm-shell";
 
@@ -26,7 +27,7 @@ export function Header({
   onNewNoteClick,
   onOpenSearch,
 }: HeaderProps) {
-  const { currentDateStr, theme, toggleTheme } = useCRM();
+  const { currentDateStr, theme, toggleTheme, privacyMode, togglePrivacyMode } = useCRM();
 
   return (
     <header className="h-14 sm:h-16 px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-[#e2e8f0]">
@@ -86,6 +87,32 @@ export function Header({
           <Calendar className="w-3.5 h-3.5 text-teal-600 shrink-0" />
           <span suppressHydrationWarning>{currentDateStr}</span>
         </span>
+
+        {/* Privacy Mode Toggle Button (Ocultar Valores e Lucro em ecrã partilhado) */}
+        <button
+          type="button"
+          onClick={togglePrivacyMode}
+          title={privacyMode ? "Modo de Privacidade Ativo (valores ocultados). Clica para mostrar." : "Ativar Modo de Privacidade (ocultar lucros e valores em ecrã partilhado)."}
+          aria-label={privacyMode ? "Mostrar valores monetários" : "Ocultar valores monetários"}
+          className={cn(
+            "h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer touch-manipulation active:scale-95",
+            privacyMode
+              ? "bg-amber-500 hover:bg-amber-600 text-white border-amber-600 shadow-amber-500/20"
+              : "bg-white border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900"
+          )}
+        >
+          {privacyMode ? (
+            <>
+              <EyeOff className="w-3.5 h-3.5 text-white" />
+              <span className="hidden sm:inline font-bold">Privado</span>
+            </>
+          ) : (
+            <>
+              <Eye className="w-3.5 h-3.5 text-slate-500" />
+              <span className="hidden sm:inline font-bold">Visível</span>
+            </>
+          )}
+        </button>
 
         {/* Theme Toggle Button (Modo Noite / Modo Claro) */}
         <button

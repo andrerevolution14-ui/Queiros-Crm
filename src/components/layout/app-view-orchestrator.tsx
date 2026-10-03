@@ -5,6 +5,8 @@ import { useCRM, ActiveTab } from "./crm-shell";
 import { DashboardViewContent } from "@/components/dashboard/dashboard-view-content";
 import { TasksViewContent } from "@/components/tasks/tasks-view-content";
 import { CalendarView } from "@/components/calendar/calendar-view";
+import { GoalsView } from "@/components/goals/goals-view";
+import { FinancesView } from "@/components/finances/finances-view";
 import { NoteEditor } from "@/components/notes/note-editor";
 import { BusinessClientView } from "@/components/businesses/business-client-view";
 import { Header } from "./header";
@@ -65,6 +67,34 @@ export function AppViewOrchestrator({
             onEditTask={openEditTaskModal}
           />
         </main>
+      </div>
+    );
+  }
+
+  if (effectiveTab === "goals") {
+    return (
+      <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] dark:bg-[#080c14] text-[#0f172a] dark:text-[#f8fafc] min-h-screen">
+        <Header
+          title="Objetivos Trimestrais"
+          subtitle="Planeamento estratégico, metas por negócio e arquivo de vitórias concluídas"
+          onOpenMobileMenu={openMobileMenu}
+          onOpenSearch={onOpenCommandBar}
+        />
+        <GoalsView />
+      </div>
+    );
+  }
+
+  if (effectiveTab === "finances") {
+    return (
+      <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] dark:bg-[#080c14] text-[#0f172a] dark:text-[#f8fafc] min-h-screen">
+        <Header
+          title="Lucro Realizado & Deals"
+          subtitle="Registo de transações financeiras, margens de obras e comissões por negócio"
+          onOpenMobileMenu={openMobileMenu}
+          onOpenSearch={onOpenCommandBar}
+        />
+        <FinancesView />
       </div>
     );
   }

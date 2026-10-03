@@ -6,13 +6,12 @@ import { Sidebar } from "./sidebar";
 import { TaskModal } from "../tasks/task-modal";
 import { EventModal } from "../events/event-modal";
 import { CommandBar } from "../search/command-bar";
-import { Business, Task, Priority, TaskStatus, Event, Note } from "@/lib/types";
+import { Business, Task, Priority, TaskStatus, Event, Note, Goal, Deal } from "@/lib/types";
 import { api } from "@/lib/api-client";
 import { PRECONFIGURED_BUSINESSES } from "@/lib/constants";
 import { MobileTabBar } from "./mobile-tab-bar";
-import { AppViewOrchestrator } from "./app-view-orchestrator";
 
-export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "business";
+export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "goals" | "finances" | "business";
 
 interface CRMContextType {
   businesses: Business[];
@@ -20,6 +19,8 @@ interface CRMContextType {
   tasks: Task[];
   events: Event[];
   notes: Note[];
+  goals: Goal[];
+  deals: Deal[];
   isLoading: boolean;
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab, bizId?: string) => void;
@@ -28,6 +29,8 @@ interface CRMContextType {
   currentDateStr: string;
   theme: "light" | "dark";
   toggleTheme: () => void;
+  privacyMode: boolean;
+  togglePrivacyMode: () => void;
   refreshData: () => Promise<void>;
   saveTask: (data: {
     id?: string;
@@ -36,7 +39,7 @@ interface CRMContextType {
     priority?: Priority;
     status?: TaskStatus;
     due_date?: string | null;
-    business_id: string;
+    business_id?: string | null;
   }) => Promise<void>;
   toggleTask: (task: Task) => Promise<void>;
   deleteTask: (taskId: string) => Promise<void>;
@@ -47,6 +50,29 @@ interface CRMContextType {
     business_id?: string | null;
   }) => Promise<Note | void>;
   deleteNote: (id: string) => Promise<void>;
+  saveGoal: (data: {
+    id?: string;
+    title: string;
+    description?: string;
+    quarter: string;
+    target_value?: number | null;
+    current_value?: number | null;
+    unit?: string | null;
+    business_id?: string | null;
+  }) => Promise<void>;
+  toggleGoal: (id: string) => Promise<void>;
+  deleteGoal: (id: string) => Promise<void>;
+  saveDeal: (data: {
+    id?: string;
+    title: string;
+    description?: string;
+    amount: number;
+    date: string;
+    type?: string;
+    status?: string;
+    business_id?: string | null;
+  }) => Promise<void>;
+  deleteDeal: (id: string) => Promise<void>;
   openNewTaskModal: (defaultBizId?: string) => void;
   openEditTaskModal: (task: Task) => void;
   openNewEventModal: (defaultDate?: string) => void;
@@ -76,6 +102,8 @@ interface CRMShellProps {
   initialTasks?: Task[];
   initialEvents?: Event[];
   initialNotes?: Note[];
+  initialGoals?: Goal[];
+  initialDeals?: Deal[];
   currentDateStr?: string;
 }
 
@@ -85,6 +113,8 @@ export function CRMShell({
   initialTasks = [],
   initialEvents = [],
   initialNotes = [],
+  initialGoals = [],
+  initialDeals = [],
   currentDateStr: initialCurrentDateStr = "",
 }: CRMShellProps) {
   const router = useRouter();
@@ -101,6 +131,12 @@ export function CRMShell({
     if (path.startsWith("/notes") || path.startsWith("/notas")) {
       return { tab: "notes", bizId: null };
     }
+    if (path.startsWith("/goals") || path.startsWith("/objetivos")) {
+      return { tab: "goals", bizId: null };
+    }
+    if (path.startsWith("/finances") || path.startsWith("/lucro")) {
+      return { tab: "finances", bizId: null };
+    }
     if (path.startsWith("/businesses/")) {
       const bizId = path.replace("/businesses/", "");
       return { tab: "business", bizId: bizId || null };
@@ -115,8 +151,29 @@ export function CRMShell({
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
   const [events, setEvents] = useState<Event[]>(initialEvents);
   const [notes, setNotes] = useState<Note[]>(initialNotes);
+  const [goals, setGoals] = useState<Goal[]>(initialGoals);
+  const [deals, setDeals] = useState<Deal[]>(initialDeals);
   const [isLoading, setIsLoading] = useState(initialTasks.length === 0);
   const [currentDateStr, setCurrentDateStr] = useState<string>(initialCurrentDateStr);
+
+  const [privacyMode, setPrivacyMode] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        return localStorage.getItem("crm-privacy") === "true";
+      } catch {}
+    }
+    return false;
+  });
+
+  const togglePrivacyMode = useCallback(() => {
+    setPrivacyMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("crm-privacy", String(next));
+      } catch {}
+      return next;
+    });
+  }, []);
 
   const [activeTab, setActiveTabState] = useState<ActiveTab>(() => {
     if (typeof window !== "undefined") {
@@ -184,7 +241,6 @@ export function CRMShell({
   const [modalDefaultBizId, setModalDefaultBizId] = useState<string | undefined>();
   const [modalDefaultDate, setModalDefaultDate] = useState<string | undefined>();
 
-  // Synchronize state when pathname changes via Next.js router
   useEffect(() => {
     if (!pathname) return;
     const { tab, bizId } = getTabFromPath(pathname);
@@ -198,40 +254,28 @@ export function CRMShell({
     router.push(`/businesses/${bizId}`);
   }, [router]);
 
-  const setActiveTab = useCallback((tab: ActiveTab, bizId?: string) => {
-    if (tab === "business" && bizId) {
-      setSelectedBizId(bizId);
-    } else if (tab !== "business") {
-      setSelectedBizId(null);
-    }
-    setActiveTabState(tab);
-    const targetUrl = tab === "dashboard"
-      ? "/"
-      : tab === "business" && bizId
-      ? `/businesses/${bizId}`
-      : `/${tab}`;
-    router.push(targetUrl);
-  }, [router]);
+  const setActiveTab = useCallback(
+    (tab: ActiveTab, bizId?: string) => {
+      setActiveTabState(tab);
+      if (tab === "business" && bizId) {
+        setSelectedBizId(bizId);
+        router.push(`/businesses/${bizId}`);
+      } else if (tab === "dashboard") {
+        setSelectedBizId(null);
+        router.push("/");
+      } else {
+        setSelectedBizId(null);
+        router.push(`/${tab}`);
+      }
+    },
+    [router]
+  );
 
-  // ── Carrega todos os dados do servidor via Bootstrap Unificado ──
   const loadData = useCallback(async () => {
     try {
       const data = await api.getBootstrap();
       if (data.businesses && data.businesses.length > 0) {
-        setBusinesses((prev) => {
-          if (
-            prev.length === data.businesses.length &&
-            prev.every(
-              (b, i) =>
-                b.id === data.businesses[i].id &&
-                b.name === data.businesses[i].name &&
-                b.color_code === data.businesses[i].color_code
-            )
-          ) {
-            return prev;
-          }
-          return data.businesses;
-        });
+        setBusinesses(data.businesses);
         setIsDatabaseLive(data.databaseLive);
       }
       if (Array.isArray(data.tasks)) {
@@ -240,7 +284,7 @@ export function CRMShell({
           if (pending.length === 0) return data.tasks;
           return [
             ...pending,
-            ...data.tasks.filter((t) => !pending.some((p) => p.title === t.title && p.business_id === t.business_id)),
+            ...data.tasks.filter((t: Task) => !pending.some((p) => p.title === t.title && p.business_id === t.business_id)),
           ];
         });
       }
@@ -258,41 +302,40 @@ export function CRMShell({
           return [...pending, ...data.notes];
         });
       }
+      if (Array.isArray(data.goals)) {
+        setGoals((prev) => {
+          const pending = prev.filter((g) => g.id.startsWith("temp-"));
+          if (pending.length === 0) return data.goals;
+          return [...pending, ...data.goals];
+        });
+      }
+      if (Array.isArray(data.deals)) {
+        setDeals((prev) => {
+          const pending = prev.filter((d) => d.id.startsWith("temp-"));
+          if (pending.length === 0) return data.deals;
+          return [...pending, ...data.deals];
+        });
+      }
     } catch (e) {
       console.warn("Bootstrap sync error, falling back to separate calls:", e);
       try {
-        const [biz, tks, evts, nts] = await Promise.all([
+        const [biz, tks, evts, nts, gls, dls] = await Promise.all([
           api.getBusinesses().catch(() => null),
           api.getTasks().catch(() => []),
           api.getEvents().catch(() => []),
           api.getNotes().catch(() => []),
+          api.getGoals().catch(() => []),
+          api.getDeals().catch(() => []),
         ]);
         if (biz?.businesses) {
-          setBusinesses((prev) => {
-            if (
-              prev.length === biz.businesses.length &&
-              prev.every(
-                (b, i) =>
-                  b.id === biz.businesses[i].id &&
-                  b.name === biz.businesses[i].name &&
-                  b.color_code === biz.businesses[i].color_code
-              )
-            ) {
-              return prev;
-            }
-            return biz.businesses;
-          });
+          setBusinesses(biz.businesses);
           setIsDatabaseLive(biz.isLive);
         }
-        if (Array.isArray(tks)) {
-          setTasks((prev) => {
-            const pending = prev.filter((t) => t.id.startsWith("temp-"));
-            if (pending.length === 0) return tks;
-            return [...pending, ...tks.filter((t) => !pending.some((p) => p.title === t.title && p.business_id === t.business_id))];
-          });
-        }
+        if (Array.isArray(tks)) setTasks(tks);
         if (Array.isArray(evts)) setEvents(evts);
         if (Array.isArray(nts)) setNotes(nts);
+        if (Array.isArray(gls)) setGoals(gls);
+        if (Array.isArray(dls)) setDeals(dls);
       } catch (fallbackErr) {
         console.error("All fetch fallbacks failed:", fallbackErr);
       }
@@ -304,17 +347,15 @@ export function CRMShell({
   useEffect(() => {
     loadData();
 
-    // Safety timeout: dismiss skeleton loader after 2.5s maximum so user is NEVER stuck on mobile
     const safetyTimer = setTimeout(() => {
       setIsLoading(false);
     }, 2500);
 
-    // Auto-polling sync (idêntico ao CRM-wholetaling): cada 10s quando a página está visível
     const interval = setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState === "visible") {
         loadData();
       }
-    }, 10000);
+    }, 12000);
 
     return () => {
       clearTimeout(safetyTimer);
@@ -322,7 +363,6 @@ export function CRMShell({
     };
   }, [loadData]);
 
-  // Escuta eventos globais de alteração de dados
   useEffect(() => {
     const handleDataChanged = () => {
       loadData();
@@ -331,28 +371,15 @@ export function CRMShell({
     return () => window.removeEventListener("crm:data-changed", handleDataChanged);
   }, [loadData]);
 
-  // Keyboard shortcut Cmd+K / Ctrl+K
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setIsCommandBarOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  // ── Modal helpers ─────────────────────────────────────────
-  const openNewTaskModal = (bizId?: string) => {
+  const openNewTaskModal = (defaultBizId?: string) => {
     setTaskToEdit(null);
-    setModalDefaultBizId(bizId);
+    setModalDefaultBizId(defaultBizId);
     setIsTaskModalOpen(true);
   };
 
   const openEditTaskModal = (task: Task) => {
     setTaskToEdit(task);
-    setModalDefaultBizId(task.business_id);
+    setModalDefaultBizId(task.business_id || undefined);
     setIsTaskModalOpen(true);
   };
 
@@ -373,8 +400,7 @@ export function CRMShell({
     setIsEventModalOpen(true);
   };
 
-  // ── Task mutations (Instant Optimistic UI + Async Background Sync) ──
-  // ── Task mutations (Instant Optimistic UI + Server Sync) ──
+  // ── Task mutations ──────────────────────────────────────────
   const handleSaveTask = async (data: {
     id?: string;
     title: string;
@@ -382,32 +408,31 @@ export function CRMShell({
     priority?: Priority;
     status?: TaskStatus;
     due_date?: string | null;
-    business_id: string;
+    business_id?: string | null;
   }) => {
     const priority = data.priority || "MEDIUM";
     const status = data.status || "TODO";
+    const bizId = data.business_id && data.business_id !== "general" && data.business_id !== "ALL" ? data.business_id : null;
 
     if (data.id) {
-      // Optimistic update
       setTasks((prev) =>
         prev.map((t) =>
           t.id === data.id
-            ? { ...t, ...data, priority, status, updated_at: new Date().toISOString() }
+            ? { ...t, ...data, business_id: bizId, priority, status, updated_at: new Date().toISOString() }
             : t
         )
       );
       try {
-        const updated = await api.updateTask(data.id, { ...data, priority, status });
+        const updated = await api.updateTask(data.id, { ...data, business_id: bizId, priority, status });
         setTasks((prev) => prev.map((t) => (t.id === data.id ? updated : t)));
       } catch (e) {
         console.error("Erro ao actualizar tarefa:", e);
-        await loadData(); // rollback
+        await loadData();
         throw e;
       }
     } else {
-      // Instant Optimistic Create
       const tempId = `temp-task-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
-      const targetBiz = businesses.find((b) => b.id === data.business_id);
+      const targetBiz = bizId ? businesses.find((b) => b.id === bizId) : undefined;
       const optimisticTask: Task = {
         id: tempId,
         title: data.title,
@@ -415,7 +440,7 @@ export function CRMShell({
         priority,
         status,
         due_date: data.due_date || null,
-        business_id: data.business_id,
+        business_id: bizId,
         business: targetBiz
           ? {
               id: targetBiz.id,
@@ -437,16 +462,17 @@ export function CRMShell({
           priority,
           status,
           due_date: data.due_date,
-          business_id: data.business_id,
+          business_id: bizId,
         });
 
         setTasks((prev) => {
-          const hasTemp = prev.some((t) => t.id === tempId);
-          if (hasTemp) {
-            return prev.map((t) => (t.id === tempId ? created : t));
+          const index = prev.findIndex((t) => t.id === tempId);
+          if (index !== -1) {
+            const next = [...prev];
+            next[index] = created;
+            return next;
           }
-          const exists = prev.some((t) => t.id === created.id);
-          if (!exists) {
+          if (!prev.some((t) => t.id === created.id)) {
             return [created, ...prev];
           }
           return prev;
@@ -461,7 +487,6 @@ export function CRMShell({
 
   const toggleTask = async (task: Task) => {
     const nextStatus: TaskStatus = task.status === "DONE" ? "TODO" : "DONE";
-    // Optimistic
     setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: nextStatus } : t)));
     try {
       await api.updateTask(task.id, { status: nextStatus });
@@ -472,7 +497,6 @@ export function CRMShell({
   };
 
   const deleteTask = async (taskId: string) => {
-    // Optimistic
     setTasks((prev) => prev.filter((t) => t.id !== taskId));
     try {
       await api.deleteTask(taskId);
@@ -482,7 +506,7 @@ export function CRMShell({
     }
   };
 
-  // ── Note mutations (optimistic UI + server sync) ──────────
+  // ── Note mutations ──────────────────────────────────────────
   const handleSaveNote = async (data: {
     id?: string;
     title: string;
@@ -493,7 +517,6 @@ export function CRMShell({
     const targetBiz = bizId ? businesses.find((b) => b.id === bizId) : null;
 
     if (data.id) {
-      // Optimistic edit
       setNotes((prev) =>
         prev.map((n) =>
           n.id === data.id
@@ -523,7 +546,6 @@ export function CRMShell({
         await loadData();
       }
     } else {
-      // Optimistic create
       const tempId = `temp-note-${Date.now()}`;
       const optimisticNote: Note = {
         id: tempId,
@@ -533,7 +555,6 @@ export function CRMShell({
         business: targetBiz
           ? { id: targetBiz.id, name: targetBiz.name, color_code: targetBiz.color_code }
           : null,
-        searchable_index: `${data.title} ${data.content}`,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
@@ -555,7 +576,6 @@ export function CRMShell({
   };
 
   const handleDeleteNote = async (noteId: string) => {
-    // Optimistic delete
     setNotes((prev) => prev.filter((n) => n.id !== noteId));
     try {
       await api.deleteNote(noteId);
@@ -565,7 +585,7 @@ export function CRMShell({
     }
   };
 
-  // ── Event mutations ───────────────────────────────────────
+  // ── Event mutations ─────────────────────────────────────────
   const handleSaveEvent = async (data: {
     id?: string;
     title: string;
@@ -573,21 +593,44 @@ export function CRMShell({
     start_time?: string;
     end_time?: string;
     type: string;
+    recurrence?: string;
+    recurrence_count?: number;
+    recurrence_until?: string | null;
+    update_series?: boolean;
     business_id?: string | null;
   }) => {
     if (data.id) {
-      setEvents((prev) => prev.map((e) => (e.id === data.id ? { ...e, ...data } : e)));
-      try {
-        const updated = await api.updateEvent(data.id, data);
-        setEvents((prev) => prev.map((e) => (e.id === data.id ? updated : e)));
-      } catch (e) {
-        console.error("Erro ao actualizar evento:", e);
-        await loadData();
+      if (data.update_series) {
+        try {
+          const res = await api.updateEvent(data.id, data);
+          if (Array.isArray(res)) {
+            const updatedMap = new Map(res.map((e) => [e.id, e]));
+            setEvents((prev) => prev.map((e) => updatedMap.get(e.id) || e));
+          } else {
+            await loadData();
+          }
+        } catch (e) {
+          console.error("Erro ao atualizar série de eventos:", e);
+          await loadData();
+        }
+      } else {
+        setEvents((prev) => prev.map((e) => (e.id === data.id ? { ...e, ...data } : e)));
+        try {
+          const updated = await api.updateEvent(data.id, data);
+          const single = Array.isArray(updated) ? updated[0] : updated;
+          if (single) {
+            setEvents((prev) => prev.map((e) => (e.id === data.id ? single : e)));
+          }
+        } catch (e) {
+          console.error("Erro ao actualizar evento:", e);
+          await loadData();
+        }
       }
     } else {
       try {
         const created = await api.createEvent(data);
-        setEvents((prev) => [...prev, created]);
+        const list = Array.isArray(created) ? created : [created];
+        setEvents((prev) => [...prev, ...list]);
       } catch (e) {
         console.error("Erro ao criar evento:", e);
         await loadData();
@@ -595,12 +638,169 @@ export function CRMShell({
     }
   };
 
-  const handleDeleteEvent = async (id: string) => {
-    setEvents((prev) => prev.filter((e) => e.id !== id));
+  const handleDeleteEvent = async (id: string, options?: { deleteSeries?: boolean }) => {
     try {
-      await api.deleteEvent(id);
+      const res = await api.deleteEvent(id, options);
+      if (res?.deletedIds && res.deletedIds.length > 0) {
+        const idSet = new Set(res.deletedIds);
+        setEvents((prev) => prev.filter((e) => !idSet.has(e.id)));
+      } else {
+        setEvents((prev) => prev.filter((e) => e.id !== id));
+      }
     } catch (e) {
       console.error("Erro ao eliminar evento:", e);
+      await loadData();
+    }
+  };
+
+  // ── Goal mutations ──────────────────────────────────────────
+  const handleSaveGoal = async (data: {
+    id?: string;
+    title: string;
+    description?: string;
+    quarter: string;
+    target_value?: number | null;
+    current_value?: number | null;
+    unit?: string | null;
+    business_id?: string | null;
+  }) => {
+    if (data.id) {
+      setGoals((prev) =>
+        prev.map((g) =>
+          g.id === data.id
+            ? { ...g, ...data, updated_at: new Date().toISOString() }
+            : g
+        )
+      );
+      try {
+        const updated = await api.updateGoal(data.id, data as any);
+        setGoals((prev) => prev.map((g) => (g.id === data.id ? updated : g)));
+      } catch (e) {
+        console.error("Erro ao atualizar objetivo:", e);
+        await loadData();
+      }
+    } else {
+      const tempId = `temp-goal-${Date.now()}`;
+      const optimisticGoal: Goal = {
+        id: tempId,
+        title: data.title,
+        description: data.description || null,
+        quarter: data.quarter,
+        year: 2026,
+        quarter_number: 1,
+        completed: false,
+        target_value: data.target_value ?? null,
+        current_value: data.current_value ?? null,
+        unit: data.unit ?? null,
+        business_id: data.business_id || null,
+        business: data.business_id ? businesses.find((b) => b.id === data.business_id) || null : null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      setGoals((prev) => [optimisticGoal, ...prev]);
+
+      try {
+        const created = await api.createGoal(data);
+        setGoals((prev) => prev.map((g) => (g.id === tempId ? created : g)));
+      } catch (e) {
+        console.error("Erro ao criar objetivo:", e);
+        setGoals((prev) => prev.filter((g) => g.id !== tempId));
+        await loadData();
+      }
+    }
+  };
+
+  const handleToggleGoal = async (id: string) => {
+    setGoals((prev) =>
+      prev.map((g) =>
+        g.id === id
+          ? {
+              ...g,
+              completed: !g.completed,
+              completed_at: !g.completed ? new Date().toISOString() : null,
+            }
+          : g
+      )
+    );
+    try {
+      const updated = await api.toggleGoal(id);
+      setGoals((prev) => prev.map((g) => (g.id === id ? updated : g)));
+    } catch (e) {
+      console.error("Erro ao toggle objetivo:", e);
+      await loadData();
+    }
+  };
+
+  const handleDeleteGoal = async (id: string) => {
+    setGoals((prev) => prev.filter((g) => g.id !== id));
+    try {
+      await api.deleteGoal(id);
+    } catch (e) {
+      console.error("Erro ao eliminar objetivo:", e);
+      await loadData();
+    }
+  };
+
+  // ── Deal mutations ──────────────────────────────────────────
+  const handleSaveDeal = async (data: {
+    id?: string;
+    title: string;
+    description?: string;
+    amount: number;
+    date: string;
+    type?: string;
+    status?: string;
+    business_id?: string | null;
+  }) => {
+    if (data.id) {
+      setDeals((prev) =>
+        prev.map((d) =>
+          d.id === data.id
+            ? { ...d, ...data, updated_at: new Date().toISOString() }
+            : d
+        )
+      );
+      try {
+        const updated = await api.updateDeal(data.id, data as any);
+        setDeals((prev) => prev.map((d) => (d.id === data.id ? updated : d)));
+      } catch (e) {
+        console.error("Erro ao atualizar transação:", e);
+        await loadData();
+      }
+    } else {
+      const tempId = `temp-deal-${Date.now()}`;
+      const optimisticDeal: Deal = {
+        id: tempId,
+        title: data.title,
+        description: data.description || null,
+        amount: Number(data.amount),
+        date: data.date,
+        type: data.type || "SALE",
+        status: data.status || "COMPLETED",
+        business_id: data.business_id || null,
+        business: data.business_id ? businesses.find((b) => b.id === data.business_id) || null : null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      setDeals((prev) => [optimisticDeal, ...prev]);
+
+      try {
+        const created = await api.createDeal(data);
+        setDeals((prev) => prev.map((d) => (d.id === tempId ? created : d)));
+      } catch (e) {
+        console.error("Erro ao criar transação:", e);
+        setDeals((prev) => prev.filter((d) => d.id !== tempId));
+        await loadData();
+      }
+    }
+  };
+
+  const handleDeleteDeal = async (id: string) => {
+    setDeals((prev) => prev.filter((d) => d.id !== id));
+    try {
+      await api.deleteDeal(id);
+    } catch (e) {
+      console.error("Erro ao eliminar transação:", e);
       await loadData();
     }
   };
@@ -613,6 +813,8 @@ export function CRMShell({
         tasks,
         events,
         notes,
+        goals,
+        deals,
         isLoading,
         activeTab,
         setActiveTab,
@@ -621,12 +823,19 @@ export function CRMShell({
         currentDateStr,
         theme,
         toggleTheme,
+        privacyMode,
+        togglePrivacyMode,
         refreshData: loadData,
         saveTask: handleSaveTask,
         toggleTask,
         deleteTask,
         saveNote: handleSaveNote,
         deleteNote: handleDeleteNote,
+        saveGoal: handleSaveGoal,
+        toggleGoal: handleToggleGoal,
+        deleteGoal: handleDeleteGoal,
+        saveDeal: handleSaveDeal,
+        deleteDeal: handleDeleteDeal,
         openNewTaskModal,
         openEditTaskModal,
         openNewEventModal,

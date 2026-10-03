@@ -3,7 +3,7 @@
 import { Event, Business } from "@/lib/types";
 import { EVENT_TYPE_LABELS } from "@/lib/constants";
 import { isToday } from "date-fns";
-import { Calendar, Plus, MapPin, Users, Phone, Clock, ChevronRight } from "lucide-react";
+import { Calendar, Plus, MapPin, Users, Phone, Clock, ChevronRight, Repeat } from "lucide-react";
 import Link from "next/link";
 
 interface DailyAgendaCardProps {
@@ -101,12 +101,20 @@ export function DailyAgendaCard({ events, onAddEventClick }: DailyAgendaCardProp
                     <Icon className="w-3.5 h-3.5" style={{ color: "#8b5e3c" }} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p
-                      className="text-[12.5px] font-semibold truncate"
-                      style={{ color: "#1c1612" }}
-                    >
-                      {evt.title}
-                    </p>
+                    <div className="flex items-center gap-1.5">
+                      <p
+                        className="text-[12.5px] font-semibold truncate"
+                        style={{ color: "#1c1612" }}
+                      >
+                        {evt.title}
+                      </p>
+                      {Boolean(evt.recurrence_id || (evt.recurrence && evt.recurrence !== "NONE")) && (
+                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-0.5 shrink-0" title="Evento de série recorrente">
+                          <Repeat className="w-2.5 h-2.5" />
+                          Série
+                        </span>
+                      )}
+                    </div>
                     <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                       <span
                         className="text-[11px] font-bold"

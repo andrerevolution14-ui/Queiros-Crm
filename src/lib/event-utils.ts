@@ -1,4 +1,4 @@
-import { isToday, isTomorrow, format } from "date-fns";
+import { isToday, isTomorrow, format, addDays, addWeeks, addMonths } from "date-fns";
 import { pt } from "date-fns/locale";
 
 export interface EventLike {
@@ -8,6 +8,8 @@ export interface EventLike {
   start_time?: string | null;
   end_time?: string | null;
   type?: string;
+  recurrence?: string | null;
+  recurrence_id?: string | null;
   business_id?: string | null;
   business?: any;
   [key: string]: any;
@@ -103,5 +105,81 @@ export function getAutoEndTime(newStart: string, currentEnd?: string): string {
   }
 
   return currentEnd || "";
+}
+
+export interface RecurrenceConfig {
+  type: string; // "NONE" | "DAILY" | "WEEKLY" | "BIWEEKLY" | "MONTHLY"
+  count?: number;
+  until?: string | Date | null;
+}
+
+/**
+ * Gera as datas das ocorrências com base na regra de recorrência
+ */
+export function generateRecurrenceDates(
+  startDateStr: string | Date,
+  config: RecurrenceConfig
+): Date[] {
+  const start = typeof startDateStr === "string" ? new Date(startDateStr) : startDateStr;
+  if (!config || !config.type || config.type === "NONE") return [start];
+
+  const dates: Date[] = [start];
+  const maxOccurrences = config.count && config.count > 0 ? Math.min(config.count, 104) : 12;
+  const untilDate = config.until ? new Date(config.until) : null;
+
+  for (let i = 1; i < maxOccurrences; i++) {
+    let nextDate: Date;
+    switch (config.type) {
+      case "DAILY":
+        nextDate = addDays(start, i);
+        break;
+      case "WEEKLY":
+        nextDate = addWeeks(start, i);
+        break;
+      case "BIWEEKLY":
+        nextDate = addWeeks(start, i * 2);
+        break;
+      case "MONTHLY":
+        nextDate = addMonths(start, i);
+        break;
+      default:
+        nextDate = addWeeks(start, i);
+    }
+
+    if (untilDate && nextDate.getTime() > untilDate.getTime()) {
+      break;
+    }
+
+    dates.push(nextDate);
+  }
+
+  return dates;
+}
+
+/**
+ * Retorna uma descrição em português da recorrência (ex: "Todas as quartas-feiras")
+ */
+export function getRecurrenceHumanLabel(
+  recurrenceType?: string | null,
+  date?: string | Date
+): string | null {
+  if (!recurrenceType || recurrenceType === "NONE") return null;
+
+  const d = date ? (typeof date === "string" ? new Date(date) : date) : new Date();
+  const dayName = format(d, "EEEE", { locale: pt });
+  const dayOfMonth = format(d, "d");
+
+  switch (recurrenceType) {
+    case "WEEKLY":
+      return `Todas as semanas (${dayName})`;
+    case "BIWEEKLY":
+      return `A cada 2 semanas (${dayName})`;
+    case "MONTHLY":
+      return `Todos os meses (dia ${dayOfMonth})`;
+    case "DAILY":
+      return "Todos os dias";
+    default:
+      return recurrenceType;
+  }
 }
 

@@ -3,20 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCRM, ActiveTab } from "./crm-shell";
-import { LayoutDashboard, CheckSquare, Calendar, FileText } from "lucide-react";
+import { LayoutDashboard, CheckSquare, Calendar, FileText, Target, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
   tab: ActiveTab;
   href: string;
   label: string;
-  icon: typeof LayoutDashboard;
+  icon: any;
 }
 
 const navItems: NavItem[] = [
-  { tab: "dashboard", href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { tab: "dashboard", href: "/", label: "Início", icon: LayoutDashboard },
   { tab: "tasks", href: "/tasks", label: "Tarefas", icon: CheckSquare },
   { tab: "calendar", href: "/calendar", label: "Agenda", icon: Calendar },
+  { tab: "goals", href: "/goals", label: "Objetivos", icon: Target },
+  { tab: "finances", href: "/finances", label: "Lucro", icon: TrendingUp },
   { tab: "notes", href: "/notes", label: "Notas", icon: FileText },
 ];
 

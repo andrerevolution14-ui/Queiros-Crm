@@ -30,6 +30,8 @@ model Business {
   tasks  Task[]
   events Event[]
   notes  Note[]
+  goals  Goal[]
+  deals  Deal[]
 
   @@map("businesses")
 }
@@ -41,8 +43,8 @@ model Task {
   priority    Priority   @default(MEDIUM)
   status      TaskStatus @default(TODO)
   due_date    DateTime?
-  business_id String
-  business    Business   @relation(fields: [business_id], references: [id], onDelete: Cascade)
+  business_id String?
+  business    Business?  @relation(fields: [business_id], references: [id], onDelete: Cascade)
   created_at  DateTime   @default(now())
   updated_at  DateTime   @updatedAt
 
@@ -54,18 +56,21 @@ model Task {
 }
 
 model Event {
-  id          String    @id @default(cuid())
-  title       String
-  date        DateTime
-  start_time  String?
-  end_time    String?
-  type        String    @default("MEETING")
-  business_id String?
-  business    Business? @relation(fields: [business_id], references: [id], onDelete: SetNull)
-  created_at  DateTime  @default(now())
+  id            String    @id @default(cuid())
+  title         String
+  date          DateTime
+  start_time    String?
+  end_time      String?
+  type          String    @default("MEETING")
+  recurrence    String?   @default("NONE")
+  recurrence_id String?
+  business_id   String?
+  business      Business? @relation(fields: [business_id], references: [id], onDelete: SetNull)
+  created_at    DateTime  @default(now())
 
   @@index([date])
   @@index([business_id])
+  @@index([recurrence_id])
   @@map("events")
 }
 
@@ -81,4 +86,47 @@ model Note {
 
   @@index([business_id])
   @@map("notes")
+}
+
+model Goal {
+  id             String    @id @default(cuid())
+  title          String
+  description    String?   @db.Text
+  quarter        String    // Ex: "Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026"
+  year           Int       @default(2026)
+  quarter_number Int       @default(1)
+  completed      Boolean   @default(false)
+  completed_at   DateTime?
+  target_value   Float?
+  current_value  Float?
+  unit           String?
+  business_id    String?
+  business       Business? @relation(fields: [business_id], references: [id], onDelete: SetNull)
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @updatedAt
+
+  @@index([quarter])
+  @@index([year, quarter_number])
+  @@index([business_id])
+  @@index([completed])
+  @@map("goals")
+}
+
+model Deal {
+  id          String    @id @default(cuid())
+  title       String
+  description String?   @db.Text
+  amount      Float     // Lucro líquido em Euros (€)
+  date        DateTime  // Data da transação / recebimento
+  type        String    @default("SALE") // "SALE" | "COMMISSION" | "REVENUE" | "CONSULTING" | "OTHER"
+  status      String    @default("COMPLETED") // "COMPLETED" | "PENDING"
+  business_id String?
+  business    Business? @relation(fields: [business_id], references: [id], onDelete: SetNull)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  @@index([date])
+  @@index([business_id])
+  @@index([status])
+  @@map("deals")
 }

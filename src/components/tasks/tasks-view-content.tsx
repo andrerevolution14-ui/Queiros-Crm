@@ -71,7 +71,11 @@ export function TasksViewContent() {
   const sortedTasks = sortTasksByPriorityAndDueDate(tasks);
 
   const filtered = sortedTasks
-    .filter((t) => filterBizId === "ALL" || t.business_id === filterBizId)
+    .filter((t) => {
+      if (filterBizId === "ALL") return true;
+      if (filterBizId === "GENERAL") return !t.business_id;
+      return t.business_id === filterBizId;
+    })
     .filter((t) => !search || t.title.toLowerCase().includes(search.toLowerCase()));
 
   const pending = filtered.filter((t) => t.status !== "DONE");
@@ -187,6 +191,26 @@ export function TasksViewContent() {
                 )}
               >
                 {tasks.length}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setFilterBizId("GENERAL")}
+              className={cn(
+                "h-8 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer touch-manipulation border shrink-0",
+                filterBizId === "GENERAL"
+                  ? "bg-slate-800 text-white border-slate-800 shadow-xs"
+                  : "bg-white text-slate-700 hover:bg-slate-50 border-slate-200"
+              )}
+            >
+              <span>📋 Geral</span>
+              <span
+                className={cn(
+                  "px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold",
+                  filterBizId === "GENERAL" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+                )}
+              >
+                {tasks.filter((t) => !t.business_id).length}
               </span>
             </button>
 
@@ -373,7 +397,7 @@ export function TasksViewContent() {
 
                     {/* Badges */}
                     <div className="flex items-center gap-1 sm:gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-                      {biz && (
+                      {biz ? (
                         <span
                           className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-0.5 rounded-lg border shadow-2xs"
                           style={{
@@ -384,6 +408,11 @@ export function TasksViewContent() {
                         >
                           <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: biz.color_code }} />
                           <span className="max-w-[130px] truncate">{biz.name.split("—")[0].trim()}</span>
+                        </span>
+                      ) : (
+                        <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-0.5 rounded-lg border shadow-2xs bg-slate-100 text-slate-700 border-slate-200">
+                          <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
+                          <span>Geral</span>
                         </span>
                       )}
 

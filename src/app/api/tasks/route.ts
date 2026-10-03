@@ -26,9 +26,9 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    if (!body.title || !body.business_id) {
+    if (!body.title || typeof body.title !== "string" || !body.title.trim()) {
       return NextResponse.json(
-        { success: false, error: "Título e Negócio são campos obrigatórios." },
+        { success: false, error: "O título da tarefa é obrigatório." },
         { status: 400 }
       );
     }
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
       priority,
       status,
       due_date: body.due_date || null,
-      business_id: body.business_id,
+      business_id: body.business_id || null,
     });
 
     return NextResponse.json({ success: true, data: task }, { status: 201 });

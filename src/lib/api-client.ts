@@ -1,4 +1,4 @@
-import { Business, Task, Event, Note, Priority, TaskStatus } from "./types";
+import { Business, Task, Event, Note, Goal, Deal, Priority, TaskStatus } from "./types";
 import { PRECONFIGURED_BUSINESSES } from "./constants";
 
 export interface ApiResponse<T> {
@@ -50,6 +50,8 @@ export const api = {
     tasks: Task[];
     events: Event[];
     notes: Note[];
+    goals: Goal[];
+    deals: Deal[];
   }> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
@@ -81,6 +83,8 @@ export const api = {
         tasks: Array.isArray(data.tasks) ? data.tasks : [],
         events: Array.isArray(data.events) ? data.events : [],
         notes: Array.isArray(data.notes) ? data.notes : [],
+        goals: Array.isArray(data.goals) ? data.goals : [],
+        deals: Array.isArray(data.deals) ? data.deals : [],
       };
     } catch (err) {
       clearTimeout(timer);
@@ -128,7 +132,7 @@ export const api = {
     priority: Priority;
     status?: TaskStatus;
     due_date?: string | null;
-    business_id: string;
+    business_id?: string | null;
   }): Promise<Task> {
     return apiFetch<Task>("/api/tasks", {
       method: "POST",
@@ -144,7 +148,7 @@ export const api = {
       priority: Priority;
       status: TaskStatus;
       due_date: string | null;
-      business_id: string;
+      business_id: string | null;
     }>
   ): Promise<Task> {
     return apiFetch<Task>(`/api/tasks/${id}`, {
@@ -173,9 +177,12 @@ export const api = {
     start_time?: string;
     end_time?: string;
     type?: string;
+    recurrence?: string;
+    recurrence_count?: number;
+    recurrence_until?: string | null;
     business_id?: string | null;
-  }): Promise<Event> {
-    return apiFetch<Event>("/api/events", {
+  }): Promise<Event | Event[]> {
+    return apiFetch<Event | Event[]>("/api/events", {
       method: "POST",
       body: JSON.stringify(data),
     });
@@ -189,17 +196,25 @@ export const api = {
       start_time: string | null;
       end_time: string | null;
       type: string;
+      recurrence: string | null;
+      update_series?: boolean;
       business_id: string | null;
     }>
-  ): Promise<Event> {
-    return apiFetch<Event>(`/api/events/${id}`, {
+  ): Promise<Event | Event[]> {
+    return apiFetch<Event | Event[]>(`/api/events/${id}`, {
       method: "PATCH",
       body: JSON.stringify(data),
     });
   },
 
-  async deleteEvent(id: string): Promise<void> {
-    await fetch(`/api/events/${id}`, { method: "DELETE" });
+  async deleteEvent(id: string, options?: { deleteSeries?: boolean }): Promise<{ deletedIds?: string[] }> {
+    const url = options?.deleteSeries ? `/api/events/${id}?series=true` : `/api/events/${id}`;
+    const res = await fetch(url, { method: "DELETE" });
+    if (!res.ok) {
+      throw new Error("Erro ao eliminar evento");
+    }
+    const json = await res.json();
+    return json;
   },
 
   // ── Notas ─────────────────────────────────────────────────
@@ -241,6 +256,123 @@ export const api = {
     if (!res.ok) {
       const text = await res.text();
       throw new Error(`Erro ao eliminar nota (${res.status}): ${text}`);
+    }
+  },
+
+  // ── Objetivos Trimestrais ──────────────────────────────────
+  async getGoals(params?: { quarter?: string; business_id?: string }): Promise<Goal[]> {
+    const query = new URLSearchParams();
+    if (params?.quarter) query.set("quarter", params.quarter);
+    if (params?.business_id) query.set("business_id", params.business_id);
+    try {
+      return await apiFetch<Goal[]>(`/api/goals?${query.toString()}`);
+    } catch (e) {
+      console.error("getGoals error:", e);
+      return [];
+    }
+  },
+
+  async createGoal(data: {
+    title: string;
+    description?: string;
+    quarter: string;
+    target_value?: number | null;
+    current_value?: number | null;
+    unit?: string | null;
+    business_id?: string | null;
+  }): Promise<Goal> {
+    return apiFetch<Goal>("/api/goals", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async updateGoal(
+    id: string,
+    data: Partial<{
+      title: string;
+      description: string | null;
+      quarter: string;
+      completed: boolean;
+      target_value: number | null;
+      current_value: number | null;
+      unit: string | null;
+      business_id: string | null;
+    }>
+  ): Promise<Goal> {
+    return apiFetch<Goal>(`/api/goals/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async toggleGoal(id: string): Promise<Goal> {
+    return apiFetch<Goal>(`/api/goals/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ toggle: true }),
+    });
+  },
+
+  async deleteGoal(id: string): Promise<void> {
+    const res = await fetch(`/api/goals/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Erro ao eliminar objetivo: ${text}`);
+    }
+  },
+
+  // ── Lucro & Deals / Transações ──────────────────────────────
+  async getDeals(params?: { business_id?: string; year?: number; month?: number }): Promise<Deal[]> {
+    const query = new URLSearchParams();
+    if (params?.business_id) query.set("business_id", params.business_id);
+    if (params?.year) query.set("year", params.year.toString());
+    if (params?.month) query.set("month", params.month.toString());
+    try {
+      return await apiFetch<Deal[]>(`/api/deals?${query.toString()}`);
+    } catch (e) {
+      console.error("getDeals error:", e);
+      return [];
+    }
+  },
+
+  async createDeal(data: {
+    title: string;
+    description?: string;
+    amount: number;
+    date: string;
+    type?: string;
+    status?: string;
+    business_id?: string | null;
+  }): Promise<Deal> {
+    return apiFetch<Deal>("/api/deals", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async updateDeal(
+    id: string,
+    data: Partial<{
+      title: string;
+      description: string | null;
+      amount: number;
+      date: string;
+      type: string;
+      status: string;
+      business_id: string | null;
+    }>
+  ): Promise<Deal> {
+    return apiFetch<Deal>(`/api/deals/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async deleteDeal(id: string): Promise<void> {
+    const res = await fetch(`/api/deals/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Erro ao eliminar transação: ${text}`);
     }
   },
 };

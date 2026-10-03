@@ -4,7 +4,7 @@ import { Event, Business } from "@/lib/types";
 import { EVENT_TYPE_LABELS } from "@/lib/constants";
 import { isToday, isTomorrow, format } from "date-fns";
 import { pt } from "date-fns/locale";
-import { Calendar, Plus, MapPin, Users, Phone, Clock, ChevronRight, Sparkles } from "lucide-react";
+import { Calendar, Plus, MapPin, Users, Phone, Clock, ChevronRight, Sparkles, Repeat } from "lucide-react";
 import Link from "next/link";
 import { getUpcomingEvents } from "@/lib/event-utils";
 
@@ -54,8 +54,14 @@ function EventItem({ evt, onEdit }: { evt: Event; onEdit?: (evt: Event) => void 
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-1">
-            <p className="text-[13px] font-bold text-slate-900 dark:text-white truncate group-hover:text-teal-600 dark:group-hover:text-teal-300 transition-colors">
-              {evt.title}
+            <p className="text-[13px] font-bold text-slate-900 dark:text-white truncate group-hover:text-teal-600 dark:group-hover:text-teal-300 transition-colors flex items-center gap-1.5">
+              <span className="truncate">{evt.title}</span>
+              {Boolean(evt.recurrence_id || (evt.recurrence && evt.recurrence !== "NONE")) && (
+                <span className="text-[9.5px] font-bold px-1.5 py-0.2 rounded bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 flex items-center gap-0.5 shrink-0" title="Evento de série recorrente">
+                  <Repeat className="w-2.5 h-2.5" />
+                  Série
+                </span>
+              )}
             </p>
             <span className="text-[10px] font-bold text-teal-600 dark:text-teal-400 opacity-0 group-hover:opacity-100 transition-opacity">
               Editar ✎

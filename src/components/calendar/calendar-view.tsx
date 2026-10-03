@@ -29,6 +29,7 @@ import {
   CalendarDays,
   ListFilter,
   Calendar as CalendarIcon,
+  Repeat,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -241,6 +242,12 @@ export function CalendarView({
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
                             {EVENT_TYPE_LABELS[evt.type] || evt.type}
                           </span>
+                          {Boolean(evt.recurrence_id || (evt.recurrence && evt.recurrence !== "NONE")) && (
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200 flex items-center gap-1 shrink-0">
+                              <Repeat className="w-2.5 h-2.5" />
+                              Recorrente
+                            </span>
+                          )}
                         </div>
                         <div className="flex items-center gap-2 text-xs text-slate-500 mt-1">
                           <Clock className="w-3.5 h-3.5 text-slate-400" />
@@ -418,11 +425,16 @@ export function CalendarView({
                               color: bizColor,
                               borderColor: `${bizColor}40`,
                             }}
-                            className="px-1.5 py-0.5 rounded text-[10.5px] font-bold border truncate cursor-pointer transition-transform hover:scale-[1.02]"
-                            title={`Clica para editar: ${e.title}`}
+                            className="px-1.5 py-0.5 rounded text-[10.5px] font-bold border truncate cursor-pointer transition-transform hover:scale-[1.02] flex items-center gap-1"
+                            title={`Clica para editar: ${e.title}${e.recurrence_id ? " (Recorrente)" : ""}`}
                           >
-                            {e.start_time && `${e.start_time} `}
-                            {e.title}
+                            {Boolean(e.recurrence_id || (e.recurrence && e.recurrence !== "NONE")) && (
+                              <Repeat className="w-2.5 h-2.5 shrink-0 opacity-70" />
+                            )}
+                            <span className="truncate">
+                              {e.start_time && `${e.start_time} `}
+                              {e.title}
+                            </span>
                           </div>
                         );
                       })}
@@ -512,8 +524,14 @@ export function CalendarView({
                       title="Clica para editar compromisso"
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <div className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-teal-700 transition-colors truncate">
-                          {evt.title}
+                        <div className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-teal-700 transition-colors truncate flex items-center gap-1.5">
+                          <span className="truncate">{evt.title}</span>
+                          {Boolean(evt.recurrence_id || (evt.recurrence && evt.recurrence !== "NONE")) && (
+                            <span className="text-[9.5px] font-bold px-1.5 py-0.2 rounded bg-teal-50 text-teal-700 border border-teal-200 flex items-center gap-0.5 shrink-0" title="Evento de série recorrente">
+                              <Repeat className="w-2.5 h-2.5" />
+                              Série
+                            </span>
+                          )}
                         </div>
                         <span className="text-[10px] font-bold text-teal-700 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                           Editar ✎

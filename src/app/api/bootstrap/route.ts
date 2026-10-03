@@ -1,5 +1,13 @@
 import { NextResponse } from "next/server";
-import { getBusinesses, getTasks, getEvents, getNotes, checkDatabaseConnection } from "@/lib/db-service";
+import {
+  getBusinesses,
+  getTasks,
+  getEvents,
+  getNotes,
+  getGoals,
+  getDeals,
+  checkDatabaseConnection,
+} from "@/lib/db-service";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -16,6 +24,8 @@ export async function GET() {
     const tasks = await getTasks().catch(() => []);
     const events = await getEvents().catch(() => []);
     const notes = await getNotes().catch(() => []);
+    const goals = await getGoals().catch(() => []);
+    const deals = await getDeals().catch(() => []);
 
     return NextResponse.json(
       {
@@ -25,6 +35,8 @@ export async function GET() {
         tasks: Array.isArray(tasks) ? tasks : [],
         events: Array.isArray(events) ? events : [],
         notes: Array.isArray(notes) ? notes : [],
+        goals: Array.isArray(goals) ? goals : [],
+        deals: Array.isArray(deals) ? deals : [],
         timestamp: Date.now(),
       },
       { headers: NO_CACHE_HEADERS }

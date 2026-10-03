@@ -4,6 +4,8 @@ export type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
 
 export type EventType = "MEETING" | "SITE_VISIT" | "DEADLINE" | "CALL" | "OTHER";
 
+export type RecurrenceType = "NONE" | "DAILY" | "WEEKLY" | "BIWEEKLY" | "MONTHLY";
+
 export interface Business {
   id: string;
   name: string;
@@ -24,8 +26,8 @@ export interface Task {
   priority: Priority;
   status: TaskStatus;
   due_date?: string | Date | null;
-  business_id: string;
-  business?: Business;
+  business_id?: string | null;
+  business?: Business | null;
   created_at: string | Date;
   updated_at: string | Date;
 }
@@ -37,6 +39,8 @@ export interface Event {
   start_time?: string | null;
   end_time?: string | null;
   type: string;
+  recurrence?: RecurrenceType | string | null;
+  recurrence_id?: string | null;
   business_id?: string | null;
   business?: Business | null;
   created_at: string | Date;
@@ -49,6 +53,41 @@ export interface Note {
   business_id?: string | null;
   business?: Business | null;
   searchable_index?: string | null;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export type DealType = "SALE" | "COMMISSION" | "REVENUE" | "CONSULTING" | "OTHER";
+export type DealStatus = "COMPLETED" | "PENDING";
+
+export interface Goal {
+  id: string;
+  title: string;
+  description?: string | null;
+  quarter: string; // Ex: "Q1 2026", "Q2 2026", etc.
+  year: number;
+  quarter_number: number;
+  completed: boolean;
+  completed_at?: string | Date | null;
+  target_value?: number | null;
+  current_value?: number | null;
+  unit?: string | null;
+  business_id?: string | null;
+  business?: Business | null;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export interface Deal {
+  id: string;
+  title: string;
+  description?: string | null;
+  amount: number;
+  date: string | Date;
+  type: DealType | string;
+  status: DealStatus | string;
+  business_id?: string | null;
+  business?: Business | null;
   created_at: string | Date;
   updated_at: string | Date;
 }

@@ -11,7 +11,7 @@ interface TaskModalProps {
   onClose: () => void;
   onSave: (data: {
     id?: string; title: string; description?: string;
-    priority: Priority; status: TaskStatus; due_date?: string | null; business_id: string;
+    priority: Priority; status: TaskStatus; due_date?: string | null; business_id?: string | null;
   }) => Promise<void>;
   businesses: Business[];
   initialTask?: Task | null;
@@ -44,7 +44,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
       if (initialTask) {
         setTitle(initialTask.title || "");
         setDescription(initialTask.description || "");
-        setBusinessId(initialTask.business_id || defaultBusinessId || businesses[0]?.id || "");
+        setBusinessId(initialTask.business_id || defaultBusinessId || "");
         setPriority(initialTask.priority || "MEDIUM");
         setStatus(initialTask.status === "DONE" ? "DONE" : "TODO");
         try {
@@ -58,7 +58,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
         setPriority("MEDIUM");
         setStatus("TODO");
         setDueDate("");
-        setBusinessId(defaultBusinessId || businesses[0]?.id || "");
+        setBusinessId(defaultBusinessId || "");
       }
       setError(null);
     }
@@ -67,20 +67,22 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
     prevInitialTaskIdRef.current = initialTask?.id;
   }, [isOpen, initialTask, defaultBusinessId, businesses]);
 
-  useEffect(() => {
-    if (isOpen && !businessId && businesses.length > 0) {
-      setBusinessId(defaultBusinessId || businesses[0]?.id || "");
-    }
-  }, [isOpen, businessId, defaultBusinessId, businesses]);
-
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !businessId) { setError("Título e negócio são obrigatórios."); return; }
+    if (!title.trim()) { setError("O título da tarefa é obrigatório."); return; }
     setIsSubmitting(true);
     try {
-      await onSave({ id: initialTask?.id, title: title.trim(), description: description.trim() || undefined, priority, status, due_date: dueDate || null, business_id: businessId });
+      await onSave({
+        id: initialTask?.id,
+        title: title.trim(),
+        description: description.trim() || undefined,
+        priority,
+        status,
+        due_date: dueDate || null,
+        business_id: businessId || null,
+      });
       onClose();
     } catch { setError("Erro ao guardar. Tente novamente."); }
     finally { setIsSubmitting(false); }
@@ -163,12 +165,13 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
-                Negócio <span className="text-[#0d9488]">*</span>
+                Negócio / Frente
               </label>
-              <select required value={businessId} onChange={(e) => setBusinessId(e.target.value)}
+              <select value={businessId} onChange={(e) => setBusinessId(e.target.value)}
                 className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer focus:border-[#0d9488] focus:bg-white"
                 style={inputStyle}
               >
+                <option value="" className="bg-white text-slate-900 font-bold">📋 Geral (Sem negócio específico)</option>
                 {businesses.map((b) => <option key={b.id} value={b.id} className="bg-white text-slate-900">{b.name}</option>)}
               </select>
             </div>

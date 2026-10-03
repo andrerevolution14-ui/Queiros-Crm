@@ -16,6 +16,7 @@ import {
   MoreHorizontal, Trash2, Edit2,
   FolderGit2, ExternalLink, FileText,
   Calendar, Users,
+  GripVertical, ChevronUp, ChevronDown, RotateCcw, ClipboardList, CheckSquare,
 } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect, useMemo } from "react";
@@ -130,6 +131,19 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     buttonHover: "hover:bg-cyan-50 hover:text-cyan-700",
     tag: "Captação & Vendas",
   },
+  "block-geral": {
+    color: "#0f766e",
+    gradientBar: "from-slate-800 via-teal-700 to-indigo-700",
+    iconBg: "bg-teal-50 dark:bg-teal-950/60",
+    iconText: "text-teal-700 dark:text-teal-300",
+    iconBorder: "border-teal-200 dark:border-teal-800",
+    badgeBg: "bg-slate-100 dark:bg-slate-800",
+    badgeText: "text-slate-800 dark:text-slate-200",
+    badgeBorder: "border-slate-300 dark:border-slate-700",
+    buttonBg: "bg-slate-900 hover:bg-slate-800 dark:bg-teal-600 dark:hover:bg-teal-700",
+    buttonHover: "hover:bg-slate-100 hover:text-slate-900",
+    tag: "Operações Gerais",
+  },
 };
 
 export function getBusinessTheme(biz: { id?: string; name?: string; color_code?: string }) {
@@ -140,6 +154,7 @@ export function getBusinessTheme(biz: { id?: string; name?: string; color_code?:
 
   // 2. Keyword match by business name
   const name = (biz.name || "").toLowerCase();
+  if (biz.id === "block-geral" || name.includes("geral")) return BIZ_VISUAL_THEMES["block-geral"];
   if (name.includes("wholetail")) return BIZ_VISUAL_THEMES["biz-wholetailing"];
   if (name.includes("freitas") || name.includes("constru") || name.includes("renovaç") || name.includes("renovac") || name.includes("obra")) {
     return BIZ_VISUAL_THEMES["biz-construcao"];
@@ -247,7 +262,7 @@ function QuickAddBar({
   bizId,
   buttonBg,
 }: {
-  bizId: string;
+  bizId: string | null;
   buttonBg: string;
 }) {
   const { saveTask } = useCRM();
@@ -264,7 +279,7 @@ function QuickAddBar({
     try {
       await saveTask({
         title: taskTitle,
-        business_id: bizId,
+        business_id: bizId && bizId !== "block-geral" ? bizId : null,
         priority: "MEDIUM",
         status: "TODO",
       });
@@ -381,6 +396,118 @@ export function BusinessCommandGrid({
     setNewProjectStatus("");
     setNewProjectValue("");
     setNewProjectBizId(null);
+  };
+
+  // ── Gestão de Blocos (Negócios + Geral) & Ordenação Drag & Drop ──
+  const allBlocks = useMemo(() => {
+    return [
+      { id: "block-geral", type: "general" as const, name: "Geral (Tarefas)" },
+      ...businesses.map((biz) => ({
+        id: biz.id,
+        type: "business" as const,
+        name: biz.name,
+        business: biz,
+      })),
+    ];
+  }, [businesses]);
+
+  const [blockOrder, setBlockOrder] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("crm-command-blocks-order");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setBlockOrder(parsed);
+        }
+      }
+    } catch {}
+  }, []);
+
+  const orderedBlocks = useMemo(() => {
+    if (!blockOrder || blockOrder.length === 0) return allBlocks;
+    const list = [...allBlocks];
+    return list.sort((a, b) => {
+      const idxA = blockOrder.indexOf(a.id);
+      const idxB = blockOrder.indexOf(b.id);
+      if (idxA === -1 && idxB === -1) return 0;
+      if (idxA === -1) return 1;
+      if (idxB === -1) return -1;
+      return idxA - idxB;
+    });
+  }, [allBlocks, blockOrder]);
+
+  const updateOrder = (newOrder: string[]) => {
+    setBlockOrder(newOrder);
+    try {
+      localStorage.setItem("crm-command-blocks-order", JSON.stringify(newOrder));
+    } catch {}
+  };
+
+  const moveBlock = (id: string, delta: number) => {
+    const currentIds = orderedBlocks.map((b) => b.id);
+    const fromIndex = currentIds.indexOf(id);
+    if (fromIndex === -1) return;
+    const toIndex = fromIndex + delta;
+    if (toIndex < 0 || toIndex >= currentIds.length) return;
+    const next = [...currentIds];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    updateOrder(next);
+  };
+
+  const resetOrder = () => {
+    setBlockOrder([]);
+    try {
+      localStorage.removeItem("crm-command-blocks-order");
+    } catch {}
+  };
+
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null);
+
+  const handleDragStart = (e: React.DragEvent, id: string) => {
+    e.dataTransfer.setData("text/plain", id);
+    e.dataTransfer.effectAllowed = "move";
+    setDraggedId(id);
+  };
+
+  const handleDragOver = (e: React.DragEvent, id: string) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (dropTargetId !== id) {
+      setDropTargetId(id);
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent, id: string) => {
+    if (dropTargetId === id) {
+      setDropTargetId(null);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent, targetId: string) => {
+    e.preventDefault();
+    const sourceId = e.dataTransfer.getData("text/plain") || draggedId;
+    if (sourceId && sourceId !== targetId) {
+      const currentIds = orderedBlocks.map((b) => b.id);
+      const fromIdx = currentIds.indexOf(sourceId);
+      const toIdx = currentIds.indexOf(targetId);
+      if (fromIdx !== -1 && toIdx !== -1) {
+        const next = [...currentIds];
+        const [moved] = next.splice(fromIdx, 1);
+        next.splice(toIdx, 0, moved);
+        updateOrder(next);
+      }
+    }
+    setDraggedId(null);
+    setDropTargetId(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedId(null);
+    setDropTargetId(null);
   };
 
   return (
@@ -507,94 +634,197 @@ export function BusinessCommandGrid({
         )}
       </div>
 
-      {/* ─── GRELHA UNIFICADA DE FRENTES & TAREFAS (1 COLUNA NO TELEMÓVEL, 2 NO DESKTOP) ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        {businesses.map((biz) => {
-          const theme = getBusinessTheme(biz);
-          const BizIcon = getIcon(biz.name);
-          const bizTasks = tasks.filter((t) => t.business_id === biz.id);
-          const doneTasks = bizTasks.filter((t) => t.status === "DONE");
-          const pendingTasks = sortTasksByPriorityAndDueDate(bizTasks.filter((t) => t.status !== "DONE"));
-          const externalCrm = getExternalCrm(biz);
-          const bizProjects = openProjects.filter((p) => p.businessId === biz.id);
+      {/* ─── GRELHA UNIFICADA DE FRENTES & TAREFAS (COM ARRASTAR E ORDENAÇÃO) ─── */}
+      <div className="space-y-3">
+        {/* Barra superior de controlo da ordem dos cartões */}
+        <div className="flex items-center justify-between pb-1 px-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[13px] font-black text-slate-900 dark:text-white uppercase tracking-wider">
+              Blocos &amp; Frentes ({orderedBlocks.length})
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+              <GripVertical className="w-3.5 h-3.5 text-slate-400" />
+              Podes arrastar os cartões ou usar as setas para escolher a sua ordem
+            </span>
+          </div>
 
-          return (
-            <div
-              key={biz.id}
-              className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all overflow-hidden flex flex-col relative"
+          {blockOrder.length > 0 && (
+            <button
+              type="button"
+              onClick={resetOrder}
+              className="text-[11.5px] font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 hover:underline cursor-pointer touch-manipulation transition-colors"
+              title="Repor a ordem padrão dos blocos"
             >
-              <div className={cn("h-1.5 w-full bg-gradient-to-r", theme.gradientBar)} />
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Repor Ordem</span>
+            </button>
+          )}
+        </div>
 
-              {/* Card Header */}
-              <div className="p-3.5 sm:p-5 border-b border-slate-100 dark:border-slate-800/80">
-                <div className="flex items-center justify-between gap-2 sm:gap-3">
-                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => openBusiness(biz.id)}
-                      className={cn("w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border shadow-sm cursor-pointer touch-manipulation", theme.iconBg, theme.iconBorder, theme.iconText)}
-                      title={`Abrir ${biz.name}`}
-                    >
-                      <BizIcon className="w-5 h-5" />
-                    </button>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          {orderedBlocks.map((block, idx) => {
+            const isGeneral = block.type === "general";
+            const biz = block.type === "business" ? block.business : null;
+            const theme = isGeneral ? BIZ_VISUAL_THEMES["block-geral"] : getBusinessTheme(biz!);
+            const BizIcon = isGeneral ? ClipboardList : getIcon(biz!.name);
+            const bizTasks = isGeneral
+              ? tasks.filter((t) => !t.business_id || t.business_id === "null" || t.business_id === "general")
+              : tasks.filter((t) => t.business_id === biz!.id);
+            const doneTasks = bizTasks.filter((t) => t.status === "DONE");
+            const pendingTasks = sortTasksByPriorityAndDueDate(bizTasks.filter((t) => t.status !== "DONE"));
+            const externalCrm = biz ? getExternalCrm(biz) : undefined;
+            const bizProjects = biz ? openProjects.filter((p) => p.businessId === biz.id) : [];
 
-                    <div className="min-w-0">
-                      <button
-                        type="button"
-                        onClick={() => openBusiness(biz.id)}
-                        className="text-sm sm:text-[15px] font-black text-slate-900 dark:text-white hover:underline transition-colors truncate block text-left cursor-pointer touch-manipulation"
-                      >
-                        {biz.name}
-                      </button>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <span className={cn("text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.2 border border-l-2", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
-                          {theme.tag}
-                        </span>
-                        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 truncate">
-                          {pendingTasks.length} {pendingTasks.length === 1 ? "ação" : "ações"}
-                        </span>
+            return (
+              <div
+                key={block.id}
+                draggable
+                onDragStart={(e) => handleDragStart(e, block.id)}
+                onDragOver={(e) => handleDragOver(e, block.id)}
+                onDragLeave={(e) => handleDragLeave(e, block.id)}
+                onDrop={(e) => handleDrop(e, block.id)}
+                onDragEnd={handleDragEnd}
+                className={cn(
+                  "bg-white dark:bg-slate-900 rounded-2xl border transition-all overflow-hidden flex flex-col relative",
+                  draggedId === block.id
+                    ? "opacity-40 scale-[0.98] border-dashed border-teal-500 shadow-inner"
+                    : "border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700",
+                  dropTargetId === block.id && draggedId !== block.id
+                    ? "ring-2 ring-teal-500 ring-offset-2 scale-[1.01]"
+                    : ""
+                )}
+              >
+                <div className={cn("h-1.5 w-full bg-gradient-to-r", theme.gradientBar)} />
+
+                {/* Card Header */}
+                <div className="p-3.5 sm:p-5 border-b border-slate-100 dark:border-slate-800/80">
+                  <div className="flex items-center justify-between gap-2 sm:gap-3">
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                      {/* Drag handle & Move up/down */}
+                      <div className="flex items-center gap-0.5 shrink-0 bg-slate-50 dark:bg-slate-800/80 p-0.5 rounded-lg border border-slate-200/80 dark:border-slate-700/80">
+                        <div
+                          draggable
+                          onDragStart={(e) => handleDragStart(e, block.id)}
+                          className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-grab active:cursor-grabbing hover:bg-slate-200/60 dark:hover:bg-slate-700 transition-colors"
+                          title="Arrastar para reordenar"
+                        >
+                          <GripVertical className="w-3.5 h-3.5" />
+                        </div>
+                        <div className="flex flex-col">
+                          <button
+                            type="button"
+                            onClick={() => moveBlock(block.id, -1)}
+                            disabled={idx === 0}
+                            className="p-0.5 text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 disabled:opacity-20 hover:bg-slate-200/60 dark:hover:bg-slate-700 rounded transition-colors cursor-pointer"
+                            title="Mover para cima"
+                          >
+                            <ChevronUp className="w-2.5 h-2.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveBlock(block.id, 1)}
+                            disabled={idx === orderedBlocks.length - 1}
+                            className="p-0.5 text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 disabled:opacity-20 hover:bg-slate-200/60 dark:hover:bg-slate-700 rounded transition-colors cursor-pointer"
+                            title="Mover para baixo"
+                          >
+                            <ChevronDown className="w-2.5 h-2.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {isGeneral ? (
+                        <div
+                          className={cn("w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border shadow-sm", theme.iconBg, theme.iconBorder, theme.iconText)}
+                        >
+                          <BizIcon className="w-5 h-5" />
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => openBusiness(biz!.id)}
+                          className={cn("w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border shadow-sm cursor-pointer touch-manipulation", theme.iconBg, theme.iconBorder, theme.iconText)}
+                          title={`Abrir ${biz!.name}`}
+                        >
+                          <BizIcon className="w-5 h-5" />
+                        </button>
+                      )}
+
+                      <div className="min-w-0">
+                        {isGeneral ? (
+                          <Link
+                            href="/tasks"
+                            className="text-sm sm:text-[15px] font-black text-slate-900 dark:text-white hover:underline transition-colors truncate block text-left cursor-pointer touch-manipulation"
+                          >
+                            {block.name}
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => openBusiness(biz!.id)}
+                            className="text-sm sm:text-[15px] font-black text-slate-900 dark:text-white hover:underline transition-colors truncate block text-left cursor-pointer touch-manipulation"
+                          >
+                            {biz!.name}
+                          </button>
+                        )}
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className={cn("text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.2 border border-l-2", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
+                            {theme.tag}
+                          </span>
+                          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 truncate">
+                            {pendingTasks.length} {pendingTasks.length === 1 ? "ação" : "ações"}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                    {externalCrm && (
-                      <a
-                        href={externalCrm.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={cn(
-                          "h-8 w-8 sm:w-auto sm:px-2.5 text-xs font-mono font-bold border flex items-center justify-center gap-1.5 shadow-2xs rounded-xl transition-all",
-                          theme.badgeBg, theme.badgeBorder, theme.badgeText
-                        )}
-                        title={externalCrm.label}
+                    <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                      {externalCrm && (
+                        <a
+                          href={externalCrm.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={cn(
+                            "h-8 w-8 sm:w-auto sm:px-2.5 text-xs font-mono font-bold border flex items-center justify-center gap-1.5 shadow-2xs rounded-xl transition-all",
+                            theme.badgeBg, theme.badgeBorder, theme.badgeText
+                          )}
+                          title={externalCrm.label}
+                        >
+                          <span className="hidden sm:inline">CRM</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => onNewTask(isGeneral ? "" : biz!.id)}
+                        className={cn("h-8 px-2.5 sm:px-3 rounded-xl text-white text-xs font-bold flex items-center gap-1 shadow-2xs active:opacity-75 touch-manipulation cursor-pointer", theme.buttonBg)}
+                        title="Nova Tarefa"
                       >
-                        <span className="hidden sm:inline">CRM</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    )}
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Tarefa</span>
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => onNewTask(biz.id)}
-                      className={cn("h-8 px-2.5 sm:px-3 rounded-xl text-white text-xs font-bold flex items-center gap-1 shadow-2xs active:opacity-75 touch-manipulation cursor-pointer", theme.buttonBg)}
-                      title="Nova Tarefa"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Tarefa</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => openBusiness(biz.id)}
-                      className="h-8 w-8 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center transition-colors shrink-0 cursor-pointer touch-manipulation"
-                      title="Ver página completa"
-                    >
-                      <ArrowUpRight className="w-4 h-4" />
-                    </button>
+                      {isGeneral ? (
+                        <Link
+                          href="/tasks"
+                          className="h-8 w-8 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center transition-colors shrink-0 cursor-pointer touch-manipulation"
+                          title="Ver todas as tarefas"
+                        >
+                          <ArrowUpRight className="w-4 h-4" />
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => openBusiness(biz!.id)}
+                          className="h-8 w-8 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center transition-colors shrink-0 cursor-pointer touch-manipulation"
+                          title="Ver página completa"
+                        >
+                          <ArrowUpRight className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
 
               {/* Card Body - TAREFAS EM PRIMEIRO LUGAR (Ação Imediata) */}
               <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
@@ -609,12 +839,12 @@ export function BusinessCommandGrid({
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => setShowCompletedBiz((prev) => ({ ...prev, [biz.id]: !prev[biz.id] }))}
+                          onClick={() => setShowCompletedBiz((prev) => ({ ...prev, [block.id]: !prev[block.id] }))}
                           className="text-xs font-bold text-teal-700 hover:text-teal-800 flex items-center gap-1 bg-teal-50 hover:bg-teal-100/80 px-2.5 py-1.5 rounded-lg border border-teal-200 transition-colors touch-manipulation cursor-pointer"
-                          title={showCompletedBiz[biz.id] ? "Ocultar tarefas concluídas" : "Ver tarefas concluídas"}
+                          title={showCompletedBiz[block.id] ? "Ocultar tarefas concluídas" : "Ver tarefas concluídas"}
                         >
                           <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
-                          <span>{showCompletedBiz[biz.id] ? "Ocultar" : "Ver"} Concluídas ({doneTasks.length})</span>
+                          <span>{showCompletedBiz[block.id] ? "Ocultar" : "Ver"} Concluídas ({doneTasks.length})</span>
                         </button>
                         <button
                           type="button"
@@ -755,7 +985,7 @@ export function BusinessCommandGrid({
                   )}
 
                   {/* Inline Completed Tasks Drawer */}
-                  {showCompletedBiz[biz.id] && doneTasks.length > 0 && (
+                  {showCompletedBiz[block.id] && doneTasks.length > 0 && (
                     <div className="mt-3 pt-3 border-t border-slate-200/90 dark:border-slate-800 space-y-2 bg-slate-50/70 dark:bg-slate-900/60 p-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
@@ -812,111 +1042,114 @@ export function BusinessCommandGrid({
 
                 {/* Quick Add Bar */}
                 <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-                  <QuickAddBar bizId={biz.id} buttonBg={theme.buttonBg} />
+                  <QuickAddBar bizId={isGeneral ? null : biz!.id} buttonBg={theme.buttonBg} />
                 </div>
 
-                {/* Projetos & Oportunidades - Bloco Recolhível Discreto na Base */}
-                <details className="group/deals rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 overflow-hidden mt-3">
-                  <summary className="p-2.5 flex items-center justify-between text-xs cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors">
-                    <div className="flex items-center gap-2">
-                      <FolderGit2 className={cn("w-3.5 h-3.5", theme.iconText)} />
-                      <span className="font-bold text-slate-700 dark:text-slate-200 text-[11px] uppercase tracking-wider">
-                        {biz.id === "biz-construcao" ? "Obras em Curso" : "Oportunidades & Deals"}
-                      </span>
-                      <span className={cn("text-[10px] font-bold px-1.5 rounded-full border", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
-                        {bizProjects.length}
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-bold text-slate-400 group-open/deals:rotate-90 transition-transform">
-                      ▶
-                    </span>
-                  </summary>
-
-                  <div className="p-2.5 pt-1 space-y-2 border-t border-slate-100">
-                    <div className="flex justify-end pt-1">
-                      <button
-                        onClick={() => setNewProjectBizId(newProjectBizId === biz.id ? null : biz.id)}
-                        className="text-[11px] font-bold text-slate-600 hover:text-slate-900 hover:underline"
-                      >
-                        {newProjectBizId === biz.id ? "Cancelar" : "+ Adicionar"}
-                      </button>
-                    </div>
-
-                    {newProjectBizId === biz.id && (
-                      <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-2 animate-in shadow-sm">
-                        <input
-                          type="text"
-                          placeholder={biz.id === "biz-construcao" ? "Nome da Obra..." : "Nome do Deal..."}
-                          value={newProjectName}
-                          onChange={(e) => setNewProjectName(e.target.value)}
-                          className="w-full h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-800"
-                        />
-                        <div className="grid grid-cols-2 gap-2">
-                          <input
-                            type="text"
-                            placeholder="Fase (ex: Licenciamento)"
-                            value={newProjectStatus}
-                            onChange={(e) => setNewProjectStatus(e.target.value)}
-                            className="h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-800"
-                          />
-                          <input
-                            type="text"
-                            placeholder="Valor (opcional)"
-                            value={newProjectValue}
-                            onChange={(e) => setNewProjectValue(e.target.value)}
-                            className="h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-800"
-                          />
-                        </div>
-                        <div className="flex justify-end gap-2 pt-1">
-                          <button
-                            type="button"
-                            onClick={() => setNewProjectBizId(null)}
-                            className="h-7 px-2.5 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100"
-                          >
-                            Cancelar
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleCreateOpenProject(biz.id)}
-                            className={cn("h-7 px-3 rounded-lg text-xs font-bold text-white shadow-sm", theme.buttonBg)}
-                          >
-                            Guardar
-                          </button>
-                        </div>
+                {/* Projetos & Oportunidades - Bloco Recolhível Discreto na Base (apenas para frentes de negócio) */}
+                {biz && (
+                  <details className="group/deals rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 overflow-hidden mt-3">
+                    <summary className="p-2.5 flex items-center justify-between text-xs cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors">
+                      <div className="flex items-center gap-2">
+                        <FolderGit2 className={cn("w-3.5 h-3.5", theme.iconText)} />
+                        <span className="font-bold text-slate-700 dark:text-slate-200 text-[11px] uppercase tracking-wider">
+                          {biz.id === "biz-construcao" ? "Obras em Curso" : "Oportunidades & Deals"}
+                        </span>
+                        <span className={cn("text-[10px] font-bold px-1.5 rounded-full border", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
+                          {bizProjects.length}
+                        </span>
                       </div>
-                    )}
+                      <span className="text-[10px] font-bold text-slate-400 group-open/deals:rotate-90 transition-transform">
+                        ▶
+                      </span>
+                    </summary>
 
-                    {bizProjects.length > 0 ? (
-                      <div className="space-y-1 pt-1">
-                        {bizProjects.map((p) => (
-                          <div
-                            key={p.id}
-                            className="p-2 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-2 shadow-sm"
-                          >
-                            <div className="min-w-0 flex items-center gap-2">
-                              <span className="text-xs font-bold text-slate-900 truncate">{p.name}</span>
-                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-50 text-slate-600 border border-slate-200">
-                                {p.status}
-                              </span>
-                            </div>
-                            {p.estimatedValue && (
-                              <span className="text-[11px] font-extrabold text-slate-800 shrink-0">
-                                {p.estimatedValue}
-                              </span>
-                            )}
+                    <div className="p-2.5 pt-1 space-y-2 border-t border-slate-100">
+                      <div className="flex justify-end pt-1">
+                        <button
+                          onClick={() => setNewProjectBizId(newProjectBizId === biz.id ? null : biz.id)}
+                          className="text-[11px] font-bold text-slate-600 hover:text-slate-900 hover:underline"
+                        >
+                          {newProjectBizId === biz.id ? "Cancelar" : "+ Adicionar"}
+                        </button>
+                      </div>
+
+                      {newProjectBizId === biz.id && (
+                        <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-2 animate-in shadow-sm">
+                          <input
+                            type="text"
+                            placeholder={biz.id === "biz-construcao" ? "Nome da Obra..." : "Nome do Deal..."}
+                            value={newProjectName}
+                            onChange={(e) => setNewProjectName(e.target.value)}
+                            className="w-full h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-800"
+                          />
+                          <div className="grid grid-cols-2 gap-2">
+                            <input
+                              type="text"
+                              placeholder="Fase (ex: Licenciamento)"
+                              value={newProjectStatus}
+                              onChange={(e) => setNewProjectStatus(e.target.value)}
+                              className="h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-800"
+                            />
+                            <input
+                              type="text"
+                              placeholder="Valor (opcional)"
+                              value={newProjectValue}
+                              onChange={(e) => setNewProjectValue(e.target.value)}
+                              className="h-8 px-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-slate-800"
+                            />
                           </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-[11px] text-slate-400 py-1 text-center">Sem itens adicionados.</p>
-                    )}
-                  </div>
-                </details>
+                          <div className="flex justify-end gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => setNewProjectBizId(null)}
+                              className="h-7 px-2.5 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-100"
+                            >
+                              Cancelar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCreateOpenProject(biz.id)}
+                              className={cn("h-7 px-3 rounded-lg text-xs font-bold text-white shadow-sm", theme.buttonBg)}
+                            >
+                              Guardar
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {bizProjects.length > 0 ? (
+                        <div className="space-y-1 pt-1">
+                          {bizProjects.map((p) => (
+                            <div
+                              key={p.id}
+                              className="p-2 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-2 shadow-sm"
+                            >
+                              <div className="min-w-0 flex items-center gap-2">
+                                <span className="text-xs font-bold text-slate-900 truncate">{p.name}</span>
+                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-50 text-slate-600 border border-slate-200">
+                                  {p.status}
+                                </span>
+                              </div>
+                              {p.estimatedValue && (
+                                <span className="text-[11px] font-extrabold text-slate-800 shrink-0">
+                                  {p.estimatedValue}
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-[11px] text-slate-400 py-1 text-center">Sem itens adicionados.</p>
+                      )}
+                    </div>
+                  </details>
+                )}
               </div>
             </div>
           );
         })}
       </div>
+    </div>
 
       {/* Note preview modal with Editar and Eliminar */}
       {selectedNotePreview && (

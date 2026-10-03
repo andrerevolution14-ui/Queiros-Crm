@@ -34,6 +34,9 @@ export async function POST(request: NextRequest) {
       start_time: body.start_time || null,
       end_time: body.end_time || null,
       type: body.type || "MEETING",
+      recurrence: body.recurrence || "NONE",
+      recurrence_count: body.recurrence_count ? Number(body.recurrence_count) : undefined,
+      recurrence_until: body.recurrence_until || null,
       business_id: body.business_id || null,
     });
 
