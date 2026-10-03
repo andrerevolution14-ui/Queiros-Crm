@@ -71,6 +71,63 @@ export function getUpcomingEvents<T extends EventLike>(events: T[]): T[] {
 }
 
 /**
+ * Para a Agenda Executiva e painéis de aviso:
+ * Filtra eventos futuros e, para séries recorrentes (semanais/mensais),
+ * inclui APENAS a próxima ocorrência imediata (1x por semana),
+ * evitando encher o painel com 8 ou 10 instâncias futuras da mesma atividade.
+ */
+export function getAgendaUpcomingEvents<T extends EventLike>(
+  events: T[],
+  options?: { onlyToday?: boolean; maxDaysAhead?: number }
+): T[] {
+  const upcoming = getUpcomingEvents(events);
+  const seenSeries = new Set<string>();
+  const deduplicated: T[] = [];
+  const now = new Date();
+
+  for (const evt of upcoming) {
+    const d = new Date(evt.date);
+    if (isNaN(d.getTime())) continue;
+
+    // Se o utilizador configurou para ver apenas no dia específico (Hoje)
+    if (options?.onlyToday && !isToday(d)) {
+      continue;
+    }
+
+    // Se houver janela máxima de dias (ex: 7 dias)
+    if (options?.maxDaysAhead) {
+      const diffTime = d.getTime() - now.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      if (diffDays > options.maxDaysAhead) {
+        continue;
+      }
+    }
+
+    // Chave da série recorrente: recurrence_id ou combinação título + horário
+    const isRecurring = Boolean(
+      evt.recurrence_id ||
+      (evt.recurrence && evt.recurrence !== "NONE")
+    );
+
+    if (isRecurring) {
+      const seriesKey = evt.recurrence_id
+        ? `rec_id:${evt.recurrence_id}`
+        : `rec_title:${(evt.title || "").trim().toLowerCase()}_${evt.start_time || ""}`;
+
+      if (seenSeries.has(seriesKey)) {
+        // Ignora ocorrências futuras distantes — mostra apenas a mais próxima!
+        continue;
+      }
+      seenSeries.add(seriesKey);
+    }
+
+    deduplicated.push(evt);
+  }
+
+  return deduplicated;
+}
+
+/**
  * Calcula a hora final automática ("até") garantindo no mínimo 1 hora de duração
  * a partir da hora de início indicada (ex: 15:00 -> 16:00).
  */

@@ -22,7 +22,7 @@ import Link from "next/link";
 import { useState, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { useCRM } from "@/components/layout/crm-shell";
-import { getUpcomingEvents } from "@/lib/event-utils";
+import { getAgendaUpcomingEvents } from "@/lib/event-utils";
 import { markdownOrTextToHtml } from "@/lib/note-utils";
 
 interface Props {
@@ -374,7 +374,7 @@ export function BusinessCommandGrid({
 
   const upcomingEvents = useMemo(() => {
     if (!mounted) return (events || []).slice(0, 5);
-    return getUpcomingEvents(events || []);
+    return getAgendaUpcomingEvents(events || []);
   }, [events, mounted]);
 
   const handleCreateOpenProject = (bizId: string) => {
