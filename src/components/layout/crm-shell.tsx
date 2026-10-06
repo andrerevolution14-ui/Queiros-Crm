@@ -379,9 +379,19 @@ export function CRMShell({
 
     const interval = setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        const activeEl = document.activeElement;
+        const tag = activeEl?.tagName?.toLowerCase();
+        const isTyping =
+          tag === "input" ||
+          tag === "textarea" ||
+          (activeEl as HTMLElement)?.isContentEditable;
+        if (isTyping) {
+          // O utilizador está ativamente a escrever num campo ou editor; não perturbar!
+          return;
+        }
         loadData();
       }
-    }, 12000);
+    }, 15000);
 
     return () => {
       clearTimeout(safetyTimer);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { X, Globe, Link as LinkIcon, Building2, Check, AlertCircle, Trash2 } from "lucide-react";
 import { Business, Website, WebsiteStatus, WebsiteCategory } from "@/lib/types";
 
@@ -55,24 +55,42 @@ export function WebsiteModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const prevOpenRef = useRef(false);
+  const prevWebsiteIdRef = useRef<string | undefined>(undefined);
+
   useEffect(() => {
-    if (initialWebsite) {
-      setName(initialWebsite.name);
-      setUrl(initialWebsite.url);
-      setBusinessId(initialWebsite.business_id || "general");
-      setStatus((initialWebsite.status as WebsiteStatus) || "ACTIVE");
-      setCategory((initialWebsite.category as WebsiteCategory) || "WEBSITE");
-      setNotes(initialWebsite.notes || "");
-    } else {
-      setName("");
-      setUrl("");
-      setBusinessId(defaultBusinessId || (businesses.length > 0 ? businesses[0].id : "general"));
-      setStatus("ACTIVE");
-      setCategory("WEBSITE");
-      setNotes("");
+    if (!isOpen) {
+      prevOpenRef.current = false;
+      return;
     }
-    setError(null);
-  }, [initialWebsite, defaultBusinessId, businesses, isOpen]);
+
+    const isNewlyOpening = !prevOpenRef.current;
+    const isWebsiteChanged = initialWebsite?.id !== prevWebsiteIdRef.current;
+
+    // Apenas inicializa os campos quando abre de novo ou quando muda de website
+    // NUNCA reseta enquanto o utilizador está a escrever!
+    if (isNewlyOpening || isWebsiteChanged) {
+      if (initialWebsite) {
+        setName(initialWebsite.name || "");
+        setUrl(initialWebsite.url || "");
+        setBusinessId(initialWebsite.business_id || "general");
+        setStatus((initialWebsite.status as WebsiteStatus) || "ACTIVE");
+        setCategory((initialWebsite.category as WebsiteCategory) || "WEBSITE");
+        setNotes(initialWebsite.notes || "");
+      } else {
+        setName("");
+        setUrl("");
+        setBusinessId(defaultBusinessId || (businesses.length > 0 ? businesses[0].id : "general"));
+        setStatus("ACTIVE");
+        setCategory("WEBSITE");
+        setNotes("");
+      }
+      setError(null);
+    }
+
+    prevOpenRef.current = true;
+    prevWebsiteIdRef.current = initialWebsite?.id;
+  }, [isOpen, initialWebsite, defaultBusinessId]);
 
   if (!isOpen) return null;
 

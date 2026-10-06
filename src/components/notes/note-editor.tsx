@@ -137,8 +137,13 @@ export function NoteEditor({
   }, []);
 
   // Guarda alterações contra o polling do servidor
-  // NUNCA sobrepõe o conteúdo se a nota atual ainda estiver na lista!
+  // NUNCA sobrepõe o conteúdo se o utilizador estiver a escrever ou a nota atual ainda estiver na lista!
   useEffect(() => {
+    if (isDirtyRef.current) {
+      // O utilizador está a escrever ativamente. NUNCA sobrepor o editor!
+      return;
+    }
+
     if (currentLoadedIdRef.current) {
       const exists = notes.some((n) => n.id === currentLoadedIdRef.current);
       if (exists) {
