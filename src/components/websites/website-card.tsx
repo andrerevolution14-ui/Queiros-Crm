@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, Copy, Check, Globe, Edit2, Trash2, ShieldCheck, Activity, Layers } from "lucide-react";
-import { Website, Business, WebsiteStatus } from "@/lib/types";
+import { ExternalLink, Copy, Check, Globe, Edit2, Trash2 } from "lucide-react";
+import { Website, Business } from "@/lib/types";
 
 interface WebsiteCardProps {
   website: Website;
@@ -14,13 +14,13 @@ interface WebsiteCardProps {
 
 const STATUS_CONFIG: Record<string, { label: string; badgeClass: string; dotClass: string; ping: boolean }> = {
   ACTIVE: {
-    label: "A Rodar (Online)",
+    label: "A Rodar",
     badgeClass: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60",
     dotClass: "bg-emerald-500",
     ping: true,
   },
   DEVELOPMENT: {
-    label: "Em Construção",
+    label: "Construção",
     badgeClass: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/60",
     dotClass: "bg-amber-500",
     ping: false,
@@ -32,7 +32,7 @@ const STATUS_CONFIG: Record<string, { label: string; badgeClass: string; dotClas
     ping: false,
   },
   INACTIVE: {
-    label: "Inativo / Pausado",
+    label: "Pausado",
     badgeClass: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700",
     dotClass: "bg-slate-400",
     ping: false,
@@ -40,10 +40,10 @@ const STATUS_CONFIG: Record<string, { label: string; badgeClass: string; dotClas
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
-  WEBSITE: "Site Oficial",
-  LANDING_PAGE: "Landing Page",
-  PORTAL: "Portal / Web App",
-  ECOMMERCE: "Loja Online",
+  WEBSITE: "Site",
+  LANDING_PAGE: "Landing",
+  PORTAL: "Portal / CRM",
+  ECOMMERCE: "Loja",
   OTHER: "Outro",
 };
 
@@ -60,7 +60,6 @@ export function WebsiteCard({
   const status = STATUS_CONFIG[website.status] || STATUS_CONFIG.ACTIVE;
   const categoryLabel = CATEGORY_LABELS[website.category || "WEBSITE"] || "Site";
 
-  // Clean URL for display
   let displayUrl = website.url;
   let hostname = "";
   try {
@@ -80,14 +79,14 @@ export function WebsiteCard({
     e.stopPropagation();
     navigator.clipboard.writeText(fullUrl);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setCopied(false), 1500);
   };
 
   const bizColor = business?.color_code || "#0d9488";
 
   return (
-    <div className="group bg-white dark:bg-[#0f172a] rounded-2xl border border-slate-200 dark:border-slate-800/80 p-5 shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
-      {/* Top business color indicator strip */}
+    <div className="group relative bg-white dark:bg-[#0f172a] rounded-xl border border-slate-200/90 dark:border-slate-800/80 p-3 shadow-2xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-150 flex flex-col justify-between overflow-hidden">
+      {/* Subtle top business color accent line */}
       {business && (
         <div
           className="h-1 w-full absolute top-0 left-0"
@@ -95,49 +94,54 @@ export function WebsiteCard({
         />
       )}
 
-      {/* Header section */}
+      {/* Main card row */}
       <div>
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            {/* Favicon / Globe Avatar */}
-            <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs group-hover:scale-105 transition-transform">
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {/* Compact Favicon with Live Status Indicator */}
+            <div className="relative w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
               {!faviconFailed && faviconUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={faviconUrl}
                   alt={website.name}
-                  className="w-6 h-6 object-contain"
+                  className="w-4.5 h-4.5 object-contain"
                   onError={() => setFaviconFailed(true)}
                   loading="lazy"
                 />
               ) : (
-                <Globe className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+                <Globe className="w-4 h-4 text-teal-600 dark:text-teal-400" />
               )}
+              {/* Online pulse indicator dot directly on favicon corner */}
+              <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+                {status.ping && (
+                  <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${status.dotClass}`} />
+                )}
+                <span className={`relative inline-flex rounded-full h-2 w-2 border border-white dark:border-slate-900 ${status.dotClass}`} />
+              </span>
             </div>
 
+            {/* Title & Category */}
             <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-sm font-extrabold text-slate-900 dark:text-white truncate" title={website.name}>
-                  {website.name}
-                </h4>
-              </div>
-
-              <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700/60">
+              <h4 className="text-xs font-black text-slate-900 dark:text-white truncate leading-tight" title={website.name}>
+                {website.name}
+              </h4>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                   {categoryLabel}
                 </span>
 
                 {!hideBusinessTag && business && (
                   <span
-                    className="text-[10px] font-bold px-2 py-0.5 rounded-md border flex items-center gap-1"
+                    className="text-[9.5px] font-bold px-1.5 py-0.2 rounded border flex items-center gap-1 shrink-0"
                     style={{
                       backgroundColor: `${bizColor}12`,
                       color: bizColor,
-                      borderColor: `${bizColor}30`,
+                      borderColor: `${bizColor}25`,
                     }}
                   >
                     <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: bizColor }} />
-                    <span className="truncate max-w-[120px]">{business.name}</span>
+                    <span className="truncate max-w-[90px]">{business.name.split(" ")[0]}</span>
                   </span>
                 )}
               </div>
@@ -145,62 +149,49 @@ export function WebsiteCard({
           </div>
 
           {/* Status Badge */}
-          <div className={`px-2.5 py-1 rounded-full border text-[11px] font-bold flex items-center gap-1.5 shrink-0 shadow-2xs ${status.badgeClass}`}>
-            <span className="relative flex h-2 w-2">
-              {status.ping && (
-                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${status.dotClass}`} />
-              )}
-              <span className={`relative inline-flex rounded-full h-2 w-2 ${status.dotClass}`} />
-            </span>
-            <span>{status.label}</span>
-          </div>
+          <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold shrink-0 ${status.badgeClass}`}>
+            {status.label}
+          </span>
         </div>
 
-        {/* URL Link Box */}
-        <div className="mt-3.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl p-2.5 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between gap-2">
+        {/* Clickable URL */}
+        <div className="mt-2.5 flex items-center justify-between gap-1.5 bg-slate-50 dark:bg-slate-900/60 rounded-lg px-2 py-1 border border-slate-200/60 dark:border-slate-800">
           <a
             href={fullUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs font-semibold text-slate-600 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400 truncate flex items-center gap-1.5 transition-colors group-hover:underline"
+            className="text-[11px] font-semibold text-slate-600 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-300 truncate flex items-center gap-1 transition-colors hover:underline"
             title={`Abrir ${fullUrl}`}
           >
             <span className="truncate">{displayUrl}</span>
-            <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-60" />
+            <ExternalLink className="w-3 h-3 shrink-0 opacity-60" />
           </a>
 
           <button
             type="button"
             onClick={handleCopyLink}
-            title="Copiar Link"
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition-all shrink-0 cursor-pointer shadow-2xs"
+            title="Copiar link"
+            className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
           >
             {copied ? (
-              <Check className="w-3.5 h-3.5 text-emerald-500" />
+              <Check className="w-3 h-3 text-emerald-500 stroke-[3]" />
             ) : (
-              <Copy className="w-3.5 h-3.5" />
+              <Copy className="w-3 h-3" />
             )}
           </button>
         </div>
-
-        {/* Notes if present */}
-        {website.notes && (
-          <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed font-normal">
-            {website.notes}
-          </p>
-        )}
       </div>
 
-      {/* Bottom Actions */}
-      <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+      {/* Quick compact action footer */}
+      <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
         <a
           href={fullUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-1 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-98 cursor-pointer"
+          className="flex-1 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-[11px] font-black flex items-center justify-center gap-1 transition-all shadow-2xs active:scale-98 cursor-pointer"
         >
-          <span>Abrir Site</span>
-          <ExternalLink className="w-3.5 h-3.5 stroke-[2.5]" />
+          <span>Abrir</span>
+          <ExternalLink className="w-3 h-3 stroke-[2.5]" />
         </a>
 
         <div className="flex items-center gap-1 shrink-0">
@@ -208,20 +199,166 @@ export function WebsiteCard({
             type="button"
             onClick={() => onEdit(website)}
             title="Editar Website"
-            className="h-9 w-9 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+            className="h-7 w-7 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer"
           >
-            <Edit2 className="w-3.5 h-3.5" />
+            <Edit2 className="w-3 h-3" />
           </button>
 
           <button
             type="button"
             onClick={() => onDelete(website.id)}
             title="Eliminar Website"
-            className="h-9 w-9 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center transition-colors cursor-pointer"
+            className="h-7 w-7 rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-500 hover:text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center transition-colors cursor-pointer"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-3 h-3" />
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Ultra-Compact Single-Row Table Layout ────────────────────────
+export function WebsiteRow({
+  website,
+  business,
+  onEdit,
+  onDelete,
+  hideBusinessTag = false,
+}: WebsiteCardProps) {
+  const [copied, setCopied] = useState(false);
+  const [faviconFailed, setFaviconFailed] = useState(false);
+
+  const status = STATUS_CONFIG[website.status] || STATUS_CONFIG.ACTIVE;
+  const categoryLabel = CATEGORY_LABELS[website.category || "WEBSITE"] || "Site";
+
+  let displayUrl = website.url;
+  let hostname = "";
+  try {
+    const parsed = new URL(website.url.startsWith("http") ? website.url : `https://${website.url}`);
+    hostname = parsed.hostname;
+    displayUrl = parsed.hostname + (parsed.pathname !== "/" ? parsed.pathname : "");
+  } catch {
+    displayUrl = website.url.replace(/^https?:\/\//i, "");
+    hostname = displayUrl.split("/")[0];
+  }
+
+  const fullUrl = website.url.startsWith("http") ? website.url : `https://${website.url}`;
+  const faviconUrl = hostname ? `https://www.google.com/s2/favicons?domain=${hostname}&sz=64` : "";
+
+  const handleCopyLink = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    navigator.clipboard.writeText(fullUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const bizColor = business?.color_code || "#0d9488";
+
+  return (
+    <div className="group bg-white dark:bg-[#0f172a] hover:bg-slate-50/80 dark:hover:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-3 transition-colors shadow-2xs">
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        {/* Favicon + dot */}
+        <div className="relative w-7 h-7 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 overflow-hidden">
+          {!faviconFailed && faviconUrl ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={faviconUrl}
+              alt={website.name}
+              className="w-4 h-4 object-contain"
+              onError={() => setFaviconFailed(true)}
+              loading="lazy"
+            />
+          ) : (
+            <Globe className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+          )}
+          <span className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full border border-white dark:border-slate-900 ${status.dotClass}`} />
+        </div>
+
+        {/* Name and category */}
+        <div className="min-w-0 flex-1 sm:max-w-xs">
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs font-black text-slate-900 dark:text-white truncate">
+              {website.name}
+            </span>
+            <span className="text-[9.5px] font-semibold text-slate-400 hidden sm:inline">
+              ({categoryLabel})
+            </span>
+          </div>
+        </div>
+
+        {/* URL link */}
+        <div className="hidden md:flex items-center gap-1.5 min-w-0 flex-1">
+          <a
+            href={fullUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-medium text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-300 truncate hover:underline"
+            title={fullUrl}
+          >
+            {displayUrl}
+          </a>
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            title="Copiar link"
+            className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer shrink-0"
+          >
+            {copied ? <Check className="w-3 h-3 text-emerald-500 stroke-[3]" /> : <Copy className="w-3 h-3" />}
+          </button>
+        </div>
+
+        {/* Business Tag */}
+        {!hideBusinessTag && business && (
+          <span
+            className="hidden lg:flex text-[10px] font-bold px-2 py-0.5 rounded-md border items-center gap-1 shrink-0"
+            style={{
+              backgroundColor: `${bizColor}12`,
+              color: bizColor,
+              borderColor: `${bizColor}30`,
+            }}
+          >
+            <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: bizColor }} />
+            <span className="truncate max-w-[110px]">{business.name}</span>
+          </span>
+        )}
+
+        {/* Status Tag */}
+        <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold shrink-0 hidden sm:inline-flex ${status.badgeClass}`}>
+          {status.label}
+        </span>
+      </div>
+
+      {/* Action buttons */}
+      <div className="flex items-center gap-1.5 shrink-0">
+        <a
+          href={fullUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-[11px] font-black flex items-center gap-1 transition-all shadow-2xs active:scale-98 cursor-pointer"
+        >
+          <span>Abrir</span>
+          <ExternalLink className="w-3 h-3 stroke-[2.5]" />
+        </a>
+
+        <button
+          type="button"
+          onClick={() => onEdit(website)}
+          title="Editar Website"
+          className="h-7 w-7 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <Edit2 className="w-3 h-3" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onDelete(website.id)}
+          title="Eliminar Website"
+          className="h-7 w-7 rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-500 hover:text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <Trash2 className="w-3 h-3" />
+        </button>
       </div>
     </div>
   );

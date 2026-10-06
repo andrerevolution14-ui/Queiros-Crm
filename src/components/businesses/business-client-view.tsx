@@ -681,16 +681,16 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
             </div>
           </div>
         ) : activeTab === "WEBSITES" ? (
-          <div className="space-y-4">
-            {/* Header bar */}
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-3">
+            {/* Compact Header bar */}
+            <div className="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-extrabold text-slate-900">
+                  <h3 className="text-sm font-black text-slate-900">
                     Websites & Plataformas de {bizName}
                   </h3>
                   <span
-                    className="text-xs font-bold px-2 py-0.5 rounded-full border shadow-2xs"
+                    className="text-[10px] font-bold px-2 py-0.5 rounded-full border shadow-2xs"
                     style={{
                       backgroundColor: `${bizColor}15`,
                       color: bizColor,
@@ -700,8 +700,8 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                     {bizWebsites.length} {bizWebsites.length === 1 ? "site" : "sites"}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 font-medium mt-0.5">
-                  Links diretos para os sites, landing pages e portais em operação deste negócio
+                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                  Links diretos e estado de operação de cada site deste negócio
                 </p>
               </div>
 
@@ -712,24 +712,24 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                   setIsWebsiteModalOpen(true);
                 }}
                 style={{ backgroundColor: bizColor, borderColor: bizColor }}
-                className="h-9 px-4 rounded-xl text-white text-xs font-black flex items-center gap-1.5 transition-all shadow-xs active:scale-98 border cursor-pointer touch-manipulation self-start sm:self-auto"
+                className="h-8 px-3.5 rounded-xl text-white text-xs font-black flex items-center gap-1.5 transition-all shadow-xs active:scale-98 border cursor-pointer touch-manipulation self-start sm:self-auto"
               >
-                <Plus className="w-4 h-4 text-white stroke-[3]" />
+                <Plus className="w-3.5 h-3.5 text-white stroke-[3]" />
                 <span>Adicionar Website</span>
               </button>
             </div>
 
-            {/* Websites Cards Grid */}
+            {/* Websites Cards Grid - 4 columns on large screens */}
             {bizWebsites.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs">
-                <div className="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto mb-3 border border-teal-100">
-                  <Globe className="w-6 h-6" />
+              <div className="bg-white rounded-xl border border-slate-200 p-8 text-center shadow-xs">
+                <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto mb-2.5 border border-teal-100">
+                  <Globe className="w-5 h-5" />
                 </div>
-                <h4 className="text-sm font-black text-slate-900">
+                <h4 className="text-xs font-black text-slate-900">
                   Ainda não há websites registados para este negócio
                 </h4>
-                <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-5">
-                  Adicione o link do site oficial, landing pages de campanhas ou ferramentas web associadas a {bizName}.
+                <p className="text-[11px] text-slate-500 max-w-sm mx-auto mt-0.5 mb-3.5">
+                  Adicione o link do site oficial, landing pages de campanhas ou ferramentas web de {bizName}.
                 </p>
                 <button
                   type="button"
@@ -738,14 +738,14 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                     setIsWebsiteModalOpen(true);
                   }}
                   style={{ backgroundColor: bizColor }}
-                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-white text-xs font-black shadow-xs active:scale-98 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-xl text-white text-xs font-black shadow-xs active:scale-98 cursor-pointer"
                 >
-                  <Plus className="w-4 h-4 stroke-[3]" />
+                  <Plus className="w-3.5 h-3.5 stroke-[3]" />
                   <span>Registar Primeiro Website</span>
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
                 {bizWebsites.map((site) => (
                   <WebsiteCard
                     key={site.id}
