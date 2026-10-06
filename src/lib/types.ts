@@ -16,6 +16,7 @@ export interface Business {
     tasks?: number;
     events?: number;
     notes?: number;
+    websites?: number;
   };
 }
 
@@ -101,4 +102,20 @@ export interface WeeklyProgress {
   streakDays: number;
   xpPoints: number;
   level: number;
+}
+
+export type WebsiteStatus = "ACTIVE" | "DEVELOPMENT" | "MAINTENANCE" | "INACTIVE";
+export type WebsiteCategory = "WEBSITE" | "LANDING_PAGE" | "PORTAL" | "ECOMMERCE" | "OTHER";
+
+export interface Website {
+  id: string;
+  name: string;
+  url: string;
+  status: WebsiteStatus | string;
+  category?: WebsiteCategory | string | null;
+  notes?: string | null;
+  business_id?: string | null;
+  business?: Business | null;
+  created_at: string | Date;
+  updated_at: string | Date;
 }

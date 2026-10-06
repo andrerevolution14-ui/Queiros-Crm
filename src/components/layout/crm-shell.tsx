@@ -6,12 +6,12 @@ import { Sidebar } from "./sidebar";
 import { TaskModal } from "../tasks/task-modal";
 import { EventModal } from "../events/event-modal";
 import { CommandBar } from "../search/command-bar";
-import { Business, Task, Priority, TaskStatus, Event, Note, Goal, Deal } from "@/lib/types";
+import { Business, Task, Priority, TaskStatus, Event, Note, Goal, Deal, Website } from "@/lib/types";
 import { api } from "@/lib/api-client";
 import { PRECONFIGURED_BUSINESSES } from "@/lib/constants";
 import { MobileTabBar } from "./mobile-tab-bar";
 
-export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "goals" | "finances" | "business";
+export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "goals" | "finances" | "websites" | "business";
 
 interface CRMContextType {
   businesses: Business[];
@@ -21,6 +21,7 @@ interface CRMContextType {
   notes: Note[];
   goals: Goal[];
   deals: Deal[];
+  websites: Website[];
   isLoading: boolean;
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab, bizId?: string) => void;
@@ -73,6 +74,16 @@ interface CRMContextType {
     business_id?: string | null;
   }) => Promise<void>;
   deleteDeal: (id: string) => Promise<void>;
+  saveWebsite: (data: {
+    id?: string;
+    name: string;
+    url: string;
+    status?: string;
+    category?: string | null;
+    notes?: string | null;
+    business_id?: string | null;
+  }) => Promise<void>;
+  deleteWebsite: (id: string) => Promise<void>;
   openNewTaskModal: (defaultBizId?: string) => void;
   openEditTaskModal: (task: Task) => void;
   openNewEventModal: (defaultDate?: string) => void;
@@ -104,6 +115,7 @@ interface CRMShellProps {
   initialNotes?: Note[];
   initialGoals?: Goal[];
   initialDeals?: Deal[];
+  initialWebsites?: Website[];
   currentDateStr?: string;
 }
 
@@ -115,6 +127,7 @@ export function CRMShell({
   initialNotes = [],
   initialGoals = [],
   initialDeals = [],
+  initialWebsites = [],
   currentDateStr: initialCurrentDateStr = "",
 }: CRMShellProps) {
   const router = useRouter();
@@ -137,6 +150,9 @@ export function CRMShell({
     if (path.startsWith("/finances") || path.startsWith("/lucro")) {
       return { tab: "finances", bizId: null };
     }
+    if (path.startsWith("/websites") || path.startsWith("/sites")) {
+      return { tab: "websites", bizId: null };
+    }
     if (path.startsWith("/businesses/")) {
       const bizId = path.replace("/businesses/", "");
       return { tab: "business", bizId: bizId || null };
@@ -153,6 +169,7 @@ export function CRMShell({
   const [notes, setNotes] = useState<Note[]>(initialNotes);
   const [goals, setGoals] = useState<Goal[]>(initialGoals);
   const [deals, setDeals] = useState<Deal[]>(initialDeals);
+  const [websites, setWebsites] = useState<Website[]>(initialWebsites);
   const [isLoading, setIsLoading] = useState(initialTasks.length === 0);
   const [currentDateStr, setCurrentDateStr] = useState<string>(initialCurrentDateStr);
 
@@ -316,16 +333,24 @@ export function CRMShell({
           return [...pending, ...data.deals];
         });
       }
+      if (Array.isArray(data.websites)) {
+        setWebsites((prev) => {
+          const pending = prev.filter((w) => w.id.startsWith("temp-"));
+          if (pending.length === 0) return data.websites;
+          return [...pending, ...data.websites];
+        });
+      }
     } catch (e) {
       console.warn("Bootstrap sync error, falling back to separate calls:", e);
       try {
-        const [biz, tks, evts, nts, gls, dls] = await Promise.all([
+        const [biz, tks, evts, nts, gls, dls, wbs] = await Promise.all([
           api.getBusinesses().catch(() => null),
           api.getTasks().catch(() => []),
           api.getEvents().catch(() => []),
           api.getNotes().catch(() => []),
           api.getGoals().catch(() => []),
           api.getDeals().catch(() => []),
+          api.getWebsites().catch(() => []),
         ]);
         if (biz?.businesses) {
           setBusinesses(biz.businesses);
@@ -336,6 +361,7 @@ export function CRMShell({
         if (Array.isArray(nts)) setNotes(nts);
         if (Array.isArray(gls)) setGoals(gls);
         if (Array.isArray(dls)) setDeals(dls);
+        if (Array.isArray(wbs)) setWebsites(wbs);
       } catch (fallbackErr) {
         console.error("All fetch fallbacks failed:", fallbackErr);
       }
@@ -805,6 +831,74 @@ export function CRMShell({
     }
   };
 
+  // ── Website mutations ───────────────────────────────────────
+  const handleSaveWebsite = async (data: {
+    id?: string;
+    name: string;
+    url: string;
+    status?: string;
+    category?: string | null;
+    notes?: string | null;
+    business_id?: string | null;
+  }) => {
+    let formattedUrl = data.url.trim();
+    if (!/^https?:\/\//i.test(formattedUrl)) {
+      formattedUrl = `https://${formattedUrl}`;
+    }
+
+    if (data.id) {
+      setWebsites((prev) =>
+        prev.map((w) =>
+          w.id === data.id
+            ? { ...w, ...data, url: formattedUrl, updated_at: new Date().toISOString() }
+            : w
+        )
+      );
+      try {
+        const updated = await api.updateWebsite(data.id, { ...data, url: formattedUrl });
+        setWebsites((prev) => prev.map((w) => (w.id === data.id ? updated : w)));
+      } catch (e) {
+        console.error("Erro ao atualizar website:", e);
+        await loadData();
+      }
+    } else {
+      const tempId = `temp-web-${Date.now()}`;
+      const targetBiz = data.business_id ? businesses.find((b) => b.id === data.business_id) || null : null;
+      const optimisticWeb: Website = {
+        id: tempId,
+        name: data.name.trim(),
+        url: formattedUrl,
+        status: data.status || "ACTIVE",
+        category: data.category || "WEBSITE",
+        notes: data.notes ? data.notes.trim() : null,
+        business_id: data.business_id || null,
+        business: targetBiz,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      setWebsites((prev) => [optimisticWeb, ...prev]);
+
+      try {
+        const created = await api.createWebsite({ ...data, url: formattedUrl });
+        setWebsites((prev) => prev.map((w) => (w.id === tempId ? created : w)));
+      } catch (e) {
+        console.error("Erro ao criar website:", e);
+        setWebsites((prev) => prev.filter((w) => w.id !== tempId));
+        await loadData();
+      }
+    }
+  };
+
+  const handleDeleteWebsite = async (id: string) => {
+    setWebsites((prev) => prev.filter((w) => w.id !== id));
+    try {
+      await api.deleteWebsite(id);
+    } catch (e) {
+      console.error("Erro ao eliminar website:", e);
+      await loadData();
+    }
+  };
+
   return (
     <CRMContext.Provider
       value={{
@@ -815,6 +909,7 @@ export function CRMShell({
         notes,
         goals,
         deals,
+        websites,
         isLoading,
         activeTab,
         setActiveTab,
@@ -836,6 +931,8 @@ export function CRMShell({
         deleteGoal: handleDeleteGoal,
         saveDeal: handleSaveDeal,
         deleteDeal: handleDeleteDeal,
+        saveWebsite: handleSaveWebsite,
+        deleteWebsite: handleDeleteWebsite,
         openNewTaskModal,
         openEditTaskModal,
         openNewEventModal,

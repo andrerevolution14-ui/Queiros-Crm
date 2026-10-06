@@ -167,6 +167,41 @@ async function main() {
     console.log("Dados de demonstração criados com sucesso.");
   }
 
+  // Seed websites iniciais se estiver vazio
+  const websiteCount = await prisma.website.count();
+  if (websiteCount === 0) {
+    const businesses = await prisma.business.findMany();
+    const wholetailing = businesses.find((b) => b.name.toLowerCase().includes("wholetailing"));
+    const construcao = businesses.find((b) => b.name.toLowerCase().includes("freitas") || b.name.toLowerCase().includes("construção"));
+
+    if (wholetailing) {
+      await prisma.website.create({
+        data: {
+          name: "CRM Especializado Wholetailing",
+          url: "https://crm-wholetaling.vercel.app/",
+          status: "ACTIVE",
+          category: "PORTAL",
+          notes: "Plataforma de gestão de operações ágeis e liquidez rápida.",
+          business_id: wholetailing.id,
+        },
+      });
+    }
+
+    if (construcao) {
+      await prisma.website.create({
+        data: {
+          name: "Grupo Freitas Renovações — Leads & Obras",
+          url: "https://app.grupofreitasrenovacoes.pt/leads",
+          status: "ACTIVE",
+          category: "PORTAL",
+          notes: "Portal de angariação de pedidos e gestão de orçamentos de obras.",
+          business_id: construcao.id,
+        },
+      });
+    }
+    console.log("Websites iniciais semeados com sucesso.");
+  }
+
   console.log("Seed concluído com sucesso!");
 }
 

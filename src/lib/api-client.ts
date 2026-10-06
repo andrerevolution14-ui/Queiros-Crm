@@ -1,4 +1,4 @@
-import { Business, Task, Event, Note, Goal, Deal, Priority, TaskStatus } from "./types";
+import { Business, Task, Event, Note, Goal, Deal, Website, Priority, TaskStatus } from "./types";
 import { PRECONFIGURED_BUSINESSES } from "./constants";
 
 export interface ApiResponse<T> {
@@ -52,6 +52,7 @@ export const api = {
     notes: Note[];
     goals: Goal[];
     deals: Deal[];
+    websites: Website[];
   }> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
@@ -85,6 +86,7 @@ export const api = {
         notes: Array.isArray(data.notes) ? data.notes : [],
         goals: Array.isArray(data.goals) ? data.goals : [],
         deals: Array.isArray(data.deals) ? data.deals : [],
+        websites: Array.isArray(data.websites) ? data.websites : [],
       };
     } catch (err) {
       clearTimeout(timer);
@@ -375,4 +377,57 @@ export const api = {
       throw new Error(`Erro ao eliminar transação: ${text}`);
     }
   },
+
+  // ── Websites & Plataformas ──────────────────────────────────
+  async getWebsites(params?: { business_id?: string; status?: string }): Promise<Website[]> {
+    const query = new URLSearchParams();
+    if (params?.business_id) query.set("business_id", params.business_id);
+    if (params?.status) query.set("status", params.status);
+    try {
+      return await apiFetch<Website[]>(`/api/websites?${query.toString()}`);
+    } catch (e) {
+      console.error("getWebsites error:", e);
+      return [];
+    }
+  },
+
+  async createWebsite(data: {
+    name: string;
+    url: string;
+    status?: string;
+    category?: string | null;
+    notes?: string | null;
+    business_id?: string | null;
+  }): Promise<Website> {
+    return apiFetch<Website>("/api/websites", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async updateWebsite(
+    id: string,
+    data: Partial<{
+      name: string;
+      url: string;
+      status: string;
+      category: string | null;
+      notes: string | null;
+      business_id: string | null;
+    }>
+  ): Promise<Website> {
+    return apiFetch<Website>(`/api/websites/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async deleteWebsite(id: string): Promise<void> {
+    const res = await fetch(`/api/websites/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Erro ao eliminar website: ${text}`);
+    }
+  },
 };
+

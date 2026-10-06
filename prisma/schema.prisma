@@ -32,6 +32,7 @@ model Business {
   notes  Note[]
   goals  Goal[]
   deals  Deal[]
+  websites Website[]
 
   @@map("businesses")
 }
@@ -129,4 +130,21 @@ model Deal {
   @@index([business_id])
   @@index([status])
   @@map("deals")
+}
+
+model Website {
+  id          String    @id @default(cuid())
+  name        String
+  url         String
+  status      String    @default("ACTIVE") // "ACTIVE" | "DEVELOPMENT" | "MAINTENANCE" | "INACTIVE"
+  category    String?   @default("WEBSITE") // "WEBSITE" | "LANDING_PAGE" | "STORE" | "PORTAL" | "OTHER"
+  notes       String?   @db.Text
+  business_id String?
+  business    Business? @relation(fields: [business_id], references: [id], onDelete: Cascade)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  @@index([business_id])
+  @@index([status])
+  @@map("websites")
 }

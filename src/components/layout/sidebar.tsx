@@ -6,7 +6,7 @@ import { useCRM, ActiveTab } from "./crm-shell";
 import {
   LayoutDashboard, CheckSquare, Calendar, FileText,
   Building2, HardHat, Home, RefreshCw, Sun, Moon,
-  Database, Plus, X, Search, Target, TrendingUp,
+  Database, Plus, X, Search, Target, TrendingUp, Globe,
 } from "lucide-react";
 import { Business } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -25,6 +25,7 @@ const navItems: { label: string; tab: ActiveTab; href: string; icon: any }[] = [
   { label: "Dashboard", tab: "dashboard", href: "/", icon: LayoutDashboard },
   { label: "Tarefas", tab: "tasks", href: "/tasks", icon: CheckSquare },
   { label: "Calendário", tab: "calendar", href: "/calendar", icon: Calendar },
+  { label: "Websites & Portais", tab: "websites", href: "/websites", icon: Globe },
   { label: "Objetivos Trimestrais", tab: "goals", href: "/goals", icon: Target },
   { label: "Lucro & Deals", tab: "finances", href: "/finances", icon: TrendingUp },
   { label: "Notas & Guiões", tab: "notes", href: "/notes", icon: FileText },

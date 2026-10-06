@@ -8,6 +8,7 @@ import { CalendarView } from "@/components/calendar/calendar-view";
 import { GoalsView } from "@/components/goals/goals-view";
 import { FinancesView } from "@/components/finances/finances-view";
 import { NoteEditor } from "@/components/notes/note-editor";
+import { WebsitesView } from "@/components/websites/websites-view";
 import { BusinessClientView } from "@/components/businesses/business-client-view";
 import { Header } from "./header";
 
@@ -118,6 +119,10 @@ export function AppViewOrchestrator({
         </main>
       </div>
     );
+  }
+
+  if (effectiveTab === "websites") {
+    return <WebsitesView />;
   }
 
   if (effectiveTab === "business" && effectiveBizId) {

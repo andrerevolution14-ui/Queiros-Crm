@@ -1,6 +1,6 @@
 import { prisma, withRetry } from "./prisma";
 import { PRECONFIGURED_BUSINESSES } from "./constants";
-import { Business, Task, Event, Note, Goal, Deal, TaskStatus, Priority } from "./types";
+import { Business, Task, Event, Note, Goal, Deal, Website, TaskStatus, Priority } from "./types";
 import { sortTasksByPriorityAndDueDate } from "./task-utils";
 import { stripHtml } from "./note-utils";
 import { generateRecurrenceDates } from "./event-utils";
@@ -93,6 +93,23 @@ function mapDeal(d: any): Deal {
       : null,
     created_at: d.created_at.toISOString(),
     updated_at: d.updated_at.toISOString(),
+  };
+}
+
+function mapWebsite(w: any): Website {
+  return {
+    id: w.id,
+    name: w.name,
+    url: w.url,
+    status: w.status,
+    category: w.category ?? "WEBSITE",
+    notes: w.notes ?? null,
+    business_id: w.business_id ?? null,
+    business: w.business
+      ? { id: w.business.id, name: w.business.name, color_code: w.business.color_code }
+      : null,
+    created_at: w.created_at.toISOString(),
+    updated_at: w.updated_at.toISOString(),
   };
 }
 
@@ -690,3 +707,107 @@ export async function deleteDeal(id: string): Promise<boolean> {
     return false;
   }
 }
+
+// ─── WEBSITES & PLATAFORMAS ──────────────────────────────────
+export async function getWebsites(options?: {
+  business_id?: string | null;
+  status?: string;
+}): Promise<Website[]> {
+  try {
+    const where: any = {};
+    if (options?.business_id !== undefined && options.business_id !== null && options.business_id !== "ALL") {
+      where.business_id = options.business_id === "NONE" ? null : options.business_id;
+    }
+    if (options?.status && options.status !== "ALL") {
+      where.status = options.status;
+    }
+    const websites = await withRetry(() =>
+      prisma.website.findMany({
+        where,
+        include: { business: true },
+        orderBy: [{ created_at: "asc" }],
+      })
+    );
+    return websites.map(mapWebsite);
+  } catch (e) {
+    console.error("getWebsites error:", e);
+    return [];
+  }
+}
+
+export async function createWebsite(data: {
+  name: string;
+  url: string;
+  status?: string;
+  category?: string | null;
+  notes?: string | null;
+  business_id?: string | null;
+}): Promise<Website> {
+  let url = data.url.trim();
+  if (!/^https?:\/\//i.test(url)) {
+    url = `https://${url}`;
+  }
+
+  const created = await withRetry(() =>
+    prisma.website.create({
+      data: {
+        name: data.name.trim(),
+        url,
+        status: data.status || "ACTIVE",
+        category: data.category || "WEBSITE",
+        notes: data.notes ? data.notes.trim() : null,
+        business_id: data.business_id ?? null,
+      },
+      include: { business: true },
+    })
+  );
+  return mapWebsite(created);
+}
+
+export async function updateWebsite(
+  id: string,
+  data: Partial<{
+    name: string;
+    url: string;
+    status: string;
+    category: string | null;
+    notes: string | null;
+    business_id: string | null;
+  }>
+): Promise<Website | null> {
+  try {
+    const payload: any = { ...data };
+    if (payload.name) payload.name = payload.name.trim();
+    if (payload.url) {
+      let url = payload.url.trim();
+      if (!/^https?:\/\//i.test(url)) {
+        url = `https://${url}`;
+      }
+      payload.url = url;
+    }
+    if (payload.notes !== undefined) {
+      payload.notes = payload.notes ? payload.notes.trim() : null;
+    }
+    const updated = await withRetry(() =>
+      prisma.website.update({
+        where: { id },
+        data: payload,
+        include: { business: true },
+      })
+    );
+    return mapWebsite(updated);
+  } catch (e) {
+    console.error("updateWebsite error:", e);
+    return null;
+  }
+}
+
+export async function deleteWebsite(id: string): Promise<boolean> {
+  try {
+    await withRetry(() => prisma.website.delete({ where: { id } }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+

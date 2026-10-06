@@ -2,9 +2,9 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Search, CheckSquare, FileText, Calendar, Building2, Plus, ArrowRight, X, Sparkles } from "lucide-react";
+import { Search, CheckSquare, FileText, Calendar, Building2, Plus, ArrowRight, X, Sparkles, Globe, ExternalLink } from "lucide-react";
 import { api } from "@/lib/api-client";
-import { Task, Note, Event, Business } from "@/lib/types";
+import { Task, Note, Event, Business, Website } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { stripHtml } from "@/lib/note-utils";
 
@@ -22,6 +22,7 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
   const [tasks, setTasks] = useState<Task[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
+  const [websites, setWebsites] = useState<Website[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -31,11 +32,12 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
       inputRef.current?.focus();
       // Load searchable data
       setIsLoading(true);
-      Promise.all([api.getTasks(), api.getNotes(), api.getEvents()])
-        .then(([t, n, e]) => {
+      Promise.all([api.getTasks(), api.getNotes(), api.getEvents(), api.getWebsites()])
+        .then(([t, n, e, w]) => {
           setTasks(t);
           setNotes(n);
           setEvents(e);
+          setWebsites(w);
         })
         .catch(console.error)
         .finally(() => setIsLoading(false));
@@ -61,6 +63,10 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
     (b) => !q || b.name.toLowerCase().includes(q) || b.description?.toLowerCase().includes(q)
   );
 
+  const filteredWebsites = websites.filter(
+    (w) => !q || w.name.toLowerCase().includes(q) || w.url.toLowerCase().includes(q)
+  );
+
   const filteredTasks = tasks.filter(
     (t) => !q || t.title.toLowerCase().includes(q) || t.description?.toLowerCase().includes(q)
   );
@@ -75,6 +81,7 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
 
   const totalResults =
     (q ? filteredBusinesses.length : 0) +
+    filteredWebsites.length +
     filteredTasks.length +
     filteredNotes.length +
     filteredEvents.length;
@@ -187,6 +194,61 @@ export function CommandBar({ isOpen, onClose, businesses, onOpenNewTaskModal, on
                     <ArrowRight className="w-4 h-4 text-[#0d9488] opacity-0 group-hover:opacity-100 transition-opacity" />
                   </button>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* Websites & Plataformas */}
+          {filteredWebsites.length > 0 && (
+            <div>
+              <div className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <span>Websites & Plataformas ({filteredWebsites.length})</span>
+              </div>
+              <div className="space-y-1">
+                {filteredWebsites.slice(0, 4).map((w) => {
+                  const fullUrl = w.url.startsWith("http") ? w.url : `https://${w.url}`;
+                  const biz = businesses.find((b) => b.id === w.business_id);
+                  return (
+                    <button
+                      key={w.id}
+                      onClick={() => {
+                        onClose();
+                        window.open(fullUrl, "_blank", "noopener,noreferrer");
+                      }}
+                      className="w-full p-2.5 rounded-lg hover:bg-[#f8fafc] text-left flex items-center justify-between group transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Globe className="w-4 h-4 text-teal-600 shrink-0" />
+                        <div className="min-w-0">
+                          <span className="text-xs sm:text-sm font-semibold text-slate-900 block truncate">
+                            {w.name}
+                          </span>
+                          <p className="text-[11px] text-slate-500 truncate flex items-center gap-1">
+                            <span>{w.url}</span>
+                            <ExternalLink className="w-3 h-3 text-slate-400" />
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {biz && (
+                          <span
+                            className="text-[10px] font-bold px-2 py-0.5 rounded border"
+                            style={{
+                              backgroundColor: `${biz.color_code}15`,
+                              color: biz.color_code,
+                              borderColor: `${biz.color_code}35`,
+                            }}
+                          >
+                            {biz.name.split(" ")[0]}
+                          </span>
+                        )}
+                        <span className="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200 group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                          Abrir ↗
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}

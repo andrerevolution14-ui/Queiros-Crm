@@ -5,7 +5,7 @@ import { Header } from "@/components/layout/header";
 import { GlobalTaskList } from "@/components/dashboard/global-task-list";
 import { NoteEditor } from "@/components/notes/note-editor";
 import { useCRM } from "@/components/layout/crm-shell";
-import { Task, Note, Event, WeeklyProgress, Business, TaskStatus } from "@/lib/types";
+import { Task, Note, Event, WeeklyProgress, Business, TaskStatus, Website } from "@/lib/types";
 import { calculateWeeklyProgress, sortTasksByPriorityAndDueDate } from "@/lib/task-utils";
 import { PRIORITY_STYLES, EVENT_TYPE_LABELS, PRECONFIGURED_BUSINESSES } from "@/lib/constants";
 import {
@@ -13,6 +13,8 @@ import {
   OpenProject,
   BUSINESS_EXTERNAL_CRM_LINKS,
 } from "@/lib/business-projects";
+import { WebsiteCard } from "@/components/websites/website-card";
+import { WebsiteModal } from "@/components/websites/website-modal";
 import {
   CheckSquare,
   CheckCircle2,
@@ -30,6 +32,7 @@ import {
   MapPin,
   Edit2,
   Trash2,
+  Globe,
 } from "lucide-react";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
@@ -47,6 +50,9 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
     tasks: globalTasks,
     events: globalEvents,
     notes: globalNotes,
+    websites,
+    saveWebsite,
+    deleteWebsite,
     toggleTask,
     deleteTask,
     saveNote,
@@ -66,6 +72,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
   const tasks = [...pendingTasks, ...doneTasks];
   const events = globalEvents.filter((e) => e.business_id === id);
   const notes = globalNotes.filter((n) => n.business_id === id);
+  const bizWebsites = websites.filter((w) => w.business_id === id);
   const progress = calculateWeeklyProgress(tasks);
 
   const [openProjects, setOpenProjects] = useState<OpenProject[]>(INITIAL_OPEN_PROJECTS);
@@ -73,7 +80,9 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
   const [newProjectName, setNewProjectName] = useState("");
   const [newProjectStatus, setNewProjectStatus] = useState("");
   const [newProjectValue, setNewProjectValue] = useState("");
-  const [activeTab, setActiveTab] = useState<"ALL_TASKS" | "COMPLETED_TASKS" | "PROJECTS" | "NOTES" | "AGENDA">("ALL_TASKS");
+  const [isWebsiteModalOpen, setIsWebsiteModalOpen] = useState(false);
+  const [websiteToEdit, setWebsiteToEdit] = useState<Website | null>(null);
+  const [activeTab, setActiveTab] = useState<"ALL_TASKS" | "COMPLETED_TASKS" | "PROJECTS" | "WEBSITES" | "NOTES" | "AGENDA">("ALL_TASKS");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -350,6 +359,23 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                 ? `Obras em Curso (${bizProjects.length})`
                 : `Projetos & Oportunidades (${bizProjects.length})`}
             </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("WEBSITES")}
+            style={{
+              borderColor: activeTab === "WEBSITES" ? bizColor : "transparent",
+              color: activeTab === "WEBSITES" ? bizColor : undefined,
+            }}
+            className={cn(
+              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5 cursor-pointer touch-manipulation",
+              activeTab === "WEBSITES"
+                ? "font-black"
+                : "text-slate-500 hover:text-slate-900"
+            )}
+          >
+            <Globe className="w-3.5 h-3.5" />
+            <span>Websites & Links ({bizWebsites.length})</span>
           </button>
 
           <button
@@ -653,6 +679,99 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                 </div>
               ))}
             </div>
+          </div>
+        ) : activeTab === "WEBSITES" ? (
+          <div className="space-y-4">
+            {/* Header bar */}
+            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    Websites & Plataformas de {bizName}
+                  </h3>
+                  <span
+                    className="text-xs font-bold px-2 py-0.5 rounded-full border shadow-2xs"
+                    style={{
+                      backgroundColor: `${bizColor}15`,
+                      color: bizColor,
+                      borderColor: `${bizColor}35`,
+                    }}
+                  >
+                    {bizWebsites.length} {bizWebsites.length === 1 ? "site" : "sites"}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 font-medium mt-0.5">
+                  Links diretos para os sites, landing pages e portais em operação deste negócio
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setWebsiteToEdit(null);
+                  setIsWebsiteModalOpen(true);
+                }}
+                style={{ backgroundColor: bizColor, borderColor: bizColor }}
+                className="h-9 px-4 rounded-xl text-white text-xs font-black flex items-center gap-1.5 transition-all shadow-xs active:scale-98 border cursor-pointer touch-manipulation self-start sm:self-auto"
+              >
+                <Plus className="w-4 h-4 text-white stroke-[3]" />
+                <span>Adicionar Website</span>
+              </button>
+            </div>
+
+            {/* Websites Cards Grid */}
+            {bizWebsites.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs">
+                <div className="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto mb-3 border border-teal-100">
+                  <Globe className="w-6 h-6" />
+                </div>
+                <h4 className="text-sm font-black text-slate-900">
+                  Ainda não há websites registados para este negócio
+                </h4>
+                <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-5">
+                  Adicione o link do site oficial, landing pages de campanhas ou ferramentas web associadas a {bizName}.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWebsiteToEdit(null);
+                    setIsWebsiteModalOpen(true);
+                  }}
+                  style={{ backgroundColor: bizColor }}
+                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-white text-xs font-black shadow-xs active:scale-98 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4 stroke-[3]" />
+                  <span>Registar Primeiro Website</span>
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {bizWebsites.map((site) => (
+                  <WebsiteCard
+                    key={site.id}
+                    website={site}
+                    business={matchedBusiness}
+                    hideBusinessTag={true}
+                    onEdit={(w) => {
+                      setWebsiteToEdit(w);
+                      setIsWebsiteModalOpen(true);
+                    }}
+                    onDelete={(siteId) => deleteWebsite(siteId)}
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* Modal for adding/editing website */}
+            <WebsiteModal
+              isOpen={isWebsiteModalOpen}
+              onClose={() => setIsWebsiteModalOpen(false)}
+              onSave={saveWebsite}
+              onDelete={deleteWebsite}
+              businesses={businesses}
+              initialWebsite={websiteToEdit}
+              defaultBusinessId={id}
+            />
           </div>
         ) : activeTab === "NOTES" ? (
           <NoteEditor
