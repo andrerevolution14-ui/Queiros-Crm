@@ -114,6 +114,7 @@ export interface Website {
   status: WebsiteStatus | string;
   category?: WebsiteCategory | string | null;
   notes?: string | null;
+  order?: number;
   business_id?: string | null;
   business?: Business | null;
   created_at: string | Date;

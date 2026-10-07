@@ -84,6 +84,7 @@ interface CRMContextType {
     business_id?: string | null;
   }) => Promise<void>;
   deleteWebsite: (id: string) => Promise<void>;
+  reorderWebsites: (orderedIds: string[]) => Promise<void>;
   openNewTaskModal: (defaultBizId?: string) => void;
   openEditTaskModal: (task: Task) => void;
   openNewEventModal: (defaultDate?: string) => void;
@@ -909,6 +910,29 @@ export function CRMShell({
     }
   };
 
+  const handleReorderWebsites = async (orderedIds: string[]) => {
+    setWebsites((prev) => {
+      const orderMap = new Map<string, number>();
+      orderedIds.forEach((id, idx) => orderMap.set(id, idx));
+      const sorted = [...prev].sort((a, b) => {
+        const orderA = orderMap.has(a.id) ? orderMap.get(a.id)! : 9999;
+        const orderB = orderMap.has(b.id) ? orderMap.get(b.id)! : 9999;
+        return orderA - orderB;
+      });
+      return sorted;
+    });
+
+    try {
+      localStorage.setItem("crm-websites-order", JSON.stringify(orderedIds));
+    } catch {}
+
+    try {
+      await api.reorderWebsites(orderedIds);
+    } catch (e) {
+      console.error("Erro ao salvar ordenação de websites:", e);
+    }
+  };
+
   return (
     <CRMContext.Provider
       value={{
@@ -943,6 +967,7 @@ export function CRMShell({
         deleteDeal: handleDeleteDeal,
         saveWebsite: handleSaveWebsite,
         deleteWebsite: handleDeleteWebsite,
+        reorderWebsites: handleReorderWebsites,
         openNewTaskModal,
         openEditTaskModal,
         openNewEventModal,

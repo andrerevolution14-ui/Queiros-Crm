@@ -104,6 +104,7 @@ function mapWebsite(w: any): Website {
     status: w.status,
     category: w.category ?? "WEBSITE",
     notes: w.notes ?? null,
+    order: typeof w.order === "number" ? w.order : 0,
     business_id: w.business_id ?? null,
     business: w.business
       ? { id: w.business.id, name: w.business.name, color_code: w.business.color_code }
@@ -725,7 +726,7 @@ export async function getWebsites(options?: {
       prisma.website.findMany({
         where,
         include: { business: true },
-        orderBy: [{ created_at: "asc" }],
+        orderBy: [{ order: "asc" }, { created_at: "asc" }],
       })
     );
     return websites.map(mapWebsite);
@@ -741,11 +742,24 @@ export async function createWebsite(data: {
   status?: string;
   category?: string | null;
   notes?: string | null;
+  order?: number;
   business_id?: string | null;
 }): Promise<Website> {
   let url = data.url.trim();
   if (!/^https?:\/\//i.test(url)) {
     url = `https://${url}`;
+  }
+
+  // Se a ordem não for indicada, coloca no final
+  let order = typeof data.order === "number" ? data.order : 0;
+  if (data.order === undefined) {
+    try {
+      const maxOrder = await prisma.website.aggregate({
+        _max: { order: true },
+        where: data.business_id ? { business_id: data.business_id } : {},
+      });
+      order = (maxOrder._max.order ?? -1) + 1;
+    } catch {}
   }
 
   const created = await withRetry(() =>
@@ -756,6 +770,7 @@ export async function createWebsite(data: {
         status: data.status || "ACTIVE",
         category: data.category || "WEBSITE",
         notes: data.notes ? data.notes.trim() : null,
+        order,
         business_id: data.business_id ?? null,
       },
       include: { business: true },
@@ -772,6 +787,7 @@ export async function updateWebsite(
     status: string;
     category: string | null;
     notes: string | null;
+    order: number;
     business_id: string | null;
   }>
 ): Promise<Website | null> {
@@ -788,6 +804,9 @@ export async function updateWebsite(
     if (payload.notes !== undefined) {
       payload.notes = payload.notes ? payload.notes.trim() : null;
     }
+    if (typeof payload.order === "number") {
+      payload.order = payload.order;
+    }
     const updated = await withRetry(() =>
       prisma.website.update({
         where: { id },
@@ -799,6 +818,22 @@ export async function updateWebsite(
   } catch (e) {
     console.error("updateWebsite error:", e);
     return null;
+  }
+}
+
+export async function reorderWebsites(orderedIds: string[]): Promise<boolean> {
+  try {
+    const updates = orderedIds.map((id, index) =>
+      prisma.website.update({
+        where: { id },
+        data: { order: index },
+      })
+    );
+    await withRetry(() => prisma.$transaction(updates));
+    return true;
+  } catch (e) {
+    console.error("reorderWebsites error:", e);
+    return false;
   }
 }
 

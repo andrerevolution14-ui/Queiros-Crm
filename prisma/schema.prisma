@@ -139,6 +139,7 @@ model Website {
   status      String    @default("ACTIVE") // "ACTIVE" | "DEVELOPMENT" | "MAINTENANCE" | "INACTIVE"
   category    String?   @default("WEBSITE") // "WEBSITE" | "LANDING_PAGE" | "STORE" | "PORTAL" | "OTHER"
   notes       String?   @db.Text
+  order       Int       @default(0)
   business_id String?
   business    Business? @relation(fields: [business_id], references: [id], onDelete: Cascade)
   created_at  DateTime  @default(now())
@@ -146,5 +147,6 @@ model Website {
 
   @@index([business_id])
   @@index([status])
+  @@index([order])
   @@map("websites")
 }

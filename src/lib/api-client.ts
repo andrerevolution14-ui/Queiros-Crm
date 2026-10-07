@@ -429,5 +429,18 @@ export const api = {
       throw new Error(`Erro ao eliminar website: ${text}`);
     }
   },
+
+  async reorderWebsites(orderedIds: string[]): Promise<boolean> {
+    try {
+      const res = await apiFetch<{ success: boolean }>("/api/websites/reorder", {
+        method: "POST",
+        body: JSON.stringify({ orderedIds }),
+      });
+      return Boolean(res);
+    } catch (e) {
+      console.error("reorderWebsites error:", e);
+      return false;
+    }
+  },
 };
 

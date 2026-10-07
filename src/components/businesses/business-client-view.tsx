@@ -53,6 +53,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
     websites,
     saveWebsite,
     deleteWebsite,
+    reorderWebsites,
     toggleTask,
     deleteTask,
     saveNote,
@@ -82,6 +83,39 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
   const [newProjectValue, setNewProjectValue] = useState("");
   const [isWebsiteModalOpen, setIsWebsiteModalOpen] = useState(false);
   const [websiteToEdit, setWebsiteToEdit] = useState<Website | null>(null);
+  const [bizDraggedSiteId, setBizDraggedSiteId] = useState<string | null>(null);
+  const [bizDropTargetId, setBizDropTargetId] = useState<string | null>(null);
+
+  const handleReorderBizWebsites = async (fromId: string, toId: string) => {
+    if (fromId === toId) return;
+    const currentBizIds = bizWebsites.map((w) => w.id);
+    const fromIndex = currentBizIds.indexOf(fromId);
+    const toIndex = currentBizIds.indexOf(toId);
+    if (fromIndex === -1 || toIndex === -1) return;
+
+    const newBizIds = [...currentBizIds];
+    const [moved] = newBizIds.splice(fromIndex, 1);
+    newBizIds.splice(toIndex, 0, moved);
+
+    const allIds = websites.map((w) => w.id);
+    let bizIdx = 0;
+    const finalAllIds = allIds.map((siteId) => {
+      if (currentBizIds.includes(siteId)) {
+        return newBizIds[bizIdx++];
+      }
+      return siteId;
+    });
+
+    await reorderWebsites(finalAllIds);
+  };
+
+  const handleMoveBizSite = async (siteId: string, direction: "UP" | "DOWN") => {
+    const index = bizWebsites.findIndex((w) => w.id === siteId);
+    if (index === -1) return;
+    const targetIndex = direction === "UP" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= bizWebsites.length) return;
+    await handleReorderBizWebsites(siteId, bizWebsites[targetIndex].id);
+  };
   const [activeTab, setActiveTab] = useState<"ALL_TASKS" | "COMPLETED_TASKS" | "PROJECTS" | "WEBSITES" | "NOTES" | "AGENDA">("ALL_TASKS");
 
   useEffect(() => {
@@ -746,12 +780,49 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
-                {bizWebsites.map((site) => (
+                {bizWebsites.map((site, idx) => (
                   <WebsiteCard
                     key={site.id}
                     website={site}
                     business={matchedBusiness}
                     hideBusinessTag={true}
+                    draggable={true}
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData("text/plain", site.id);
+                      e.dataTransfer.effectAllowed = "move";
+                      setBizDraggedSiteId(site.id);
+                    }}
+                    onDragEnd={() => {
+                      setBizDraggedSiteId(null);
+                      setBizDropTargetId(null);
+                    }}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = "move";
+                      if (bizDropTargetId !== site.id && bizDraggedSiteId !== site.id) {
+                        setBizDropTargetId(site.id);
+                      }
+                    }}
+                    onDragLeave={() => {
+                      if (bizDropTargetId === site.id) {
+                        setBizDropTargetId(null);
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const sourceId = e.dataTransfer.getData("text/plain") || bizDraggedSiteId;
+                      setBizDraggedSiteId(null);
+                      setBizDropTargetId(null);
+                      if (sourceId && sourceId !== site.id) {
+                        handleReorderBizWebsites(sourceId, site.id);
+                      }
+                    }}
+                    isDragging={bizDraggedSiteId === site.id}
+                    isDropTarget={bizDropTargetId === site.id}
+                    onMoveUp={() => handleMoveBizSite(site.id, "UP")}
+                    onMoveDown={() => handleMoveBizSite(site.id, "DOWN")}
+                    canMoveUp={idx > 0}
+                    canMoveDown={idx < bizWebsites.length - 1}
                     onEdit={(w) => {
                       setWebsiteToEdit(w);
                       setIsWebsiteModalOpen(true);

@@ -1,15 +1,38 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, Copy, Check, Globe, Edit2, Trash2 } from "lucide-react";
+import {
+  ExternalLink,
+  Copy,
+  Check,
+  Globe,
+  Edit2,
+  Trash2,
+  GripVertical,
+  ChevronUp,
+  ChevronDown,
+} from "lucide-react";
 import { Website, Business } from "@/lib/types";
 
-interface WebsiteCardProps {
+export interface WebsiteCardProps {
   website: Website;
   business?: Business | null;
   onEdit: (website: Website) => void;
   onDelete: (id: string) => void;
   hideBusinessTag?: boolean;
+  // Drag and drop & reorder props
+  draggable?: boolean;
+  onDragStart?: (e: React.DragEvent) => void;
+  onDragEnd?: (e: React.DragEvent) => void;
+  onDragOver?: (e: React.DragEvent) => void;
+  onDragLeave?: (e: React.DragEvent) => void;
+  onDrop?: (e: React.DragEvent) => void;
+  isDragging?: boolean;
+  isDropTarget?: boolean;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
 }
 
 const STATUS_CONFIG: Record<string, { label: string; badgeClass: string; dotClass: string; ping: boolean }> = {
@@ -53,6 +76,18 @@ export function WebsiteCard({
   onEdit,
   onDelete,
   hideBusinessTag = false,
+  draggable = false,
+  onDragStart,
+  onDragEnd,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  isDragging = false,
+  isDropTarget = false,
+  onMoveUp,
+  onMoveDown,
+  canMoveUp = false,
+  canMoveDown = false,
 }: WebsiteCardProps) {
   const [copied, setCopied] = useState(false);
   const [faviconFailed, setFaviconFailed] = useState(false);
@@ -85,7 +120,21 @@ export function WebsiteCard({
   const bizColor = business?.color_code || "#0d9488";
 
   return (
-    <div className="group relative bg-white dark:bg-[#0f172a] rounded-xl border border-slate-200/90 dark:border-slate-800/80 p-3 shadow-2xs hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-150 flex flex-col justify-between overflow-hidden">
+    <div
+      draggable={draggable}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+      className={`group relative bg-white dark:bg-[#0f172a] rounded-xl border p-3 shadow-2xs transition-all duration-150 flex flex-col justify-between overflow-hidden ${
+        isDragging
+          ? "opacity-35 scale-[0.98] border-dashed border-teal-500 dark:border-teal-400"
+          : isDropTarget
+          ? "border-teal-500 dark:border-teal-400 ring-2 ring-teal-500/30 scale-[1.01]"
+          : "border-slate-200/90 dark:border-slate-800/80 hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700"
+      }`}
+    >
       {/* Subtle top business color accent line */}
       {business && (
         <div
@@ -96,8 +145,18 @@ export function WebsiteCard({
 
       {/* Main card row */}
       <div>
-        <div className="flex items-start justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            {/* Drag Handle when draggable */}
+            {draggable && (
+              <div
+                title="Arrastar para reordenar"
+                className="cursor-grab active:cursor-grabbing text-slate-300 dark:text-slate-600 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-0.5 -ml-1 rounded"
+              >
+                <GripVertical className="w-3.5 h-3.5" />
+              </div>
+            )}
+
             {/* Compact Favicon with Live Status Indicator */}
             <div className="relative w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
               {!faviconFailed && faviconUrl ? (
@@ -141,7 +200,7 @@ export function WebsiteCard({
                     }}
                   >
                     <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: bizColor }} />
-                    <span className="truncate max-w-[90px]">{business.name.split(" ")[0]}</span>
+                    <span className="truncate max-w-[85px]">{business.name.split(" ")[0]}</span>
                   </span>
                 )}
               </div>
@@ -194,6 +253,34 @@ export function WebsiteCard({
           <ExternalLink className="w-3 h-3 stroke-[2.5]" />
         </a>
 
+        {/* Reorder Up/Down arrows if available */}
+        {(onMoveUp || onMoveDown) && (
+          <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 overflow-hidden shrink-0">
+            {onMoveUp && (
+              <button
+                type="button"
+                disabled={!canMoveUp}
+                onClick={onMoveUp}
+                title="Mover para trás"
+                className="h-7 w-6.5 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white disabled:opacity-25 disabled:cursor-not-allowed hover:bg-slate-200/60 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              >
+                <ChevronUp className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {onMoveDown && (
+              <button
+                type="button"
+                disabled={!canMoveDown}
+                onClick={onMoveDown}
+                title="Mover para a frente"
+                className="h-7 w-6.5 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white disabled:opacity-25 disabled:cursor-not-allowed hover:bg-slate-200/60 dark:hover:bg-slate-700 border-l border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+              >
+                <ChevronDown className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
+
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
@@ -225,6 +312,18 @@ export function WebsiteRow({
   onEdit,
   onDelete,
   hideBusinessTag = false,
+  draggable = false,
+  onDragStart,
+  onDragEnd,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  isDragging = false,
+  isDropTarget = false,
+  onMoveUp,
+  onMoveDown,
+  canMoveUp = false,
+  canMoveDown = false,
 }: WebsiteCardProps) {
   const [copied, setCopied] = useState(false);
   const [faviconFailed, setFaviconFailed] = useState(false);
@@ -257,8 +356,32 @@ export function WebsiteRow({
   const bizColor = business?.color_code || "#0d9488";
 
   return (
-    <div className="group bg-white dark:bg-[#0f172a] hover:bg-slate-50/80 dark:hover:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-3 transition-colors shadow-2xs">
-      <div className="flex items-center gap-3 min-w-0 flex-1">
+    <div
+      draggable={draggable}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+      className={`group bg-white dark:bg-[#0f172a] hover:bg-slate-50/80 dark:hover:bg-slate-900/60 border rounded-xl px-3 py-2 flex items-center justify-between gap-3 transition-colors shadow-2xs ${
+        isDragging
+          ? "opacity-35 scale-[0.99] border-dashed border-teal-500 dark:border-teal-400"
+          : isDropTarget
+          ? "border-teal-500 dark:border-teal-400 ring-2 ring-teal-500/30"
+          : "border-slate-200/80 dark:border-slate-800"
+      }`}
+    >
+      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        {/* Drag handle */}
+        {draggable && (
+          <div
+            title="Arrastar para reordenar"
+            className="cursor-grab active:cursor-grabbing text-slate-300 dark:text-slate-600 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-0.5 rounded shrink-0"
+          >
+            <GripVertical className="w-3.5 h-3.5" />
+          </div>
+        )}
+
         {/* Favicon + dot */}
         <div className="relative w-7 h-7 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 overflow-hidden">
           {!faviconFailed && faviconUrl ? (
@@ -332,6 +455,34 @@ export function WebsiteRow({
 
       {/* Action buttons */}
       <div className="flex items-center gap-1.5 shrink-0">
+        {/* Reorder Up/Down arrows */}
+        {(onMoveUp || onMoveDown) && (
+          <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 overflow-hidden shrink-0">
+            {onMoveUp && (
+              <button
+                type="button"
+                disabled={!canMoveUp}
+                onClick={onMoveUp}
+                title="Mover para cima"
+                className="h-7 w-6.5 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white disabled:opacity-25 disabled:cursor-not-allowed hover:bg-slate-200/60 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              >
+                <ChevronUp className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {onMoveDown && (
+              <button
+                type="button"
+                disabled={!canMoveDown}
+                onClick={onMoveDown}
+                title="Mover para baixo"
+                className="h-7 w-6.5 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white disabled:opacity-25 disabled:cursor-not-allowed hover:bg-slate-200/60 dark:hover:bg-slate-700 border-l border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+              >
+                <ChevronDown className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
+
         <a
           href={fullUrl}
           target="_blank"
