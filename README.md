@@ -16,20 +16,22 @@ Plataforma pessoal e minimalista de alto desempenho, inspirada na ergonomia e fl
 
 ---
 
-## 🏢 Os 5 Negócios Pré-Configurados
+## 🏢 Os 6 Negócios Pré-Configurados
 
-O sistema já vem estruturado com os 5 negócios dedicados:
+O sistema já vem estruturado com os 6 negócios dedicados:
 
-1. **Wholetailing** (`#0ea5e9` - Sky Blue)  
-   *Aquisição e revenda ágil de imóveis com margem e liquidez rápida.*
-2. **Construção (Empresa de Construção Geral)** (`#f59e0b` - Amber)  
-   *Gestão de empreitadas, autos de medição, subempreiteiros e obras em curso.*
-3. **Promoção Imobiliária (Construção de Raiz — Moradias e Prédios)** (`#6366f1` - Indigo)  
-   *Desenvolvimento de projetos de raiz, licenciamentos camarários e vendas.*
-4. **Fix and Flip** (`#ec4899` - Rose)  
-   *Compra de imóveis degradados, reabilitação acelerada e venda pelo valor máximo.*
-5. **Aquisição de Clientes (Energias Renováveis)** (`#10b981` - Emerald)  
-   *Prospeção comercial, dimensionamento solar e fecho de contratos de autoconsumo.*
+1. **Wholetailing** (`#0284c7` - Ocean Blue)  
+   *Aquisição e revenda ágil de imóveis abaixo do mercado com liquidez rápida.*
+2. **Freitas Renovações** (`#2563eb` - Electric Sapphire Blue)  
+   *Empresa de construção civil, empreitadas, gestão de mão de obra e remodelações.*
+3. **Promoção | Moradias** (`#d97706` - Rich Amber / Laranja)  
+   *Desenvolvimento e construção de raiz de moradias unifamiliares, loteamentos e licenciamentos residenciais.*
+4. **Promoção | Prédios** (`#6366f1` - Royal Indigo)  
+   *Desenvolvimento e construção de raiz de edifícios plurifamiliares e prédios habitacionais.*
+5. **Fix and Flip** (`#7c3aed` - Vibrant Violet)  
+   *Compra de imóveis degradados, reabilitação acelerada com foco em margem máxima de revenda.*
+6. **Aquisição de Clientes** (`#059669` - Deep Emerald)  
+   *Captação de leads, propostas comerciais e conversão para soluções solares e eficiência energética.*
 
 ---
 

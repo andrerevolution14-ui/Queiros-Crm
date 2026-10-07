@@ -15,13 +15,13 @@ export const PRECONFIGURED_BUSINESSES = [
   },
   {
     id: "biz-promocao",
-    name: "Promoção Imobiliária — Moradias",
+    name: "Promoção | Moradias",
     description: "Desenvolvimento e construção de raiz de moradias unifamiliares, loteamentos e licenciamentos residenciais.",
     color_code: "#d97706", // Rich Amber
   },
   {
     id: "biz-predios",
-    name: "Promoção Imobiliária — Prédios",
+    name: "Promoção | Prédios",
     description: "Desenvolvimento e construção de raiz de edifícios plurifamiliares e prédios habitacionais.",
     color_code: "#6366f1", // Royal Indigo
   },

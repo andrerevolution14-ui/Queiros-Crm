@@ -4,26 +4,37 @@ const prisma = new PrismaClient();
 
 export const INITIAL_BUSINESSES = [
   {
+    id: "biz-wholetailing",
     name: "Wholetailing",
     description: "Aquisição e revenda estratégica de imóveis abaixo de mercado com liquidez rápida.",
     color_code: "#0ea5e9", // Sky Blue
   },
   {
+    id: "biz-construcao",
     name: "Freitas Renovações",
     description: "Empresa de construção civil, empreitadas, gestão de mão de obra e remodelações.",
     color_code: "#f59e0b", // Amber / Warm Orange
   },
   {
-    name: "Promoção Imobiliária (Construção de Raiz — Moradias e Prédios)",
-    description: "Desenvolvimento de projetos imobiliários de raiz, loteamentos, licenciamentos e vendas.",
+    id: "biz-promocao",
+    name: "Promoção | Moradias",
+    description: "Desenvolvimento e construção de raiz de moradias unifamiliares, loteamentos e licenciamentos residenciais.",
+    color_code: "#d97706", // Rich Amber
+  },
+  {
+    id: "biz-predios",
+    name: "Promoção | Prédios",
+    description: "Desenvolvimento e construção de raiz de edifícios plurifamiliares e prédios habitacionais.",
     color_code: "#6366f1", // Indigo
   },
   {
+    id: "biz-fixflip",
     name: "Fix and Flip",
     description: "Compra de imóveis degradados, reabilitação acelerada com foco em margem máxima de revenda.",
     color_code: "#ec4899", // Rose / Pink
   },
   {
+    id: "biz-renovaveis",
     name: "Aquisição de Clientes",
     description: "Captação de leads, propostas comerciais e conversão para soluções solares e eficiência energética.",
     color_code: "#10b981", // Emerald Green
@@ -35,12 +46,14 @@ async function main() {
 
   for (const b of INITIAL_BUSINESSES) {
     const business = await prisma.business.upsert({
-      where: { name: b.name },
+      where: { id: b.id },
       update: {
+        name: b.name,
         description: b.description,
         color_code: b.color_code,
       },
       create: {
+        id: b.id,
         name: b.name,
         description: b.description,
         color_code: b.color_code,
