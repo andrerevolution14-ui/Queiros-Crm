@@ -1,0 +1,43 @@
+import { PrismaClient } from "@prisma/client";
+import path from "node:path";
+import { BACKUP_DIR, BACKUP_IN_CLOUD, MAX_BACKUPS, runBackup, withRetry } from "./backup-lib";
+
+const prisma = new PrismaClient();
+
+async function main() {
+  const accept = process.argv.includes("--aceitar");
+
+  console.log(`[${new Date().toISOString()}] A criar backup em ${BACKUP_DIR} ...`);
+  if (!BACKUP_IN_CLOUD) {
+    console.warn("⚠️ Google Drive não encontrado! A guardar só localmente (não fica na nuvem).");
+  }
+
+  // A Neon pode estar "adormecida" — as tentativas extra dão tempo para acordar
+  const result = await withRetry(() => runBackup(prisma, { accept }));
+  console.table(result.counts);
+
+  if (result.status === "suspect") {
+    console.warn("\n🚨 BACKUP SUSPEITO — os backups bons NÃO foram tocados.");
+    for (const r of result.reasons) console.warn(`   - ${r}`);
+    console.warn(`   Guardado à parte em: ${result.file}`);
+    if (result.lastGood) console.warn(`   Último backup bom: ${path.basename(result.lastGood)}`);
+    console.warn("   Se a redução foi intencional: npm run db:backup -- --aceitar");
+    process.exitCode = 2;
+    return;
+  }
+
+  console.log(`✅ Backup guardado: ${result.file}`);
+  if (result.removed.length) {
+    console.log(`Rotação: removido(s) ${result.removed.map((f) => path.basename(f)).join(", ")}`);
+  }
+  console.log(`Mantidos os ${MAX_BACKUPS} backups mais recentes.`);
+}
+
+main()
+  .catch((err) => {
+    console.error("❌ Erro ao criar backup (nenhum backup antigo foi apagado):", err);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

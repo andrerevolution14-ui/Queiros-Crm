@@ -11,7 +11,10 @@
     "test": "vitest run",
     "db:seed": "tsx prisma/seed.ts",
     "db:generate": "prisma generate",
-    "db:push": "prisma db push"
+    "db:push": "prisma db push",
+    "db:backup": "tsx prisma/backup.ts",
+    "db:restore": "tsx prisma/restore.ts",
+    "backup:schedule": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/register-backup-task.ps1"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",
