@@ -6,12 +6,12 @@ import { Sidebar } from "./sidebar";
 import { TaskModal } from "../tasks/task-modal";
 import { EventModal } from "../events/event-modal";
 import { CommandBar } from "../search/command-bar";
-import { Business, Task, Priority, TaskStatus, Event, Note, Goal, Deal, Website } from "@/lib/types";
+import { Business, Task, Priority, TaskStatus, Event, Note, Goal, Deal, FutureDeal, Website } from "@/lib/types";
 import { api } from "@/lib/api-client";
 import { PRECONFIGURED_BUSINESSES } from "@/lib/constants";
 import { MobileTabBar } from "./mobile-tab-bar";
 
-export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "goals" | "finances" | "websites" | "business";
+export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "goals" | "finances" | "vindouros" | "websites" | "business";
 
 interface CRMContextType {
   businesses: Business[];
@@ -21,6 +21,7 @@ interface CRMContextType {
   notes: Note[];
   goals: Goal[];
   deals: Deal[];
+  futureDeals: FutureDeal[];
   websites: Website[];
   isLoading: boolean;
   activeTab: ActiveTab;
@@ -74,6 +75,17 @@ interface CRMContextType {
     business_id?: string | null;
   }) => Promise<void>;
   deleteDeal: (id: string) => Promise<void>;
+  saveFutureDeal: (data: {
+    id?: string;
+    title: string;
+    description?: string;
+    amount: number;
+    date: string;
+    type?: string;
+    status?: string;
+    business_id?: string | null;
+  }) => Promise<void>;
+  deleteFutureDeal: (id: string) => Promise<void>;
   saveWebsite: (data: {
     id?: string;
     name: string;
@@ -116,6 +128,7 @@ interface CRMShellProps {
   initialNotes?: Note[];
   initialGoals?: Goal[];
   initialDeals?: Deal[];
+  initialFutureDeals?: FutureDeal[];
   initialWebsites?: Website[];
   currentDateStr?: string;
 }
@@ -128,6 +141,7 @@ export function CRMShell({
   initialNotes = [],
   initialGoals = [],
   initialDeals = [],
+  initialFutureDeals = [],
   initialWebsites = [],
   currentDateStr: initialCurrentDateStr = "",
 }: CRMShellProps) {
@@ -151,6 +165,9 @@ export function CRMShell({
     if (path.startsWith("/finances") || path.startsWith("/lucro")) {
       return { tab: "finances", bizId: null };
     }
+    if (path.startsWith("/vindouros") || path.startsWith("/manifestar")) {
+      return { tab: "vindouros", bizId: null };
+    }
     if (path.startsWith("/websites") || path.startsWith("/sites")) {
       return { tab: "websites", bizId: null };
     }
@@ -170,6 +187,7 @@ export function CRMShell({
   const [notes, setNotes] = useState<Note[]>(initialNotes);
   const [goals, setGoals] = useState<Goal[]>(initialGoals);
   const [deals, setDeals] = useState<Deal[]>(initialDeals);
+  const [futureDeals, setFutureDeals] = useState<FutureDeal[]>(initialFutureDeals);
   const [websites, setWebsites] = useState<Website[]>(initialWebsites);
   const [isLoading, setIsLoading] = useState(initialTasks.length === 0);
   const [currentDateStr, setCurrentDateStr] = useState<string>(initialCurrentDateStr);
@@ -334,6 +352,13 @@ export function CRMShell({
           return [...pending, ...data.deals];
         });
       }
+      if (Array.isArray(data.futureDeals)) {
+        setFutureDeals((prev) => {
+          const pending = prev.filter((d) => d.id.startsWith("temp-"));
+          if (pending.length === 0) return data.futureDeals;
+          return [...pending, ...data.futureDeals];
+        });
+      }
       if (Array.isArray(data.websites)) {
         setWebsites((prev) => {
           const pending = prev.filter((w) => w.id.startsWith("temp-"));
@@ -344,13 +369,14 @@ export function CRMShell({
     } catch (e) {
       console.warn("Bootstrap sync error, falling back to separate calls:", e);
       try {
-        const [biz, tks, evts, nts, gls, dls, wbs] = await Promise.all([
+        const [biz, tks, evts, nts, gls, dls, fdls, wbs] = await Promise.all([
           api.getBusinesses().catch(() => null),
           api.getTasks().catch(() => []),
           api.getEvents().catch(() => []),
           api.getNotes().catch(() => []),
           api.getGoals().catch(() => []),
           api.getDeals().catch(() => []),
+          api.getFutureDeals().catch(() => []),
           api.getWebsites().catch(() => []),
         ]);
         if (biz?.businesses) {
@@ -362,6 +388,7 @@ export function CRMShell({
         if (Array.isArray(nts)) setNotes(nts);
         if (Array.isArray(gls)) setGoals(gls);
         if (Array.isArray(dls)) setDeals(dls);
+        if (Array.isArray(fdls)) setFutureDeals(fdls);
         if (Array.isArray(wbs)) setWebsites(wbs);
       } catch (fallbackErr) {
         console.error("All fetch fallbacks failed:", fallbackErr);
@@ -842,6 +869,70 @@ export function CRMShell({
     }
   };
 
+  // ── Future Deal mutations (Lucros Vindouros) ─────────────────
+  const handleSaveFutureDeal = async (data: {
+    id?: string;
+    title: string;
+    description?: string;
+    amount: number;
+    date: string;
+    type?: string;
+    status?: string;
+    business_id?: string | null;
+  }) => {
+    if (data.id) {
+      setFutureDeals((prev) =>
+        prev.map((d) =>
+          d.id === data.id
+            ? { ...d, ...data, updated_at: new Date().toISOString() }
+            : d
+        )
+      );
+      try {
+        const updated = await api.updateFutureDeal(data.id, data as any);
+        setFutureDeals((prev) => prev.map((d) => (d.id === data.id ? updated : d)));
+      } catch (e) {
+        console.error("Erro ao atualizar lucro vindouro:", e);
+        await loadData();
+      }
+    } else {
+      const tempId = `temp-future-deal-${Date.now()}`;
+      const optimisticDeal: FutureDeal = {
+        id: tempId,
+        title: data.title,
+        description: data.description || null,
+        amount: Number(data.amount),
+        date: data.date,
+        type: data.type || "SALE",
+        status: data.status || "COMPLETED",
+        business_id: data.business_id || null,
+        business: data.business_id ? businesses.find((b) => b.id === data.business_id) || null : null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      setFutureDeals((prev) => [optimisticDeal, ...prev]);
+
+      try {
+        const created = await api.createFutureDeal(data);
+        setFutureDeals((prev) => prev.map((d) => (d.id === tempId ? created : d)));
+      } catch (e) {
+        console.error("Erro ao criar lucro vindouro:", e);
+        setFutureDeals((prev) => prev.filter((d) => d.id !== tempId));
+        await loadData();
+      }
+    }
+  };
+
+  const handleDeleteFutureDeal = async (id: string) => {
+    setFutureDeals((prev) => prev.filter((d) => d.id !== id));
+    try {
+      await api.deleteFutureDeal(id);
+    } catch (e) {
+      console.error("Erro ao eliminar lucro vindouro:", e);
+      await loadData();
+    }
+  };
+
   // ── Website mutations ───────────────────────────────────────
   const handleSaveWebsite = async (data: {
     id?: string;
@@ -943,6 +1034,7 @@ export function CRMShell({
         notes,
         goals,
         deals,
+        futureDeals,
         websites,
         isLoading,
         activeTab,
@@ -965,6 +1057,8 @@ export function CRMShell({
         deleteGoal: handleDeleteGoal,
         saveDeal: handleSaveDeal,
         deleteDeal: handleDeleteDeal,
+        saveFutureDeal: handleSaveFutureDeal,
+        deleteFutureDeal: handleDeleteFutureDeal,
         saveWebsite: handleSaveWebsite,
         deleteWebsite: handleDeleteWebsite,
         reorderWebsites: handleReorderWebsites,

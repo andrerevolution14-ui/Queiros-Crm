@@ -93,6 +93,21 @@ export interface Deal {
   updated_at: string | Date;
 }
 
+export interface FutureDeal {
+  id: string;
+  title: string;
+  description?: string | null;
+  amount: number;
+  date: string | Date;
+  type: DealType | string;
+  status: DealStatus | string;
+  business_id?: string | null;
+  business?: Business | null;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+
 export interface WeeklyProgress {
   total: number;
   completed: number;

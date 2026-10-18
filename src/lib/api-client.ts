@@ -1,4 +1,4 @@
-import { Business, Task, Event, Note, Goal, Deal, Website, Priority, TaskStatus } from "./types";
+import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, Priority, TaskStatus } from "./types";
 import { PRECONFIGURED_BUSINESSES } from "./constants";
 
 export interface ApiResponse<T> {
@@ -52,6 +52,7 @@ export const api = {
     notes: Note[];
     goals: Goal[];
     deals: Deal[];
+    futureDeals: FutureDeal[];
     websites: Website[];
   }> {
     const controller = new AbortController();
@@ -86,6 +87,7 @@ export const api = {
         notes: Array.isArray(data.notes) ? data.notes : [],
         goals: Array.isArray(data.goals) ? data.goals : [],
         deals: Array.isArray(data.deals) ? data.deals : [],
+        futureDeals: Array.isArray(data.futureDeals) ? data.futureDeals : [],
         websites: Array.isArray(data.websites) ? data.websites : [],
       };
     } catch (err) {
@@ -375,6 +377,61 @@ export const api = {
     if (!res.ok) {
       const text = await res.text();
       throw new Error(`Erro ao eliminar transação: ${text}`);
+    }
+  },
+
+  // ── Lucros Vindouros / Manifestação ──────────────────────────
+  async getFutureDeals(params?: { business_id?: string; year?: number; month?: number }): Promise<FutureDeal[]> {
+    const query = new URLSearchParams();
+    if (params?.business_id) query.set("business_id", params.business_id);
+    if (params?.year) query.set("year", params.year.toString());
+    if (params?.month) query.set("month", params.month.toString());
+    try {
+      return await apiFetch<FutureDeal[]>(`/api/future-deals?${query.toString()}`);
+    } catch (e) {
+      console.error("getFutureDeals error:", e);
+      return [];
+    }
+  },
+
+  async createFutureDeal(data: {
+    title: string;
+    description?: string;
+    amount: number;
+    date: string;
+    type?: string;
+    status?: string;
+    business_id?: string | null;
+  }): Promise<FutureDeal> {
+    return apiFetch<FutureDeal>("/api/future-deals", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async updateFutureDeal(
+    id: string,
+    data: Partial<{
+      title: string;
+      description: string | null;
+      amount: number;
+      date: string;
+      type: string;
+      status: string;
+      business_id: string | null;
+    }>
+  ): Promise<FutureDeal> {
+    return apiFetch<FutureDeal>(`/api/future-deals/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async deleteFutureDeal(id: string): Promise<void> {
+    const res = await fetch(`/api/future-deals/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Erro ao eliminar lucro vindouro: ${text}`);
     }
   },
 

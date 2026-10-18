@@ -31,8 +31,9 @@ model Business {
   events Event[]
   notes  Note[]
   goals  Goal[]
-  deals  Deal[]
-  websites Website[]
+  deals        Deal[]
+  future_deals FutureDeal[]
+  websites     Website[]
 
   @@map("businesses")
 }
@@ -149,4 +150,23 @@ model Website {
   @@index([status])
   @@index([order])
   @@map("websites")
+}
+
+model FutureDeal {
+  id          String    @id @default(cuid())
+  title       String
+  description String?   @db.Text
+  amount      Float     // Lucro manifestado / projetado em Euros (€)
+  date        DateTime  // Data da transação / manifestação
+  type        String    @default("SALE") // "SALE" | "COMMISSION" | "REVENUE" | "CONSULTING" | "OTHER"
+  status      String    @default("COMPLETED") // "COMPLETED" | "PENDING"
+  business_id String?
+  business    Business? @relation(fields: [business_id], references: [id], onDelete: SetNull)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  @@index([date])
+  @@index([business_id])
+  @@index([status])
+  @@map("future_deals")
 }

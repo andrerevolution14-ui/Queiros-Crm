@@ -1,6 +1,6 @@
 import { prisma, withRetry } from "./prisma";
 import { PRECONFIGURED_BUSINESSES } from "./constants";
-import { Business, Task, Event, Note, Goal, Deal, Website, TaskStatus, Priority } from "./types";
+import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, TaskStatus, Priority } from "./types";
 import { sortTasksByPriorityAndDueDate } from "./task-utils";
 import { stripHtml } from "./note-utils";
 import { generateRecurrenceDates } from "./event-utils";
@@ -79,6 +79,24 @@ function mapGoal(g: any): Goal {
 }
 
 function mapDeal(d: any): Deal {
+  return {
+    id: d.id,
+    title: d.title,
+    description: d.description ?? null,
+    amount: Number(d.amount),
+    date: d.date.toISOString(),
+    type: d.type,
+    status: d.status,
+    business_id: d.business_id ?? null,
+    business: d.business
+      ? { id: d.business.id, name: d.business.name, color_code: d.business.color_code }
+      : null,
+    created_at: d.created_at.toISOString(),
+    updated_at: d.updated_at.toISOString(),
+  };
+}
+
+function mapFutureDeal(d: any): FutureDeal {
   return {
     id: d.id,
     title: d.title,
@@ -708,6 +726,97 @@ export async function deleteDeal(id: string): Promise<boolean> {
     return false;
   }
 }
+
+// ─── FUTURE DEALS (LUCROS VINDOUROS / MANIFESTAÇÃO) ───────────
+export async function getFutureDeals(options?: {
+  business_id?: string | null;
+  year?: number;
+  month?: number;
+}): Promise<FutureDeal[]> {
+  try {
+    const where: any = {};
+    if (options?.business_id !== undefined && options.business_id !== null && options.business_id !== "ALL") {
+      where.business_id = options.business_id === "NONE" ? null : options.business_id;
+    }
+    const deals = await withRetry(() =>
+      prisma.futureDeal.findMany({
+        where,
+        include: { business: true },
+        orderBy: { date: "desc" },
+      })
+    );
+    return deals.map(mapFutureDeal);
+  } catch (e) {
+    console.error("getFutureDeals error:", e);
+    return [];
+  }
+}
+
+export async function createFutureDeal(data: {
+  title: string;
+  description?: string | null;
+  amount: number;
+  date: string | Date;
+  type?: string;
+  status?: string;
+  business_id?: string | null;
+}): Promise<FutureDeal> {
+  const created = await withRetry(() =>
+    prisma.futureDeal.create({
+      data: {
+        title: data.title.trim(),
+        description: data.description ? data.description.trim() : null,
+        amount: Number(data.amount),
+        date: new Date(data.date),
+        type: data.type || "SALE",
+        status: data.status || "COMPLETED",
+        business_id: data.business_id ?? null,
+      },
+      include: { business: true },
+    })
+  );
+  return mapFutureDeal(created);
+}
+
+export async function updateFutureDeal(
+  id: string,
+  data: Partial<{
+    title: string;
+    description: string | null;
+    amount: number;
+    date: string | Date;
+    type: string;
+    status: string;
+    business_id: string | null;
+  }>
+): Promise<FutureDeal | null> {
+  try {
+    const payload: any = { ...data };
+    if (data.amount !== undefined) payload.amount = Number(data.amount);
+    if (data.date) payload.date = new Date(data.date);
+    const updated = await withRetry(() =>
+      prisma.futureDeal.update({
+        where: { id },
+        data: payload,
+        include: { business: true },
+      })
+    );
+    return mapFutureDeal(updated);
+  } catch (e) {
+    console.error("updateFutureDeal error:", e);
+    return null;
+  }
+}
+
+export async function deleteFutureDeal(id: string): Promise<boolean> {
+  try {
+    await withRetry(() => prisma.futureDeal.delete({ where: { id } }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 
 // ─── WEBSITES & PLATAFORMAS ──────────────────────────────────
 export async function getWebsites(options?: {

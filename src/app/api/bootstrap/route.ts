@@ -6,6 +6,7 @@ import {
   getNotes,
   getGoals,
   getDeals,
+  getFutureDeals,
   getWebsites,
   checkDatabaseConnection,
 } from "@/lib/db-service";
@@ -27,6 +28,7 @@ export async function GET() {
     const notes = await getNotes().catch(() => []);
     const goals = await getGoals().catch(() => []);
     const deals = await getDeals().catch(() => []);
+    const futureDeals = await getFutureDeals().catch(() => []);
     const websites = await getWebsites().catch(() => []);
 
     return NextResponse.json(
@@ -39,6 +41,7 @@ export async function GET() {
         notes: Array.isArray(notes) ? notes : [],
         goals: Array.isArray(goals) ? goals : [],
         deals: Array.isArray(deals) ? deals : [],
+        futureDeals: Array.isArray(futureDeals) ? futureDeals : [],
         websites: Array.isArray(websites) ? websites : [],
         timestamp: Date.now(),
       },

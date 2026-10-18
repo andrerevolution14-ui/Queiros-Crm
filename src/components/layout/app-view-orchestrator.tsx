@@ -7,6 +7,7 @@ import { TasksViewContent } from "@/components/tasks/tasks-view-content";
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { GoalsView } from "@/components/goals/goals-view";
 import { FinancesView } from "@/components/finances/finances-view";
+import { FutureFinancesView } from "@/components/finances/future-finances-view";
 import { NoteEditor } from "@/components/notes/note-editor";
 import { WebsitesView } from "@/components/websites/websites-view";
 import { BusinessClientView } from "@/components/businesses/business-client-view";
@@ -96,6 +97,20 @@ export function AppViewOrchestrator({
           onOpenSearch={onOpenCommandBar}
         />
         <FinancesView />
+      </div>
+    );
+  }
+
+  if (effectiveTab === "vindouros") {
+    return (
+      <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] dark:bg-[#080c14] text-[#0f172a] dark:text-[#f8fafc] min-h-screen">
+        <Header
+          title="Lucros Vindouros & Manifestação"
+          subtitle="Visualização antecipada de conquistas, margens projetadas e atração de negócios"
+          onOpenMobileMenu={openMobileMenu}
+          onOpenSearch={onOpenCommandBar}
+        />
+        <FutureFinancesView />
       </div>
     );
   }
