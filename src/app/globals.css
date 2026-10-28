@@ -119,6 +119,43 @@ body {
   transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Dark Frutiger Aero background: deep aqua gradient + glossy bubbles */
+.aero-bg {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(0, 229, 255, 0.38), transparent 38%),
+    radial-gradient(circle at 88% 18%, rgba(70, 255, 170, 0.22), transparent 42%),
+    radial-gradient(ellipse at 50% 110%, rgba(0, 130, 255, 0.45), transparent 55%),
+    linear-gradient(160deg, #021827 0%, #043a4e 38%, #05566b 68%, #0a2a4a 100%);
+  background-attachment: fixed;
+  isolation: isolate;
+}
+
+.aero-bg::before,
+.aero-bg::after {
+  content: "";
+  position: fixed;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.55), rgba(140, 240, 255, 0.12) 40%, rgba(0, 200, 255, 0.04) 70%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 40px rgba(160, 250, 255, 0.15);
+}
+
+.aero-bg::before {
+  width: 360px;
+  height: 360px;
+  right: -90px;
+  bottom: 8%;
+}
+
+.aero-bg::after {
+  width: 220px;
+  height: 220px;
+  left: 18%;
+  bottom: -70px;
+}
+
 /* Ensure all buttons and interactive controls register clicks on iOS Safari without delay */
 button, a, [role="button"], input, select, textarea {
   touch-action: manipulation;

@@ -1070,7 +1070,7 @@ export function CRMShell({
         onOpenCommandBar: () => setIsCommandBarOpen(true),
       }}
     >
-      <div className="flex min-h-screen bg-[#f8fafc] dark:bg-[#080c14] text-[#0f172a] dark:text-[#f8fafc] transition-colors duration-200">
+      <div className="aero-bg relative flex flex-col min-h-screen text-[#0f172a] dark:text-[#f8fafc] transition-colors duration-200">
         <Sidebar
           businesses={businesses}
           isDatabaseLive={isDatabaseLive}
@@ -1079,7 +1079,7 @@ export function CRMShell({
           onOpenNewTaskModal={() => openNewTaskModal()}
           onOpenCommandBar={() => setIsCommandBarOpen(true)}
         />
-        <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] dark:bg-[#080c14] pb-20 lg:pb-0 transition-colors duration-200">
+        <div className="flex-1 flex flex-col min-w-0 mx-2 sm:mx-4 lg:ml-24 lg:mr-4 mt-3 mb-20 lg:mb-4 rounded-3xl overflow-clip border border-white/30 shadow-[0_20px_60px_rgba(0,20,40,0.5)] transition-colors duration-200">
           {children}
         </div>
         <MobileTabBar />

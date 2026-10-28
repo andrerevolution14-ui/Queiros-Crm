@@ -1,12 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCRM, ActiveTab } from "./crm-shell";
 import {
   LayoutDashboard, CheckSquare, Calendar, FileText,
-  Building2, HardHat, Home, RefreshCw, Sun, Moon,
-  Database, Plus, X, Search, Target, TrendingUp, Globe, Sparkles,
+  Sun, Moon, Menu,
+  Database, X, Target, TrendingUp, Globe, Sparkles, Clock, type LucideIcon,
 } from "lucide-react";
 import { Business } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,7 @@ interface SidebarProps {
   onOpenCommandBar?: () => void;
 }
 
-const navItems: { label: string; tab: ActiveTab; href: string; icon: any }[] = [
+const navItems: { label: string; tab: ActiveTab; href: string; icon: LucideIcon }[] = [
   { label: "Dashboard", tab: "dashboard", href: "/", icon: LayoutDashboard },
   { label: "Tarefas", tab: "tasks", href: "/tasks", icon: CheckSquare },
   { label: "Calendário", tab: "calendar", href: "/calendar", icon: Calendar },
@@ -32,19 +33,182 @@ const navItems: { label: string; tab: ActiveTab; href: string; icon: any }[] = [
   { label: "Notas & Guiões", tab: "notes", href: "/notes", icon: FileText },
 ];
 
+const glass =
+  "bg-gradient-to-b from-white/25 to-white/5 backdrop-blur-xl border border-white/30 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_30px_rgba(0,20,40,0.45)]";
+
+function LiveDate() {
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    const first = setTimeout(tick, 0);
+    const id = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
+  }, []);
+
+  const weekday = now ? now.toLocaleDateString("pt-PT", { weekday: "long" }) : "";
+  const date = now ? now.toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" }) : "";
+  const time = now ? now.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "--:--:--";
+
+  return (
+    <div className={cn("flex items-center gap-3 h-11 pl-3 pr-4 rounded-full", glass)} suppressHydrationWarning>
+      <span className="w-7 h-7 rounded-full bg-gradient-to-b from-cyan-200 to-teal-500 flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+        <Clock className="w-3.5 h-3.5 text-slate-900" />
+      </span>
+      <div className="leading-tight text-right sm:text-left" suppressHydrationWarning>
+        <div className="hidden sm:block text-[11px] font-bold capitalize text-white" suppressHydrationWarning>
+          {weekday}, {date}
+        </div>
+        <div className="text-[11px] font-mono font-semibold text-cyan-200 tabular-nums" suppressHydrationWarning>
+          {time}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Sidebar({
   businesses,
   isDatabaseLive,
   isOpenMobile,
   onCloseMobile,
-  onOpenNewTaskModal,
-  onOpenCommandBar,
 }: SidebarProps) {
   const pathname = usePathname();
-  const { activeTab, setActiveTab, openBusiness, selectedBizId, theme, toggleTheme } = useCRM();
+  const { activeTab, setActiveTab, openBusiness, selectedBizId, theme, toggleTheme, openMobileMenu } = useCRM();
+
+  const isBizActive = (biz: Business) =>
+    (activeTab === "business" && selectedBizId === biz.id) || pathname === `/businesses/${biz.id}`;
 
   return (
     <>
+      {/* ───────── Top bar: logo · pílula de navegação central · ações ───────── */}
+      <header className="relative z-30 px-3 sm:px-5 pt-3 sm:pt-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={openMobileMenu}
+              aria-label="Abrir menu"
+              className={cn("lg:hidden w-10 h-10 rounded-full flex items-center justify-center text-white cursor-pointer touch-manipulation", glass)}
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <Link
+              href="/"
+              onClick={() => setActiveTab("dashboard")}
+              className={cn("hidden sm:flex items-center rounded-full px-3 h-11 overflow-hidden cursor-pointer", glass)}
+            >
+              <CentenarioLogo size="sm" showSubtitle={false} />
+            </Link>
+          </div>
+
+          {/* Pílula central */}
+          <nav
+            aria-label="Navegação principal"
+            className={cn("hidden lg:flex items-center gap-1 p-1.5 rounded-full", glass)}
+          >
+            {navItems.map((item) => {
+              const isActive = activeTab === item.tab || pathname === item.href;
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.tab}
+                  href={item.href}
+                  onClick={() => setActiveTab(item.tab)}
+                  title={item.label}
+                  className={cn(
+                    "flex items-center gap-2 h-9 px-3 rounded-full text-[12.5px] transition-all cursor-pointer touch-manipulation",
+                    isActive
+                      ? "bg-gradient-to-b from-cyan-200 via-cyan-400 to-teal-500 text-slate-900 font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_4px_14px_rgba(0,220,255,0.45)]"
+                      : "text-white/80 hover:text-white hover:bg-white/15 font-medium"
+                  )}
+                >
+                  <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-slate-900" : "text-cyan-200")} />
+                  <span className={cn(isActive ? "inline" : "hidden 2xl:inline")}>
+                    {item.label.split(" ")[0]}
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Data e hora em tempo real */}
+          <div className="flex items-center shrink-0">
+            <LiveDate />
+          </div>
+        </div>
+      </header>
+
+      {/* ───────── Rail vertical flutuante (Frentes de Negócio + utilitários) ───────── */}
+      <aside
+        aria-label="Frentes de Negócio"
+        className={cn(
+          "hidden lg:flex fixed left-4 top-1/2 -translate-y-1/2 z-40 flex-col items-center gap-2 p-2 rounded-full max-h-[82vh]",
+          glass
+        )}
+      >
+        <div className="flex flex-col items-center gap-2">
+          {businesses.map((biz) => {
+            const active = isBizActive(biz);
+            const shortName = biz.name.split("—")[0].trim();
+            return (
+              <Link
+                key={biz.id}
+                href={`/businesses/${biz.id}`}
+                onClick={() => openBusiness(biz.id)}
+                aria-label={shortName}
+                className="group relative cursor-pointer touch-manipulation"
+              >
+                <span
+                  className={cn(
+                    "w-10 h-10 rounded-full flex items-center justify-center text-[13px] font-black text-white transition-all group-hover:scale-110",
+                    active ? "ring-2 ring-white/80 shadow-[0_0_16px_rgba(120,240,255,0.6)]" : "opacity-85 group-hover:opacity-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]"
+                  )}
+                  style={{
+                    backgroundColor: biz.color_code,
+                    ...(active ? { boxShadow: `0 0 0 2px ${biz.color_code}` } : {}),
+                  }}
+                >
+                  {shortName.charAt(0).toUpperCase()}
+                </span>
+                <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap rounded-lg bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shadow-lg">
+                  {shortName}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="w-6 h-px bg-white/30 my-1" />
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === "dark" ? "Ativar Modo Claro" : "Ativar Modo Noite"}
+          className="group relative w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-colors cursor-pointer"
+        >
+          {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+          <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap rounded-lg bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 opacity-0 group-hover:opacity-100 transition-all shadow-lg">
+            {theme === "dark" ? "Modo Claro" : "Modo Noite"}
+          </span>
+        </button>
+
+        <div
+          className="group relative w-10 h-10 rounded-full flex items-center justify-center text-cyan-100"
+          aria-label={isDatabaseLive ? "Base de Dados: Neon Cloud" : "Base de Dados: Local"}
+        >
+          <Database className="w-4 h-4" />
+          <span className={cn("absolute top-2 right-2 w-2 h-2 rounded-full", isDatabaseLive ? "bg-emerald-500 animate-pulse" : "bg-slate-400")} />
+          <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap rounded-lg bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 opacity-0 group-hover:opacity-100 transition-all shadow-lg">
+            Base de Dados · {isDatabaseLive ? "Neon Cloud" : "Local"}
+          </span>
+        </div>
+      </aside>
+
+      {/* ───────── Drawer mobile (menu completo) ───────── */}
       {isOpenMobile && (
         <div
           onClick={onCloseMobile}
@@ -54,173 +218,105 @@ export function Sidebar({
           className="fixed inset-0 z-40 lg:hidden bg-slate-950/40 backdrop-blur-xs transition-opacity cursor-pointer touch-manipulation"
         />
       )}
-
-      <aside
-        className={cn(
-          "w-64 flex-col h-screen shrink-0 bg-white border-r border-[#e2e8f0]",
-          isOpenMobile
-            ? "fixed top-0 bottom-0 left-0 z-50 flex shadow-2xl animate-in slide-in-from-left duration-200"
-            : "hidden lg:flex lg:sticky lg:top-0"
-        )}
-      >
-        {/* Brand Area with Prominent Centenario Logo */}
-        <div className="h-24 px-5 flex items-center justify-between border-b border-[#e2e8f0] bg-white">
-          <Link
-            href="/"
-            onClick={() => {
-              onCloseMobile();
-              setActiveTab("dashboard");
-            }}
-            className="flex-1 flex items-center justify-center overflow-hidden cursor-pointer touch-manipulation"
-          >
-            <CentenarioLogo size="xl" />
-          </Link>
-          <button
-            type="button"
-            onClick={onCloseMobile}
-            className="p-1.5 rounded-lg lg:hidden text-slate-500 hover:bg-[#f1f5f9] hover:text-[#0d9488] cursor-pointer touch-manipulation"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Quick Search & New Task Buttons */}
-        <div className="p-4 space-y-2 border-b border-slate-200/80">
-          {onOpenCommandBar && (
+      {isOpenMobile && (
+        <aside className="fixed top-0 bottom-0 left-0 z-50 flex lg:hidden w-72 flex-col bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border-r border-white/60 shadow-2xl animate-in slide-in-from-left duration-200">
+          <div className="h-20 px-5 flex items-center justify-between border-b border-slate-200/80">
+            <Link
+              href="/"
+              onClick={() => { onCloseMobile(); setActiveTab("dashboard"); }}
+              className="flex-1 flex items-center overflow-hidden cursor-pointer touch-manipulation"
+            >
+              <CentenarioLogo size="lg" />
+            </Link>
             <button
               type="button"
-              onClick={() => { onCloseMobile(); onOpenCommandBar(); }}
-              className="w-full h-9.5 px-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-between transition-colors shadow-2xs cursor-pointer touch-manipulation"
+              onClick={onCloseMobile}
+              className="p-1.5 rounded-lg text-slate-500 hover:bg-[#f1f5f9] hover:text-[#0d9488] cursor-pointer touch-manipulation"
             >
-              <div className="flex items-center gap-2">
-                <Search className="w-3.5 h-3.5 text-slate-400" />
-                <span>Pesquisa Global...</span>
-              </div>
-              <span className="text-[10px] font-bold text-slate-500 bg-white px-1.5 py-0.5 rounded border border-slate-200 shadow-2xs">
-                ⌘K
-              </span>
+              <X className="w-5 h-5" />
             </button>
-          )}
-
-          {onOpenNewTaskModal && (
-            <button
-              type="button"
-              onClick={() => { onCloseMobile(); onOpenNewTaskModal(); }}
-              className="w-full h-10 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:opacity-85 cursor-pointer touch-manipulation"
-            >
-              <Plus className="w-4 h-4 text-emerald-400 stroke-[2.5]" />
-              <span>Nova Tarefa</span>
-            </button>
-          )}
-        </div>
-
-        {/* Navigation Items */}
-        <nav className="p-3 space-y-1">
-          <div className="px-3 pb-1.5 text-[11px] font-black uppercase tracking-wider text-slate-400">
-            Menu Principal
           </div>
-          {navItems.map((item) => {
-            const isActive = activeTab === item.tab || pathname === item.href;
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.tab}
-                href={item.href}
-                onClick={() => {
-                  onCloseMobile();
-                  setActiveTab(item.tab);
-                }}
-                className={cn(
-                  "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] transition-all text-left cursor-pointer touch-manipulation",
-                  isActive
-                    ? "bg-slate-900 text-white font-extrabold shadow-sm"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium"
-                )}
-              >
-                <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-teal-400" : "text-slate-400")} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
 
-        {/* Businesses List */}
-        <div className="px-3 py-2 flex-1 overflow-y-auto border-t border-slate-200/80">
-          <div className="px-3 py-2 text-[11px] font-black uppercase tracking-wider text-slate-400">
-            Frentes de Negócio
-          </div>
-          <div className="space-y-0.5">
-            {businesses.map((biz) => {
-              const isActive = (activeTab === "business" && selectedBizId === biz.id) || pathname === `/businesses/${biz.id}`;
+          <nav className="p-3 space-y-1">
+            <div className="px-3 pb-1.5 text-[11px] font-black uppercase tracking-wider text-slate-400">Menu Principal</div>
+            {navItems.map((item) => {
+              const isActive = activeTab === item.tab || pathname === item.href;
+              const Icon = item.icon;
               return (
                 <Link
-                  key={biz.id}
-                  href={`/businesses/${biz.id}`}
-                  onClick={() => {
-                    onCloseMobile();
-                    openBusiness(biz.id);
-                  }}
-                  style={{
-                    borderLeftColor: isActive ? biz.color_code : "transparent",
-                    borderLeftWidth: "3px",
-                    backgroundColor: isActive ? `${biz.color_code}15` : undefined,
-                  }}
+                  key={item.tab}
+                  href={item.href}
+                  onClick={() => { onCloseMobile(); setActiveTab(item.tab); }}
                   className={cn(
-                    "w-full flex items-center px-3 py-2 rounded-xl text-[13px] transition-all text-left cursor-pointer touch-manipulation",
-                    isActive
-                      ? "text-slate-900 dark:text-white font-extrabold shadow-2xs"
-                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 font-medium"
+                    "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13px] transition-all text-left cursor-pointer touch-manipulation",
+                    isActive ? "bg-slate-900 text-white font-extrabold shadow-sm" : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium"
                   )}
-                  title={biz.name}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs"
-                      style={{ backgroundColor: biz.color_code }}
-                    />
-                    <span className="truncate">{biz.name.split("—")[0].trim()}</span>
-                  </div>
+                  <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-teal-400" : "text-slate-400")} />
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
+          </nav>
+
+          <div className="px-3 py-2 flex-1 overflow-y-auto border-t border-slate-200/80">
+            <div className="px-3 py-2 text-[11px] font-black uppercase tracking-wider text-slate-400">Frentes de Negócio</div>
+            <div className="space-y-0.5">
+              {businesses.map((biz) => {
+                const isActive = isBizActive(biz);
+                return (
+                  <Link
+                    key={biz.id}
+                    href={`/businesses/${biz.id}`}
+                    onClick={() => { onCloseMobile(); openBusiness(biz.id); }}
+                    style={{
+                      borderLeftColor: isActive ? biz.color_code : "transparent",
+                      borderLeftWidth: "3px",
+                      backgroundColor: isActive ? `${biz.color_code}15` : undefined,
+                    }}
+                    className={cn(
+                      "w-full flex items-center px-3 py-2 rounded-xl text-[13px] transition-all text-left cursor-pointer touch-manipulation",
+                      isActive ? "text-slate-900 font-extrabold shadow-2xs" : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium"
+                    )}
+                    title={biz.name}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs" style={{ backgroundColor: biz.color_code }} />
+                      <span className="truncate">{biz.name.split("—")[0].trim()}</span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-        </div>
 
-        {/* Footer with Theme Switch & Database Status */}
-        <div className="p-3 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-2">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer shadow-2xs active:scale-[0.98]"
-            title={theme === "dark" ? "Ativar Modo Claro" : "Ativar Modo Noite"}
-          >
-            <div className="flex items-center gap-2">
-              {theme === "dark" ? (
-                <Sun className="w-3.5 h-3.5 text-amber-400" />
-              ) : (
-                <Moon className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-              )}
-              <span>{theme === "dark" ? "Modo Claro" : "Modo Noite"}</span>
-            </div>
-            <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-slate-200 dark:border-slate-600">
-              {theme === "dark" ? "ON" : "OFF"}
-            </span>
-          </button>
-
-          <div className="flex items-center justify-between px-1.5 text-xs text-slate-600 dark:text-slate-300">
-            <div className="flex items-center gap-1.5 font-medium">
-              <Database className="w-3.5 h-3.5 text-slate-400" />
-              <span>Base de Dados</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className={cn("w-2 h-2 rounded-full", isDatabaseLive ? "bg-emerald-500 animate-pulse" : "bg-slate-400")} />
-              <span className="font-extrabold text-[11px] text-slate-900 dark:text-white">
-                {isDatabaseLive ? "Neon Cloud" : "Local"}
+          <div className="p-3 border-t border-slate-200/80 bg-slate-50/50 space-y-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer shadow-2xs active:scale-[0.98]"
+            >
+              <div className="flex items-center gap-2">
+                {theme === "dark" ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-slate-500" />}
+                <span>{theme === "dark" ? "Modo Claro" : "Modo Noite"}</span>
+              </div>
+              <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                {theme === "dark" ? "ON" : "OFF"}
               </span>
+            </button>
+            <div className="flex items-center justify-between px-1.5 text-xs text-slate-600">
+              <div className="flex items-center gap-1.5 font-medium">
+                <Database className="w-3.5 h-3.5 text-slate-400" />
+                <span>Base de Dados</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className={cn("w-2 h-2 rounded-full", isDatabaseLive ? "bg-emerald-500 animate-pulse" : "bg-slate-400")} />
+                <span className="font-extrabold text-[11px] text-slate-900">{isDatabaseLive ? "Neon Cloud" : "Local"}</span>
+              </div>
             </div>
           </div>
-        </div>
-      </aside>
+        </aside>
+      )}
     </>
   );
 }
