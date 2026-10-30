@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCRM, ActiveTab } from "./crm-shell";
 import {
   LayoutDashboard, CheckSquare, Calendar, FileText,
   Sun, Moon, Menu,
-  Database, X, Target, TrendingUp, Globe, Sparkles, Clock, type LucideIcon,
+  Database, X, Target, TrendingUp, Globe, Sparkles, Clock, FolderLock, LogOut, type LucideIcon,
 } from "lucide-react";
 import { Business } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -31,6 +31,7 @@ const navItems: { label: string; tab: ActiveTab; href: string; icon: LucideIcon 
   { label: "Lucro & Deals", tab: "finances", href: "/finances", icon: TrendingUp },
   { label: "Lucros Vindouros", tab: "vindouros", href: "/vindouros", icon: Sparkles },
   { label: "Notas & Guiões", tab: "notes", href: "/notes", icon: FileText },
+  { label: "Documentos", tab: "documents", href: "/documents", icon: FolderLock },
 ];
 
 const glass =
@@ -77,7 +78,16 @@ export function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const { activeTab, setActiveTab, openBusiness, selectedBizId, theme, toggleTheme, openMobileMenu } = useCRM();
+
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {}
+    router.replace("/login");
+    router.refresh();
+  };
 
   const isBizActive = (biz: Business) =>
     (activeTab === "business" && selectedBizId === biz.id) || pathname === `/businesses/${biz.id}`;
@@ -206,6 +216,18 @@ export function Sidebar({
             Base de Dados · {isDatabaseLive ? "Neon Cloud" : "Local"}
           </span>
         </div>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          aria-label="Terminar sessão"
+          className="group relative w-10 h-10 rounded-full flex items-center justify-center text-rose-200 hover:bg-rose-500/25 hover:text-white transition-colors cursor-pointer"
+        >
+          <LogOut className="w-4 h-4" />
+          <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap rounded-lg bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 opacity-0 group-hover:opacity-100 transition-all shadow-lg">
+            Terminar Sessão
+          </span>
+        </button>
       </aside>
 
       {/* ───────── Drawer mobile (menu completo) ───────── */}
@@ -314,6 +336,14 @@ export function Sidebar({
                 <span className="font-extrabold text-[11px] text-slate-900">{isDatabaseLive ? "Neon Cloud" : "Local"}</span>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full flex items-center justify-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-all cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Terminar Sessão</span>
+            </button>
           </div>
         </aside>
       )}

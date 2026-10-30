@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCRM, ActiveTab } from "./crm-shell";
-import { LayoutDashboard, CheckSquare, Calendar, FileText, Target, TrendingUp, Globe, Sparkles } from "lucide-react";
+import { LayoutDashboard, CheckSquare, Calendar, FileText, Target, TrendingUp, Globe, Sparkles, FolderLock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -22,6 +22,7 @@ const navItems: NavItem[] = [
   { tab: "finances", href: "/finances", label: "Lucro", icon: TrendingUp },
   { tab: "vindouros", href: "/vindouros", label: "Vindouros", icon: Sparkles },
   { tab: "notes", href: "/notes", label: "Notas", icon: FileText },
+  { tab: "documents", href: "/documents", label: "Docs", icon: FolderLock },
 ];
 
 export function MobileTabBar() {

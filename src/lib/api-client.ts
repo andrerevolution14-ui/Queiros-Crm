@@ -1,4 +1,4 @@
-import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, Priority, TaskStatus } from "./types";
+import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, Priority, TaskStatus, CrmDocument, DocumentStorageStatus } from "./types";
 import { PRECONFIGURED_BUSINESSES } from "./constants";
 
 export interface ApiResponse<T> {
@@ -499,5 +499,79 @@ export const api = {
       return false;
     }
   },
+
+  // ── Documentos ──────────────────────────────────────────────
+  async getDocuments(trash = false): Promise<{ documents: CrmDocument[]; storage: DocumentStorageStatus }> {
+    return docFetch(`/api/documents?trash=${trash ? 1 : 0}&_t=${Date.now()}`);
+  },
+
+  /** Upload com progresso (0–100). Usa XHR porque o fetch não expõe progresso de envio. */
+  uploadDocument(
+    data: { file: File; title: string; business_id?: string | null },
+    onProgress?: (percent: number) => void
+  ): Promise<CrmDocument> {
+    return new Promise((resolve, reject) => {
+      const form = new FormData();
+      form.append("file", data.file);
+      form.append("title", data.title);
+      if (data.business_id) form.append("business_id", data.business_id);
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/documents");
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100));
+      };
+      xhr.onload = () => {
+        try {
+          const json = JSON.parse(xhr.responseText) as ApiResponse<CrmDocument>;
+          if (xhr.status >= 200 && xhr.status < 300 && json.success && json.data) resolve(json.data);
+          else reject(new Error(json.error || `Erro ${xhr.status} ao enviar o documento.`));
+        } catch {
+          reject(new Error(`Erro ${xhr.status} ao enviar o documento.`));
+        }
+      };
+      xhr.onerror = () => reject(new Error("Falha de rede ao enviar o documento."));
+      xhr.send(form);
+    });
+  },
+
+  async updateDocument(id: string, data: { title?: string; business_id?: string | null }): Promise<CrmDocument> {
+    return docFetch(`/api/documents/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+  },
+
+  async restoreDocument(id: string): Promise<CrmDocument> {
+    return docFetch(`/api/documents/${id}`, { method: "PATCH", body: JSON.stringify({ action: "restore" }) });
+  },
+
+  async trashDocument(id: string): Promise<void> {
+    await docFetch(`/api/documents/${id}`, { method: "DELETE" });
+  },
+
+  async deleteDocumentPermanently(id: string): Promise<void> {
+    await docFetch(`/api/documents/${id}?permanent=1`, { method: "DELETE" });
+  },
+
+  async syncDocuments(): Promise<{ synced: number; failed: number; storage: DocumentStorageStatus }> {
+    return docFetch(`/api/documents/sync`, { method: "POST" });
+  },
 };
+
+/** Fetch para a aba de Documentos: devolve mensagens de erro limpas (PT) vindas da API. */
+async function docFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const res = await fetch(url, {
+    cache: "no-store",
+    ...options,
+    headers: options.body ? { "Content-Type": "application/json" } : undefined,
+  });
+  let json: ApiResponse<T> | null = null;
+  try {
+    json = await res.json();
+  } catch {
+    // resposta sem JSON
+  }
+  if (!res.ok || !json?.success) {
+    throw new Error(json?.error || `Erro ${res.status}`);
+  }
+  return json.data as T;
+}
 

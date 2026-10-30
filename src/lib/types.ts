@@ -135,3 +135,27 @@ export interface Website {
   created_at: string | Date;
   updated_at: string | Date;
 }
+
+/** Metadados de um documento (o conteúdo binário nunca é enviado nas listagens). */
+export interface CrmDocument {
+  id: string;
+  title: string;
+  file_name: string;
+  mime_type: string;
+  size: number;
+  checksum: string;
+  business_id?: string | null;
+  business?: Business | null;
+  drive_path?: string | null;
+  drive_synced_at?: string | Date | null;
+  deleted_at?: string | Date | null;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export interface DocumentStorageStatus {
+  /** true = pasta do Google Drive encontrada; false = a usar a pasta local de recurso */
+  inCloud: boolean;
+  /** Documentos ativos ainda sem cópia no Drive */
+  pending: number;
+}

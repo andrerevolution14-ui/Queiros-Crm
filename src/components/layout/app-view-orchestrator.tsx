@@ -10,6 +10,7 @@ import { FinancesView } from "@/components/finances/finances-view";
 import { FutureFinancesView } from "@/components/finances/future-finances-view";
 import { NoteEditor } from "@/components/notes/note-editor";
 import { WebsitesView } from "@/components/websites/websites-view";
+import { DocumentsView } from "@/components/documents/documents-view";
 import { BusinessClientView } from "@/components/businesses/business-client-view";
 import { Header } from "./header";
 
@@ -138,6 +139,20 @@ export function AppViewOrchestrator({
 
   if (effectiveTab === "websites") {
     return <WebsitesView />;
+  }
+
+  if (effectiveTab === "documents") {
+    return (
+      <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] dark:bg-[#080c14] text-[#0f172a] dark:text-[#f8fafc] min-h-screen">
+        <Header
+          title="Documentos & Relatórios"
+          subtitle="Arquivo seguro de relatórios operacionais com cópia automática no Google Drive"
+          onOpenMobileMenu={openMobileMenu}
+          onOpenSearch={onOpenCommandBar}
+        />
+        <DocumentsView />
+      </div>
+    );
   }
 
   if (effectiveTab === "business" && effectiveBizId) {

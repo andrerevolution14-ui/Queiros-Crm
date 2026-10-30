@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { CRMShell } from "@/components/layout/crm-shell";
 import { getBusinesses, getTasks, getEvents, getNotes } from "@/lib/db-service";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth-token";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -32,12 +34,19 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [businesses, tasks, events, notes] = await Promise.all([
-    getBusinesses().catch(() => []),
-    getTasks().catch(() => []),
-    getEvents().catch(() => []),
-    getNotes().catch(() => []),
-  ]);
+  const cookieStore = await cookies();
+  const isAuthenticated = Boolean(
+    verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value)
+  );
+
+  const [businesses, tasks, events, notes] = isAuthenticated
+    ? await Promise.all([
+        getBusinesses().catch(() => []),
+        getTasks().catch(() => []),
+        getEvents().catch(() => []),
+        getNotes().catch(() => []),
+      ])
+    : [[], [], [], []];
 
   return (
     <html

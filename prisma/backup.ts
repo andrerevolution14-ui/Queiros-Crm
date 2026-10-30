@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import path from "node:path";
 import { BACKUP_DIR, BACKUP_IN_CLOUD, MAX_BACKUPS, runBackup, withRetry } from "./backup-lib";
+import { resolveDocumentsDir, syncDocumentsToDrive } from "../src/lib/document-storage";
 
 const prisma = new PrismaClient();
 
@@ -33,7 +34,25 @@ async function main() {
   console.log(`Mantidos os ${MAX_BACKUPS} backups mais recentes.`);
 }
 
+/** Garante que todos os documentos da aba Documentos têm cópia na pasta do Drive. */
+async function syncDocuments() {
+  try {
+    const { dir, inCloud } = resolveDocumentsDir();
+    if (!inCloud) {
+      console.warn("⚠️ Documentos: Google Drive não encontrado — sincronização adiada.");
+      return;
+    }
+    const { synced, failed } = await syncDocumentsToDrive(prisma);
+    console.log(`📄 Documentos: ${synced} copiado(s) para ${dir}${failed ? `, ${failed} falharam` : ""}.`);
+    if (failed) process.exitCode = process.exitCode || 3;
+  } catch (err) {
+    console.error("❌ Erro ao sincronizar documentos com o Drive:", err);
+    process.exitCode = process.exitCode || 3;
+  }
+}
+
 main()
+  .then(syncDocuments)
   .catch((err) => {
     console.error("❌ Erro ao criar backup (nenhum backup antigo foi apagado):", err);
     process.exit(1);

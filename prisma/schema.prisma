@@ -34,6 +34,7 @@ model Business {
   deals        Deal[]
   future_deals FutureDeal[]
   websites     Website[]
+  documents    Document[]
 
   @@map("businesses")
 }
@@ -169,4 +170,53 @@ model FutureDeal {
   @@index([business_id])
   @@index([status])
   @@map("future_deals")
+}
+
+// Documentos / relatórios operacionais.
+// O ficheiro fica guardado na base de dados (cópia principal) e é espelhado
+// automaticamente para a pasta "Documentos CRM" do Google Drive (cópia de segurança).
+model Document {
+  id              String    @id @default(cuid())
+  title           String
+  file_name       String
+  mime_type       String
+  size            Int
+  checksum        String    // SHA-256 do ficheiro (verificação de integridade)
+  content         Bytes
+  business_id     String?
+  business        Business? @relation(fields: [business_id], references: [id], onDelete: SetNull)
+  drive_path      String?   // Caminho relativo da cópia na pasta do Drive
+  drive_synced_at DateTime?
+  deleted_at      DateTime? // Preenchido = está na Reciclagem
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+
+  @@index([business_id])
+  @@index([deleted_at])
+  @@index([created_at])
+  @@map("documents")
+}
+
+// Autenticação: utilizadores e sessões (uma por dispositivo/browser).
+model User {
+  id            String    @id @default(cuid())
+  username      String    @unique
+  password_hash String
+  created_at    DateTime  @default(now())
+
+  sessions Session[]
+
+  @@map("users")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  user_id      String
+  user         User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  user_agent   String?
+  created_at   DateTime @default(now())
+  last_seen_at DateTime @default(now())
+
+  @@index([user_id])
+  @@map("sessions")
 }

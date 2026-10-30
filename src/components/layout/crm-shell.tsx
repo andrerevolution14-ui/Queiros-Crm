@@ -11,7 +11,7 @@ import { api } from "@/lib/api-client";
 import { PRECONFIGURED_BUSINESSES } from "@/lib/constants";
 import { MobileTabBar } from "./mobile-tab-bar";
 
-export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "goals" | "finances" | "vindouros" | "websites" | "business";
+export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "goals" | "finances" | "vindouros" | "websites" | "documents" | "business";
 
 interface CRMContextType {
   businesses: Business[];
@@ -170,6 +170,9 @@ export function CRMShell({
     }
     if (path.startsWith("/websites") || path.startsWith("/sites")) {
       return { tab: "websites", bizId: null };
+    }
+    if (path.startsWith("/documents") || path.startsWith("/documentos")) {
+      return { tab: "documents", bizId: null };
     }
     if (path.startsWith("/businesses/")) {
       const bizId = path.replace("/businesses/", "");
@@ -399,6 +402,7 @@ export function CRMShell({
   }, []);
 
   useEffect(() => {
+    if (!pathname || pathname.startsWith("/login")) return;
     loadData();
 
     const safetyTimer = setTimeout(() => {
@@ -417,7 +421,8 @@ export function CRMShell({
           // O utilizador está ativamente a escrever num campo ou editor; não perturbar!
           return;
         }
-        loadData();
+        if (!pathname || pathname.startsWith("/login")) return;
+    loadData();
       }
     }, 15000);
 
@@ -425,15 +430,16 @@ export function CRMShell({
       clearTimeout(safetyTimer);
       clearInterval(interval);
     };
-  }, [loadData]);
+  }, [loadData, pathname]);
 
   useEffect(() => {
     const handleDataChanged = () => {
+      if (!pathname || pathname.startsWith("/login")) return;
       loadData();
     };
     window.addEventListener("crm:data-changed", handleDataChanged);
     return () => window.removeEventListener("crm:data-changed", handleDataChanged);
-  }, [loadData]);
+  }, [loadData, pathname]);
 
   const openNewTaskModal = (defaultBizId?: string) => {
     setTaskToEdit(null);
@@ -1023,6 +1029,10 @@ export function CRMShell({
       console.error("Erro ao salvar ordenação de websites:", e);
     }
   };
+
+  if (pathname?.startsWith("/login")) {
+    return <>{children}</>;
+  }
 
   return (
     <CRMContext.Provider
