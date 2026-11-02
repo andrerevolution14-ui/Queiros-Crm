@@ -15,15 +15,40 @@ const WARNING_FILE = "ATENCAO - LER.txt";
 
 /**
  * Pasta principal: Google Drive (sincronizado para a nuvem).
- * Pode ser forçada com BACKUP_DIR no .env. Se o Drive não estiver montado,
- * usa a pasta local "backups/" do projeto como último recurso.
+ * Aponta exclusivamente para a pasta do Drive configurada pelo utilizador:
+ * https://drive.google.com/drive/u/0/folders/1xGluOJLKMCSqjc_08IDspQOvQIHPyz5G
+ *
+ * Caminho local no Google Drive para computador:
+ * G:\O meu disco\Base Descentralizada\Backup CRM Geral (1)
  */
 function resolveBackupDir(): { dir: string; inCloud: boolean } {
-  if (process.env.BACKUP_DIR) return { dir: path.resolve(process.env.BACKUP_DIR), inCloud: true };
+  if (process.env.BACKUP_DIR) {
+    const custom = path.resolve(process.env.BACKUP_DIR);
+    if (fs.existsSync(custom)) return { dir: custom, inCloud: true };
+  }
+
+  // Candidatos exatos no Google Drive
+  const candidates = [
+    "G:\\O meu disco\\Base Descentralizada\\Backup CRM Geral (1)",
+    "G:\\My Drive\\Base Descentralizada\\Backup CRM Geral (1)",
+    "G:\\O meu disco\\Base Descentralizada\\Backup CRM Geral",
+    "G:\\My Drive\\Base Descentralizada\\Backup CRM Geral",
+  ];
+
+  for (const cand of candidates) {
+    if (fs.existsSync(cand)) return { dir: cand, inCloud: true };
+  }
+
+  // Se a pasta pai existir mas com nome ligeiramente diferente
   const driveRoots = ["G:\\O meu disco", "G:\\My Drive"];
   for (const root of driveRoots) {
-    if (fs.existsSync(root)) return { dir: path.join(root, FOLDER_NAME), inCloud: true };
+    const baseDesc = path.join(root, "Base Descentralizada");
+    if (fs.existsSync(baseDesc)) {
+      const target = path.join(baseDesc, "Backup CRM Geral (1)");
+      return { dir: target, inCloud: true };
+    }
   }
+
   return { dir: path.join(process.cwd(), "backups"), inCloud: false };
 }
 
