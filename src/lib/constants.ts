@@ -3,8 +3,8 @@ import { Priority, TaskStatus } from "./types";
 export const PRECONFIGURED_BUSINESSES = [
   {
     id: "biz-wholetailing",
-    name: "Wholetailing",
-    description: "Aquisição e revenda ágil de imóveis abaixo do mercado com liquidez rápida.",
+    name: "Mediação (Mediação com Joint Venture)",
+    description: "Mediação imobiliária estratégica, parcerias e transações em regime de Joint Venture.",
     color_code: "#0284c7", // Ocean Blue
   },
   {

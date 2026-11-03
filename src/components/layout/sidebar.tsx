@@ -163,7 +163,7 @@ export function Sidebar({
         <div className="flex flex-col items-center gap-2">
           {businesses.map((biz) => {
             const active = isBizActive(biz);
-            const shortName = biz.name.split("—")[0].trim();
+            const shortName = biz.name.split("—")[0].split("(")[0].trim();
             return (
               <Link
                 key={biz.id}

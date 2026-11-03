@@ -39,7 +39,7 @@ export function ExecutiveKPIs({ businesses, tasks, events }: ExecutiveKPIsProps)
           </span>
         </div>
         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">
-          Wholetailing, Construção, Promoção...
+          Mediação, Construção, Promoção...
         </p>
       </div>
 

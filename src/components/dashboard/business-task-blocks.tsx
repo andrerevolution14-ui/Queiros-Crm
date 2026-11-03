@@ -16,6 +16,7 @@ import {
   HardHat,
   Home,
   RefreshCw,
+  Handshake,
   Sun,
   MoreHorizontal,
   Trash2,
@@ -35,7 +36,9 @@ interface BusinessTaskBlocksProps {
 }
 
 const BUSINESS_ICONS: Record<string, React.ElementType> = {
-  Wholetailing: RefreshCw,
+  Mediação: Handshake,
+  Mediacao: Handshake,
+  Wholetailing: Handshake,
   Construção: HardHat,
   Promoção: Building2,
   Fix: Home,

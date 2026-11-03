@@ -5,8 +5,8 @@ const prisma = new PrismaClient();
 export const INITIAL_BUSINESSES = [
   {
     id: "biz-wholetailing",
-    name: "Wholetailing",
-    description: "Aquisição e revenda estratégica de imóveis abaixo de mercado com liquidez rápida.",
+    name: "Mediação (Mediação com Joint Venture)",
+    description: "Mediação imobiliária estratégica, parcerias e transações em regime de Joint Venture.",
     color_code: "#0ea5e9", // Sky Blue
   },
   {
@@ -66,7 +66,7 @@ async function main() {
   const taskCount = await prisma.task.count();
   if (taskCount === 0) {
     const businesses = await prisma.business.findMany();
-    const wholetailing = businesses.find((b) => b.name.includes("Wholetailing"));
+    const wholetailing = businesses.find((b) => b.id === "biz-wholetailing" || b.name.includes("Mediação") || b.name.includes("Wholetailing"));
     const construcao = businesses.find((b) => b.name.includes("Construção"));
     const promocao = businesses.find((b) => b.name.includes("Promoção"));
     const fixAndFlip = businesses.find((b) => b.name.includes("Fix and Flip"));
@@ -184,7 +184,7 @@ async function main() {
   const websiteCount = await prisma.website.count();
   if (websiteCount === 0) {
     const businesses = await prisma.business.findMany();
-    const wholetailing = businesses.find((b) => b.name.toLowerCase().includes("wholetailing"));
+    const wholetailing = businesses.find((b) => b.id === "biz-wholetailing" || b.name.toLowerCase().includes("mediação") || b.name.toLowerCase().includes("wholetailing"));
     const construcao = businesses.find((b) => b.name.toLowerCase().includes("freitas") || b.name.toLowerCase().includes("construção"));
 
     if (wholetailing) {

@@ -175,6 +175,21 @@ export async function getBusinesses(): Promise<Business[]> {
       );
     }
 
+    // Ensure preconfigured businesses stay in sync with constants if names change
+    for (const b of PRECONFIGURED_BUSINESSES) {
+      const match = rows.find((r) => r.id === b.id);
+      if (match && (match.name !== b.name || match.description !== b.description)) {
+        await withRetry(() =>
+          prisma.business.update({
+            where: { id: b.id },
+            data: { name: b.name, description: b.description },
+          })
+        ).catch(() => null);
+        match.name = b.name;
+        match.description = b.description;
+      }
+    }
+
     if (rows.length > 0) {
       return rows.map((b) => ({
         id: b.id,

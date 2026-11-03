@@ -20,8 +20,8 @@ Plataforma pessoal e minimalista de alto desempenho, inspirada na ergonomia e fl
 
 O sistema já vem estruturado com os 6 negócios dedicados:
 
-1. **Wholetailing** (`#0284c7` - Ocean Blue)  
-   *Aquisição e revenda ágil de imóveis abaixo do mercado com liquidez rápida.*
+1. **Mediação (Mediação com Joint Venture)** (`#0284c7` - Ocean Blue)  
+   *Mediação imobiliária estratégica, parcerias e transações em regime de Joint Venture.*
 2. **Freitas Renovações** (`#2563eb` - Electric Sapphire Blue)  
    *Empresa de construção civil, empreitadas, gestão de mão de obra e remodelações.*
 3. **Promoção | Moradias** (`#d97706` - Rich Amber / Laranja)  

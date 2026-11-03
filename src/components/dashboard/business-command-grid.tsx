@@ -12,7 +12,7 @@ import { format, isTomorrow, isToday } from "date-fns";
 import { pt } from "date-fns/locale";
 import {
   CheckCircle2, Circle, Plus, ArrowUpRight, Clock,
-  AlertCircle, Building2, HardHat, Home, RefreshCw,
+  AlertCircle, Building2, HardHat, Home, RefreshCw, Handshake,
   MoreHorizontal, Trash2, Edit2,
   FolderGit2, ExternalLink, FileText,
   Calendar, Users,
@@ -64,7 +64,7 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     badgeBorder: "border-teal-200",
     buttonBg: "bg-teal-600 hover:bg-teal-700",
     buttonHover: "hover:bg-teal-50 hover:text-teal-700",
-    tag: "Trading & Liquidez",
+    tag: "Mediação & Joint Venture",
   },
   "biz-construcao": {
     color: "#2563eb",
@@ -155,7 +155,7 @@ export function getBusinessTheme(biz: { id?: string; name?: string; color_code?:
   // 2. Keyword match by business name
   const name = (biz.name || "").toLowerCase();
   if (biz.id === "block-geral" || name.includes("geral")) return BIZ_VISUAL_THEMES["block-geral"];
-  if (name.includes("wholetail")) return BIZ_VISUAL_THEMES["biz-wholetailing"];
+  if (name.includes("wholetail") || name.includes("mediaç") || name.includes("mediac") || name.includes("joint")) return BIZ_VISUAL_THEMES["biz-wholetailing"];
   if (name.includes("freitas") || name.includes("constru") || name.includes("renovaç") || name.includes("renovac") || name.includes("obra")) {
     return BIZ_VISUAL_THEMES["biz-construcao"];
   }
@@ -199,7 +199,7 @@ export function getBusinessTheme(biz: { id?: string; name?: string; color_code?:
 export function getExternalCrm(biz: { id?: string; name?: string }) {
   if (biz.id && BUSINESS_EXTERNAL_CRM_LINKS[biz.id]) return BUSINESS_EXTERNAL_CRM_LINKS[biz.id];
   const name = (biz.name || "").toLowerCase();
-  if (name.includes("wholetail")) return BUSINESS_EXTERNAL_CRM_LINKS["biz-wholetailing"];
+  if (name.includes("wholetail") || name.includes("mediaç") || name.includes("mediac")) return BUSINESS_EXTERNAL_CRM_LINKS["biz-wholetailing"];
   if (name.includes("freitas") || name.includes("constru")) return BUSINESS_EXTERNAL_CRM_LINKS["biz-construcao"];
   return undefined;
 }
@@ -207,7 +207,7 @@ export function getExternalCrm(biz: { id?: string; name?: string }) {
 function getIcon(name: string) {
   if (name.includes("Moradia")) return Home;
   if (name.includes("Prédio") || name.includes("Predio")) return Building2;
-  if (name.includes("Wholetailing")) return RefreshCw;
+  if (name.includes("Mediação") || name.includes("Mediacao") || name.includes("Joint") || name.includes("Wholetailing")) return Handshake;
   if (name.includes("Promo")) return Building2;
   if (name.includes("Freitas") || name.includes("Constru")) return HardHat;
   if (name.includes("Fix")) return Home;
@@ -218,7 +218,7 @@ function getIcon(name: string) {
 function getShortName(name: string) {
   if (name.includes("Moradia")) return "Moradias";
   if (name.includes("Prédio") || name.includes("Predio")) return "Prédios";
-  if (name.includes("Wholetailing")) return "Wholetailing";
+  if (name.includes("Mediação") || name.includes("Mediacao") || name.includes("Wholetailing")) return "Mediação";
   if (name.includes("Promo")) return "Moradias";
   if (name.includes("Freitas")) return "Freitas Renov.";
   if (name.includes("Constru")) return "Freitas Renov.";
