@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { CRMShell } from "@/components/layout/crm-shell";
 import { getBusinesses, getTasks, getEvents, getNotes } from "@/lib/db-service";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth-token";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Centenario — Private Equity & Real Estate | Life & Business CRM",
+  title: "Centenário — Private Equity & Real Estate | CRM",
   description:
     "Plataforma executiva para controle de negócios, gestão de tarefas prioritárias, produtividade semanal e agenda integrada.",
   icons: {
@@ -52,7 +51,7 @@ export default async function RootLayout({
     <html
       lang="pt"
       suppressHydrationWarning
-      className={`${jakarta.variable} h-full antialiased`}
+      className={`${inter.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -70,7 +69,7 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body suppressHydrationWarning className="min-h-full bg-[#f8fafc] text-[#0f172a] flex flex-col font-sans selection:bg-[#0a84ff]/20 selection:text-[#0a84ff]">
+      <body suppressHydrationWarning className="min-h-full bg-[#f8fafc] text-[#0f172a] flex flex-col font-sans selection:bg-[#1f4e8c]/20 selection:text-[#1f4e8c]">
         <CRMShell
           initialBusinesses={businesses}
           initialTasks={tasks}

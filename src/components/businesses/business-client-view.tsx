@@ -5,7 +5,7 @@ import { Header } from "@/components/layout/header";
 import { GlobalTaskList } from "@/components/dashboard/global-task-list";
 import { NoteEditor } from "@/components/notes/note-editor";
 import { GlassProgress } from "@/components/tasks/task-steps";
-import { BusinessLogo } from "@/components/brand/business-logo";
+import { BusinessMark } from "@/components/brand/business-logo";
 import { getBusinessBrand } from "@/lib/business-brands";
 import { useCRM } from "@/components/layout/crm-shell";
 import { Task, Note, Event, WeeklyProgress, Business, TaskStatus, Website } from "@/lib/types";
@@ -181,7 +181,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
       status: newProjectStatus.trim() || (isConstruction ? "Em Curso" : "Em Análise"),
       estimatedValue: newProjectValue.trim() || undefined,
       stageColor: isConstruction
-        ? "bg-[#eff8ff] text-[#0a84ff] border-[#bae6fd]"
+        ? "bg-[#f1f5fa] text-[#1f4e8c] border-[#c6d4e6]"
         : "bg-emerald-100 text-emerald-800 border-emerald-300",
     };
     setOpenProjects((prev) => [newProj, ...prev]);
@@ -208,7 +208,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
           <button
             type="button"
             onClick={() => setCRMTab("dashboard")}
-            className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0a84ff] transition-colors cursor-pointer touch-manipulation py-1"
+            className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#1f4e8c] transition-colors cursor-pointer touch-manipulation py-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Voltar ao Dashboard</span>
@@ -226,8 +226,8 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 pt-1">
             <div className="flex items-start sm:items-center gap-3.5">
               {getBusinessBrand(id) ? (
-                <span className="glass-chip rounded-2xl px-4 py-3 shrink-0 flex items-center">
-                  <BusinessLogo bizId={id} heightClass="h-9 sm:h-11" />
+                <span className="brand-tile w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center">
+                  <BusinessMark bizId={id} className="p-2" />
                 </span>
               ) : (
                 <span
@@ -303,7 +303,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
               {stepTotals.total > 0 ? (
                 <div className="space-y-2">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-2xl font-black text-sky-700">{stepTotals.pct}%</span>
+                    <span className="text-2xl font-black text-teal-700">{stepTotals.pct}%</span>
                     <span className="text-xs font-semibold text-slate-500">
                       {stepTotals.done}/{stepTotals.total} passos feitos
                     </span>
@@ -629,16 +629,16 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                     href={externalCrm.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-8.5 px-3.5 rounded-lg bg-[#f8fafc] text-[#0a84ff] border border-[#cbd5e1] text-xs font-bold flex items-center gap-1.5 hover:bg-[#f1f5f9] transition-colors"
+                    className="h-8.5 px-3.5 rounded-lg bg-[#f8fafc] text-[#1f4e8c] border border-[#cbd5e1] text-xs font-bold flex items-center gap-1.5 hover:bg-[#f1f5f9] transition-colors"
                   >
                     <span>{externalCrm.label}</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#0a84ff]" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[#1f4e8c]" />
                   </a>
                 )}
 
                 <button
                   onClick={() => setIsAddingProject(!isAddingProject)}
-                  className="h-8.5 px-4 rounded-lg bg-[#0a84ff] hover:bg-[#0a6fd6] text-white text-xs font-extrabold flex items-center gap-1.5 transition-all shadow-xs border border-[#0a84ff]"
+                  className="h-8.5 px-4 rounded-lg bg-[#1f4e8c] hover:bg-[#193f72] text-white text-xs font-extrabold flex items-center gap-1.5 transition-all shadow-xs border border-[#1f4e8c]"
                 >
                   <Plus className="w-4 h-4 text-white stroke-[3]" />
                   <span>
@@ -670,21 +670,21 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                     }
                     value={newProjectName}
                     onChange={(e) => setNewProjectName(e.target.value)}
-                    className="h-10 px-3 rounded-lg bg-white border border-[#cbd5e1] text-slate-900 placeholder-slate-400 text-xs font-medium focus:outline-none focus:border-[#0a84ff]"
+                    className="h-10 px-3 rounded-lg bg-white border border-[#cbd5e1] text-slate-900 placeholder-slate-400 text-xs font-medium focus:outline-none focus:border-[#1f4e8c]"
                   />
                   <input
                     type="text"
                     placeholder="Fase / Estado (ex: Montagem LGS)"
                     value={newProjectStatus}
                     onChange={(e) => setNewProjectStatus(e.target.value)}
-                    className="h-10 px-3 rounded-lg bg-white border border-[#cbd5e1] text-slate-900 placeholder-slate-400 text-xs font-medium focus:outline-none focus:border-[#0a84ff]"
+                    className="h-10 px-3 rounded-lg bg-white border border-[#cbd5e1] text-slate-900 placeholder-slate-400 text-xs font-medium focus:outline-none focus:border-[#1f4e8c]"
                   />
                   <input
                     type="text"
                     placeholder="Valor / Margem Estimada (ex: +45.000 €)"
                     value={newProjectValue}
                     onChange={(e) => setNewProjectValue(e.target.value)}
-                    className="h-10 px-3 rounded-lg bg-white border border-[#cbd5e1] text-slate-900 placeholder-slate-400 text-xs font-medium focus:outline-none focus:border-[#0a84ff]"
+                    className="h-10 px-3 rounded-lg bg-white border border-[#cbd5e1] text-slate-900 placeholder-slate-400 text-xs font-medium focus:outline-none focus:border-[#1f4e8c]"
                   />
                 </div>
                 <div className="flex justify-end gap-2 pt-1">
@@ -698,7 +698,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                   <button
                     type="button"
                     onClick={handleCreateProject}
-                    className="h-8 px-4 rounded-lg text-xs font-extrabold bg-[#0a84ff] text-white hover:bg-[#0a6fd6] transition-colors"
+                    className="h-8 px-4 rounded-lg text-xs font-extrabold bg-[#1f4e8c] text-white hover:bg-[#193f72] transition-colors"
                   >
                     Guardar
                   </button>
@@ -711,20 +711,20 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
               {bizProjects.map((p) => (
                 <div
                   key={p.id}
-                  className="p-4 rounded-lg bg-[#f8fafc] hover:bg-white border border-[#e2e8f0] hover:border-[#0a84ff]/50 hover:shadow-xs transition-all space-y-2.5"
+                  className="p-4 rounded-lg bg-[#f8fafc] hover:bg-white border border-[#e2e8f0] hover:border-[#1f4e8c]/50 hover:shadow-xs transition-all space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span className="text-sm font-bold text-slate-900 leading-snug">
                       {p.name}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10.5px] font-semibold border shrink-0 bg-[#eff8ff] text-[#0a84ff] border-[#bae6fd]">
+                    <span className="px-2 py-0.5 rounded text-[10.5px] font-semibold border shrink-0 bg-[#f1f5fa] text-[#1f4e8c] border-[#c6d4e6]">
                       {p.status}
                     </span>
                   </div>
 
                   {p.location && (
                     <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                      <MapPin className="w-3.5 h-3.5 text-[#0a84ff]" />
+                      <MapPin className="w-3.5 h-3.5 text-[#1f4e8c]" />
                       <span>{p.location}</span>
                     </div>
                   )}
@@ -732,7 +732,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                   {p.estimatedValue && (
                     <div className="pt-2 border-t border-[#e2e8f0] flex items-center justify-between text-xs">
                       <span className="text-slate-500 font-medium">{p.category}</span>
-                      <span className="font-bold text-[#0a84ff]">{p.estimatedValue}</span>
+                      <span className="font-bold text-[#1f4e8c]">{p.estimatedValue}</span>
                     </div>
                   )}
                 </div>
@@ -885,7 +885,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
               </h3>
               <button
                 onClick={() => openNewEventModal()}
-                className="h-8.5 px-3.5 rounded-lg bg-[#0a84ff] hover:bg-[#0a6fd6] text-white text-xs font-extrabold transition-all shadow-xs border border-[#0a84ff]"
+                className="h-8.5 px-3.5 rounded-lg bg-[#1f4e8c] hover:bg-[#193f72] text-white text-xs font-extrabold transition-all shadow-xs border border-[#1f4e8c]"
               >
                 + Adicionar Evento
               </button>
@@ -905,7 +905,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
                         {new Date(e.date).toLocaleDateString("pt-PT")} • {e.start_time || "Dia todo"}
                       </div>
                     </div>
-                    <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#eff8ff] text-[#0a84ff] border border-[#bae6fd]">
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#f1f5fa] text-[#1f4e8c] border border-[#c6d4e6]">
                       {EVENT_TYPE_LABELS[e.type] || e.type}
                     </span>
                   </div>

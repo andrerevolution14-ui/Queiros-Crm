@@ -3,8 +3,8 @@ import { Priority, TaskStatus } from "./types";
 export const PRECONFIGURED_BUSINESSES = [
   {
     id: "biz-wholetailing",
-    name: "Mediação (Mediação com Joint Venture)",
-    description: "Mediação imobiliária estratégica, parcerias e transações em regime de Joint Venture.",
+    name: "Mediação",
+    description: "Mediação imobiliária estratégica, parcerias e transações.",
     color_code: "#0284c7", // Ocean Blue
   },
   {
@@ -31,13 +31,28 @@ export const PRECONFIGURED_BUSINESSES = [
     description: "Compra de imóveis degradados, reabilitação acelerada com foco em margem máxima de revenda.",
     color_code: "#7c3aed", // Vibrant Violet
   },
-  {
-    id: "biz-renovaveis",
-    name: "Aquisição de Clientes",
-    description: "Captação de leads, propostas comerciais e conversão para soluções solares e eficiência energética.",
-    color_code: "#059669", // Deep Emerald
-  },
 ];
+
+/**
+ * Negócios retirados do CRM. Os registos continuam guardados na base de dados
+ * (nada é apagado) — apenas deixam de aparecer na interface.
+ */
+export const HIDDEN_BUSINESS_IDS = ["biz-renovaveis"];
+
+/**
+ * Cores institucionais usadas no ecrã (a cor guardada na base de dados não é alterada).
+ */
+export const BUSINESS_DISPLAY_COLORS: Record<string, string> = {
+  "biz-wholetailing": "#1f4e8c", // Navy
+  "biz-construcao": "#9a6b2f", // Bronze
+  "biz-promocao": "#3d6b55", // Verde floresta
+  "biz-predios": "#4a5a86", // Ardósia
+  "biz-fixflip": "#7a3340", // Bordeaux
+};
+
+export function displayColor(bizId?: string | null, fallback?: string | null): string {
+  return (bizId && BUSINESS_DISPLAY_COLORS[bizId]) || fallback || "#475569";
+}
 
 export const PRIORITY_WEIGHTS: Record<Priority, number> = {
   URGENT: 4,

@@ -18,9 +18,10 @@ interface TaskModalProps {
   businesses: Business[];
   initialTask?: Task | null;
   defaultBusinessId?: string;
+  defaultDueDate?: string;
 }
 
-export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, defaultBusinessId }: TaskModalProps) {
+export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, defaultBusinessId, defaultDueDate }: TaskModalProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [businessId, setBusinessId] = useState("");
@@ -63,7 +64,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
         setDescription("");
         setPriority("MEDIUM");
         setStatus("TODO");
-        setDueDate("");
+        setDueDate(defaultDueDate || "");
         setBusinessId(defaultBusinessId || "");
       }
       setStepsDraft("");
@@ -72,7 +73,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
 
     prevOpenRef.current = true;
     prevInitialTaskIdRef.current = initialTask?.id;
-  }, [isOpen, initialTask, defaultBusinessId, businesses]);
+  }, [isOpen, initialTask, defaultBusinessId, defaultDueDate, businesses]);
 
   if (!isOpen) return null;
 
@@ -114,7 +115,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
       aria-modal="true"
     >
       <div
-        className={`glass-modal w-full ${initialTask ? "max-w-2xl" : "max-w-lg"} rounded-[28px] p-5 sm:p-7 relative text-slate-900 max-h-[92vh] overflow-y-auto my-auto`}
+        className={`glass-modal w-full ${initialTask ? "max-w-2xl" : "max-w-lg"} rounded-2xl p-5 sm:p-7 relative text-slate-900 max-h-[92vh] overflow-y-auto my-auto`}
       >
 
         {/* Header */}
@@ -147,7 +148,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
           {/* Title */}
           <div>
             <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
-              Título <span className="text-sky-600">*</span>
+              Título <span className="text-teal-600">*</span>
             </label>
             <input
               type="text" required placeholder="Ex: Análise de contrato-promessa..."
@@ -222,7 +223,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
           ) : (
             <div>
               <label className="flex items-center gap-1.5 text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
-                <ListTree className="w-3.5 h-3.5 text-sky-600" /> Passos <span className="normal-case font-semibold text-slate-400 tracking-normal">(opcional · um por linha)</span>
+                <ListTree className="w-3.5 h-3.5 text-teal-600" /> Passos <span className="normal-case font-semibold text-slate-400 tracking-normal">(opcional · um por linha)</span>
               </label>
               <textarea
                 rows={3}
@@ -240,14 +241,14 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
             <button
               type="button"
               onClick={onClose}
-              className="glass-btn h-10 px-4 rounded-full text-xs font-bold text-slate-700 cursor-pointer touch-manipulation"
+              className="glass-btn h-10 px-4 rounded-xl text-xs font-bold text-slate-700 cursor-pointer touch-manipulation"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="glass-btn-primary h-10 px-6 rounded-full text-xs font-extrabold text-white disabled:opacity-50 cursor-pointer touch-manipulation"
+              className="glass-btn-primary h-10 px-6 rounded-xl text-xs font-extrabold text-white disabled:opacity-50 cursor-pointer touch-manipulation"
             >
               {isSubmitting ? "A guardar..." : initialTask ? "Atualizar" : "Criar Tarefa"}
             </button>

@@ -87,7 +87,7 @@ export function GlobalTaskList({
   return (
     <div className="luxury-card rounded-2xl overflow-hidden text-slate-900 relative">
       {/* Accent header line */}
-      <div className="h-1 w-full bg-gradient-to-r from-slate-900 via-teal-600 to-slate-900 absolute top-0 left-0" />
+      <div className="h-1 w-full bg-[#16365e] absolute top-0 left-0" />
 
       {/* Header (optional based on hideHeader) */}
       <div className={cn(
@@ -153,7 +153,7 @@ export function GlobalTaskList({
       <div className="divide-y divide-slate-100">
         {filteredTasks.length === 0 ? (
           <div className="p-12 text-center">
-            <CheckCircle2 className="w-9 h-9 mx-auto mb-2 text-[#0a84ff] opacity-40" />
+            <CheckCircle2 className="w-9 h-9 mx-auto mb-2 text-[#1f4e8c] opacity-40" />
             <p className="text-sm font-bold text-slate-700">
               Nenhuma tarefa pendente encontrada.
             </p>
@@ -187,9 +187,9 @@ export function GlobalTaskList({
                     title={isDone ? "Marcar como a fazer" : "Marcar como concluída"}
                   >
                     {isDone ? (
-                      <CheckCircle2 className="w-5 h-5 text-[#0a84ff]" />
+                      <CheckCircle2 className="w-5 h-5 text-[#1f4e8c]" />
                     ) : (
-                      <Circle className="w-5 h-5 text-slate-400 hover:text-[#0a84ff] transition-colors" />
+                      <Circle className="w-5 h-5 text-slate-400 hover:text-[#1f4e8c] transition-colors" />
                     )}
                   </button>
 

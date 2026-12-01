@@ -23,7 +23,7 @@ import { useState, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { useCRM } from "@/components/layout/crm-shell";
 import { StepProgressPill } from "@/components/tasks/task-steps";
-import { BusinessLogo } from "@/components/brand/business-logo";
+import { BusinessMark } from "@/components/brand/business-logo";
 import { getBusinessBrand } from "@/lib/business-brands";
 import { getAgendaUpcomingEvents } from "@/lib/event-utils";
 import { markdownOrTextToHtml } from "@/lib/note-utils";
@@ -57,94 +57,94 @@ export const BIZ_VISUAL_THEMES: Record<string, {
   tag: string;
 }> = {
   "biz-wholetailing": {
-    color: "#0a84ff",
-    gradientBar: "from-teal-500 via-emerald-500 to-teal-600",
-    iconBg: "bg-teal-50",
-    iconText: "text-teal-700",
-    iconBorder: "border-teal-200",
-    badgeBg: "bg-teal-50",
-    badgeText: "text-teal-700",
-    badgeBorder: "border-teal-200",
-    buttonBg: "bg-teal-600 hover:bg-teal-700",
-    buttonHover: "hover:bg-teal-50 hover:text-teal-700",
-    tag: "Mediação & Joint Venture",
+    color: "#1f4e8c",
+    gradientBar: "from-[#1f4e8c] to-[#1f4e8c]",
+    iconBg: "bg-white/70 dark:bg-white/5",
+    iconText: "text-[#1f4e8c] dark:text-slate-200",
+    iconBorder: "border-slate-200 dark:border-white/10",
+    badgeBg: "bg-white/60 dark:bg-white/5",
+    badgeText: "text-[#1f4e8c] dark:text-slate-200",
+    badgeBorder: "border-slate-200 dark:border-white/10",
+    buttonBg: "bg-[#1f4e8c] hover:bg-[#173d6f]",
+    buttonHover: "hover:bg-slate-50 hover:text-[#1f4e8c]",
+    tag: "Mediação",
   },
   "biz-construcao": {
-    color: "#2563eb",
-    gradientBar: "from-blue-600 via-indigo-500 to-blue-500",
-    iconBg: "bg-blue-50",
-    iconText: "text-blue-700",
-    iconBorder: "border-blue-200",
-    badgeBg: "bg-blue-50",
-    badgeText: "text-blue-700",
-    badgeBorder: "border-blue-200",
-    buttonBg: "bg-blue-600 hover:bg-blue-700",
-    buttonHover: "hover:bg-blue-50 hover:text-blue-700",
+    color: "#9a6b2f",
+    gradientBar: "from-[#9a6b2f] to-[#9a6b2f]",
+    iconBg: "bg-white/70 dark:bg-white/5",
+    iconText: "text-[#9a6b2f] dark:text-slate-200",
+    iconBorder: "border-slate-200 dark:border-white/10",
+    badgeBg: "bg-white/60 dark:bg-white/5",
+    badgeText: "text-[#9a6b2f] dark:text-slate-200",
+    badgeBorder: "border-slate-200 dark:border-white/10",
+    buttonBg: "bg-[#9a6b2f] hover:bg-[#7d5625]",
+    buttonHover: "hover:bg-slate-50 hover:text-[#9a6b2f]",
     tag: "Obras & Remodelações",
   },
   "biz-promocao": {
-    color: "#d97706",
-    gradientBar: "from-amber-500 via-orange-500 to-amber-600",
-    iconBg: "bg-amber-50",
-    iconText: "text-amber-800",
-    iconBorder: "border-amber-200",
-    badgeBg: "bg-amber-50",
-    badgeText: "text-amber-800",
-    badgeBorder: "border-amber-200",
-    buttonBg: "bg-amber-600 hover:bg-amber-700",
-    buttonHover: "hover:bg-amber-50 hover:text-amber-800",
+    color: "#3d6b55",
+    gradientBar: "from-[#3d6b55] to-[#3d6b55]",
+    iconBg: "bg-white/70 dark:bg-white/5",
+    iconText: "text-[#3d6b55] dark:text-slate-200",
+    iconBorder: "border-slate-200 dark:border-white/10",
+    badgeBg: "bg-white/60 dark:bg-white/5",
+    badgeText: "text-[#3d6b55] dark:text-slate-200",
+    badgeBorder: "border-slate-200 dark:border-white/10",
+    buttonBg: "bg-[#3d6b55] hover:bg-[#305544]",
+    buttonHover: "hover:bg-slate-50 hover:text-[#3d6b55]",
     tag: "Moradias & Lotes",
   },
   "biz-predios": {
-    color: "#6366f1",
-    gradientBar: "from-indigo-600 via-violet-600 to-purple-600",
-    iconBg: "bg-indigo-50",
-    iconText: "text-indigo-700",
-    iconBorder: "border-indigo-200",
-    badgeBg: "bg-indigo-50",
-    badgeText: "text-indigo-700",
-    badgeBorder: "border-indigo-200",
-    buttonBg: "bg-indigo-600 hover:bg-indigo-700",
-    buttonHover: "hover:bg-indigo-50 hover:text-indigo-700",
+    color: "#4a5a86",
+    gradientBar: "from-[#4a5a86] to-[#4a5a86]",
+    iconBg: "bg-white/70 dark:bg-white/5",
+    iconText: "text-[#4a5a86] dark:text-slate-200",
+    iconBorder: "border-slate-200 dark:border-white/10",
+    badgeBg: "bg-white/60 dark:bg-white/5",
+    badgeText: "text-[#4a5a86] dark:text-slate-200",
+    badgeBorder: "border-slate-200 dark:border-white/10",
+    buttonBg: "bg-[#4a5a86] hover:bg-[#3b486c]",
+    buttonHover: "hover:bg-slate-50 hover:text-[#4a5a86]",
     tag: "Prédios & Edifícios",
   },
   "biz-fixflip": {
-    color: "#7c3aed",
-    gradientBar: "from-violet-600 via-purple-500 to-indigo-600",
-    iconBg: "bg-purple-50",
-    iconText: "text-purple-700",
-    iconBorder: "border-purple-200",
-    badgeBg: "bg-purple-50",
-    badgeText: "text-purple-700",
-    badgeBorder: "border-purple-200",
-    buttonBg: "bg-purple-600 hover:bg-purple-700",
-    buttonHover: "hover:bg-purple-50 hover:text-purple-700",
-    tag: "Reabilitação Ágil",
+    color: "#7a3340",
+    gradientBar: "from-[#7a3340] to-[#7a3340]",
+    iconBg: "bg-white/70 dark:bg-white/5",
+    iconText: "text-[#7a3340] dark:text-slate-200",
+    iconBorder: "border-slate-200 dark:border-white/10",
+    badgeBg: "bg-white/60 dark:bg-white/5",
+    badgeText: "text-[#7a3340] dark:text-slate-200",
+    badgeBorder: "border-slate-200 dark:border-white/10",
+    buttonBg: "bg-[#7a3340] hover:bg-[#622832]",
+    buttonHover: "hover:bg-slate-50 hover:text-[#7a3340]",
+    tag: "Reabilitação",
   },
   "biz-renovaveis": {
-    color: "#0891b2",
-    gradientBar: "from-cyan-500 via-teal-500 to-blue-500",
-    iconBg: "bg-cyan-50",
-    iconText: "text-cyan-700",
-    iconBorder: "border-cyan-200",
-    badgeBg: "bg-cyan-50",
-    badgeText: "text-cyan-700",
-    badgeBorder: "border-cyan-200",
-    buttonBg: "bg-cyan-600 hover:bg-cyan-700",
-    buttonHover: "hover:bg-cyan-50 hover:text-cyan-700",
-    tag: "Captação & Vendas",
+    color: "#475569",
+    gradientBar: "from-[#475569] to-[#475569]",
+    iconBg: "bg-white/70 dark:bg-white/5",
+    iconText: "text-[#475569] dark:text-slate-200",
+    iconBorder: "border-slate-200 dark:border-white/10",
+    badgeBg: "bg-white/60 dark:bg-white/5",
+    badgeText: "text-[#475569] dark:text-slate-200",
+    badgeBorder: "border-slate-200 dark:border-white/10",
+    buttonBg: "bg-[#475569] hover:bg-[#334155]",
+    buttonHover: "hover:bg-slate-50 hover:text-[#475569]",
+    tag: "Arquivado",
   },
   "block-geral": {
-    color: "#0a6fd6",
-    gradientBar: "from-slate-800 via-teal-700 to-indigo-700",
-    iconBg: "bg-teal-50 dark:bg-teal-950/60",
-    iconText: "text-teal-700 dark:text-teal-300",
-    iconBorder: "border-teal-200 dark:border-teal-800",
-    badgeBg: "bg-slate-100 dark:bg-slate-800",
-    badgeText: "text-slate-800 dark:text-slate-200",
-    badgeBorder: "border-slate-300 dark:border-slate-700",
-    buttonBg: "bg-slate-900 hover:bg-slate-800 dark:bg-teal-600 dark:hover:bg-teal-700",
-    buttonHover: "hover:bg-slate-100 hover:text-slate-900",
+    color: "#334155",
+    gradientBar: "from-[#334155] to-[#334155]",
+    iconBg: "bg-white/70 dark:bg-white/5",
+    iconText: "text-[#334155] dark:text-slate-200",
+    iconBorder: "border-slate-200 dark:border-white/10",
+    badgeBg: "bg-white/60 dark:bg-white/5",
+    badgeText: "text-[#334155] dark:text-slate-200",
+    badgeBorder: "border-slate-200 dark:border-white/10",
+    buttonBg: "bg-[#334155] hover:bg-[#1e293b]",
+    buttonHover: "hover:bg-slate-50 hover:text-[#334155]",
     tag: "Operações Gerais",
   },
 };
@@ -515,7 +515,7 @@ export function BusinessCommandGrid({
 
       {/* ─── MOBILE AGENDA & REUNIÕES (VISÍVEL EM TELEMÓVEL E TABLET) ─── */}
       <div className="xl:hidden luxury-card rounded-2xl p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 relative overflow-hidden bg-white dark:bg-slate-900 shadow-sm">
-        <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-blue-600 to-indigo-600 absolute top-0 left-0" />
+        <div className="h-1.5 w-full bg-[#16365e] absolute top-0 left-0" />
 
         <div className="flex items-center justify-between gap-2 mb-3 pt-1">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -741,10 +741,13 @@ export function BusinessCommandGrid({
                         <button
                           type="button"
                           onClick={() => openBusiness(biz!.id)}
-                          className={cn("w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border shadow-sm cursor-pointer touch-manipulation", theme.iconBg, theme.iconBorder, theme.iconText)}
+                          className={cn(
+                            "w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border shadow-sm cursor-pointer touch-manipulation",
+                            getBusinessBrand(biz!.id) ? "brand-tile" : cn(theme.iconBg, theme.iconBorder, theme.iconText)
+                          )}
                           title={`Abrir ${biz!.name}`}
                         >
-                          <BizIcon className="w-5 h-5" />
+                          {getBusinessBrand(biz!.id) ? <BusinessMark bizId={biz!.id} /> : <BizIcon className="w-5 h-5" />}
                         </button>
                       )}
 
@@ -766,15 +769,8 @@ export function BusinessCommandGrid({
                           </button>
                         )}
                         <div className="flex items-center gap-2 mt-1 min-w-0">
-                          {biz && getBusinessBrand(biz.id) ? (
-                            <BusinessLogo bizId={biz.id} heightClass={biz.id === "biz-promocao" || biz.id === "biz-predios" ? "h-8" : "h-[22px]"} />
-                          ) : (
-                            <span className={cn("text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md border whitespace-nowrap", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
-                              {theme.tag}
-                            </span>
-                          )}
                           <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 truncate">
-                            {pendingTasks.length} {pendingTasks.length === 1 ? "ação" : "ações"}
+                            {theme.tag} · {pendingTasks.length} {pendingTasks.length === 1 ? "ação" : "ações"}
                           </span>
                         </div>
                       </div>

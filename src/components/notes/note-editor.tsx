@@ -412,7 +412,7 @@ export function NoteEditor({
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col md:flex-row min-h-[640px] md:h-[780px] text-slate-900 relative w-full max-w-full">
       {/* Executive Accent Line */}
-      <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-blue-600 via-amber-500 via-purple-600 to-indigo-600 absolute top-0 left-0 z-10" />
+      <div className="h-1.5 w-full bg-[#16365e] absolute top-0 left-0 z-10" />
 
       {/* ─── MOBILE NAVIGATION SWITCHER ─── */}
       <div className="flex md:hidden items-center justify-between p-2 border-b border-slate-200 bg-slate-50 gap-1 pt-3.5">

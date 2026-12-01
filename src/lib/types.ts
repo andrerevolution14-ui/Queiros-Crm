@@ -161,3 +161,17 @@ export interface DocumentStorageStatus {
   /** Documentos ativos ainda sem cópia no Drive */
   pending: number;
 }
+
+/** "A Estudar" — coisas para estudar quando houver tempo (não são tarefas). */
+export type StudyStatus = "TODO" | "STUDYING" | "DONE";
+
+export interface StudyItem {
+  id: string;
+  title: string;
+  notes?: string | null;
+  url?: string | null;
+  topic?: string | null;
+  status: StudyStatus | string;
+  created_at: string | Date;
+  updated_at: string | Date;
+}

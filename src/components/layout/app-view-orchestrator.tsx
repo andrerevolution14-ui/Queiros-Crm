@@ -13,6 +13,7 @@ import { WebsitesView } from "@/components/websites/websites-view";
 import { DocumentsView } from "@/components/documents/documents-view";
 import { BusinessClientView } from "@/components/businesses/business-client-view";
 import { Header } from "./header";
+import { StudyView } from "@/components/study/study-view";
 
 interface AppViewOrchestratorProps {
   initialTab?: ActiveTab;
@@ -33,6 +34,7 @@ export function AppViewOrchestrator({
     notes,
     openNewTaskModal,
     openEditTaskModal,
+    toggleTask,
     openNewEventModal,
     openEditEventModal,
     openMobileMenu,
@@ -41,8 +43,9 @@ export function AppViewOrchestrator({
     deleteNote,
   } = useCRM();
 
-  const effectiveTab = initialTab || activeTab || "dashboard";
-  const effectiveBizId = initialBizId || selectedBizId;
+  // A vista segue o estado do cliente (muda logo no clique); o URL vem a seguir.
+  const effectiveTab = activeTab || initialTab || "dashboard";
+  const effectiveBizId = (effectiveTab === "business" ? selectedBizId : null) || initialBizId;
 
   if (effectiveTab === "tasks") {
     return <TasksViewContent />;
@@ -64,8 +67,9 @@ export function AppViewOrchestrator({
             tasks={tasks}
             events={events}
             businesses={businesses}
-            onAddEventOnDate={(dateStr) => openNewEventModal(dateStr)}
-            onAddTaskOnDate={() => openNewTaskModal()}
+            onAddEventOnDate={(dateStr, time) => openNewEventModal(dateStr, time)}
+            onAddTaskOnDate={(dateStr) => openNewTaskModal(undefined, dateStr)}
+            onToggleTask={toggleTask}
             onEditEvent={openEditEventModal}
             onEditTask={openEditTaskModal}
           />
@@ -139,6 +143,20 @@ export function AppViewOrchestrator({
 
   if (effectiveTab === "websites") {
     return <WebsitesView />;
+  }
+
+  if (effectiveTab === "estudar") {
+    return (
+      <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] text-[#0f172a] min-h-screen">
+        <Header
+          title="A Estudar"
+          subtitle="Temas para aprofundar quando houver tempo"
+          onOpenMobileMenu={openMobileMenu}
+          onOpenSearch={onOpenCommandBar}
+        />
+        <StudyView />
+      </div>
+    );
   }
 
   if (effectiveTab === "documents") {

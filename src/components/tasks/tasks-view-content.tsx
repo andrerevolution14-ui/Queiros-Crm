@@ -143,19 +143,19 @@ export function TasksViewContent() {
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-sky-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
-            <div className="h-1 w-full bg-gradient-to-r from-sky-400 to-blue-600 absolute top-0 left-0" />
+          <div className="p-4 rounded-2xl bg-white border border-teal-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
+            <div className="h-1 w-full bg-gradient-to-r from-teal-700 to-teal-700 absolute top-0 left-0" />
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-sky-800 uppercase tracking-wider">Para Hoje</span>
-              <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
+              <span className="text-xs font-bold text-teal-800 uppercase tracking-wider">Para Hoje</span>
+              <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
                 <Calendar className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-sky-900">
+              <span className="text-2xl sm:text-3xl font-black text-teal-900">
                 {isLoading ? "..." : allToday.length}
               </span>
-              <span className="text-xs font-semibold text-sky-700">hoje ou em atraso</span>
+              <span className="text-xs font-semibold text-teal-700">hoje ou em atraso</span>
             </div>
           </div>
         </div>
@@ -264,7 +264,7 @@ export function TasksViewContent() {
 
         {/* ─── Task List Table Card ─── */}
         <div className="rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-xs relative">
-          <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-blue-600 via-amber-500 via-purple-600 to-indigo-600 absolute top-0 left-0" />
+          <div className="h-1.5 w-full bg-[#16365e] absolute top-0 left-0" />
 
           {/* Table Header & Segmented Tabs */}
           <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 bg-white pt-5">

@@ -1,4 +1,4 @@
-import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, Priority, TaskStatus, CrmDocument, DocumentStorageStatus } from "./types";
+import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, Priority, TaskStatus, CrmDocument, DocumentStorageStatus, StudyItem } from "./types";
 import { PRECONFIGURED_BUSINESSES } from "./constants";
 
 export interface ApiResponse<T> {
@@ -54,6 +54,7 @@ export const api = {
     deals: Deal[];
     futureDeals: FutureDeal[];
     websites: Website[];
+    studies: StudyItem[];
   }> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
@@ -89,11 +90,23 @@ export const api = {
         deals: Array.isArray(data.deals) ? data.deals : [],
         futureDeals: Array.isArray(data.futureDeals) ? data.futureDeals : [],
         websites: Array.isArray(data.websites) ? data.websites : [],
+        studies: Array.isArray(data.studies) ? data.studies : [],
       };
     } catch (err) {
       clearTimeout(timer);
       throw err;
     }
+  },
+
+  // ── A Estudar ──────────────────────────────────────────────
+  async createStudy(data: Partial<StudyItem> & { title: string }): Promise<StudyItem> {
+    return apiFetch<StudyItem>("/api/studies", { method: "POST", body: JSON.stringify(data) });
+  },
+  async updateStudy(id: string, data: Partial<StudyItem>): Promise<StudyItem> {
+    return apiFetch<StudyItem>(`/api/studies/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+  },
+  async deleteStudy(id: string): Promise<void> {
+    await fetch(`/api/studies/${id}`, { method: "DELETE" });
   },
 
   // ── Negócios ───────────────────────────────────────────────

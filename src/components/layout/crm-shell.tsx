@@ -6,12 +6,12 @@ import { Sidebar } from "./sidebar";
 import { TaskModal } from "../tasks/task-modal";
 import { EventModal } from "../events/event-modal";
 import { CommandBar } from "../search/command-bar";
-import { Business, Task, Priority, TaskStatus, Event, Note, Goal, Deal, FutureDeal, Website } from "@/lib/types";
+import { Business, Task, Priority, TaskStatus, Event, Note, Goal, Deal, FutureDeal, Website, StudyItem } from "@/lib/types";
 import { api } from "@/lib/api-client";
 import { PRECONFIGURED_BUSINESSES } from "@/lib/constants";
 import { MobileTabBar } from "./mobile-tab-bar";
 
-export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "goals" | "finances" | "vindouros" | "websites" | "documents" | "business";
+export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "goals" | "finances" | "vindouros" | "websites" | "documents" | "estudar" | "business";
 
 interface CRMContextType {
   businesses: Business[];
@@ -30,9 +30,14 @@ interface CRMContextType {
   deals: Deal[];
   futureDeals: FutureDeal[];
   websites: Website[];
+  studies: StudyItem[];
+  saveStudy: (data: Partial<StudyItem> & { title?: string }) => Promise<void>;
+  deleteStudy: (id: string) => Promise<void>;
   isLoading: boolean;
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab, bizId?: string) => void;
+  /** Muda a vista de imediato (sem esperar pelo servidor) — usado pelos links do menu. */
+  previewTab: (tab: ActiveTab, bizId?: string) => void;
   selectedBizId: string | null;
   openBusiness: (bizId: string) => void;
   currentDateStr: string;
@@ -104,9 +109,9 @@ interface CRMContextType {
   }) => Promise<void>;
   deleteWebsite: (id: string) => Promise<void>;
   reorderWebsites: (orderedIds: string[]) => Promise<void>;
-  openNewTaskModal: (defaultBizId?: string) => void;
+  openNewTaskModal: (defaultBizId?: string, defaultDueDate?: string) => void;
   openEditTaskModal: (task: Task) => void;
-  openNewEventModal: (defaultDate?: string) => void;
+  openNewEventModal: (defaultDate?: string, defaultTime?: string) => void;
   openEditEventModal: (event: Event) => void;
   openMobileMenu: () => void;
   onOpenCommandBar: () => void;
@@ -178,6 +183,9 @@ export function CRMShell({
     if (path.startsWith("/websites") || path.startsWith("/sites")) {
       return { tab: "websites", bizId: null };
     }
+    if (path.startsWith("/estudar")) {
+      return { tab: "estudar", bizId: null };
+    }
     if (path.startsWith("/documents") || path.startsWith("/documentos")) {
       return { tab: "documents", bizId: null };
     }
@@ -199,6 +207,7 @@ export function CRMShell({
   const [deals, setDeals] = useState<Deal[]>(initialDeals);
   const [futureDeals, setFutureDeals] = useState<FutureDeal[]>(initialFutureDeals);
   const [websites, setWebsites] = useState<Website[]>(initialWebsites);
+  const [studies, setStudies] = useState<StudyItem[]>([]);
   const [isLoading, setIsLoading] = useState(initialTasks.length === 0);
   const [currentDateStr, setCurrentDateStr] = useState<string>(initialCurrentDateStr);
 
@@ -221,18 +230,14 @@ export function CRMShell({
     });
   }, []);
 
-  const [activeTab, setActiveTabState] = useState<ActiveTab>(() => {
-    if (typeof window !== "undefined") {
-      return getTabFromPath(window.location.pathname).tab;
-    }
-    return "dashboard";
-  });
-  const [selectedBizId, setSelectedBizId] = useState<string | null>(() => {
-    if (typeof window !== "undefined") {
-      return getTabFromPath(window.location.pathname).bizId;
-    }
-    return null;
-  });
+  // Estado inicial a partir do URL (igual no servidor e no browser → sem saltos)
+  const [activeTab, setActiveTabState] = useState<ActiveTab>(() => getTabFromPath(pathname || "/").tab);
+  const [selectedBizId, setSelectedBizId] = useState<string | null>(() => getTabFromPath(pathname || "/").bizId);
+
+  const previewTab = useCallback((tab: ActiveTab, bizId?: string) => {
+    setActiveTabState(tab);
+    setSelectedBizId(tab === "business" ? bizId ?? null : null);
+  }, []);
 
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
@@ -286,6 +291,8 @@ export function CRMShell({
   const [eventToEdit, setEventToEdit] = useState<Event | null>(null);
   const [modalDefaultBizId, setModalDefaultBizId] = useState<string | undefined>();
   const [modalDefaultDate, setModalDefaultDate] = useState<string | undefined>();
+  const [modalDefaultTime, setModalDefaultTime] = useState<string | undefined>();
+  const [modalDefaultDueDate, setModalDefaultDueDate] = useState<string | undefined>();
 
   useEffect(() => {
     if (!pathname) return;
@@ -369,6 +376,12 @@ export function CRMShell({
           return [...pending, ...data.futureDeals];
         });
       }
+      if (Array.isArray(data.studies)) {
+        setStudies((prev) => {
+          const pending = prev.filter((x) => x.id.startsWith("temp-"));
+          return pending.length === 0 ? data.studies : [...pending, ...data.studies];
+        });
+      }
       if (Array.isArray(data.websites)) {
         setWebsites((prev) => {
           const pending = prev.filter((w) => w.id.startsWith("temp-"));
@@ -448,9 +461,10 @@ export function CRMShell({
     return () => window.removeEventListener("crm:data-changed", handleDataChanged);
   }, [loadData, pathname]);
 
-  const openNewTaskModal = (defaultBizId?: string) => {
+  const openNewTaskModal = (defaultBizId?: string, defaultDueDate?: string) => {
     setTaskToEdit(null);
     setModalDefaultBizId(defaultBizId);
+    setModalDefaultDueDate(defaultDueDate);
     setIsTaskModalOpen(true);
   };
 
@@ -460,9 +474,10 @@ export function CRMShell({
     setIsTaskModalOpen(true);
   };
 
-  const openNewEventModal = (date?: string) => {
+  const openNewEventModal = (date?: string, time?: string) => {
     setEventToEdit(null);
     setModalDefaultDate(date);
+    setModalDefaultTime(time);
     setIsEventModalOpen(true);
   };
 
@@ -667,6 +682,46 @@ export function CRMShell({
       await api.updateTask(task.id, { title: clean });
     } catch (e) {
       console.error("Erro ao renomear tarefa:", e);
+      await loadData();
+    }
+  };
+
+  // ── A Estudar ──────────────────────────────────────────────
+  const saveStudy = async (data: Partial<StudyItem> & { title?: string }) => {
+    if (data.id) {
+      const id = data.id;
+      setStudies((prev) => prev.map((x) => (x.id === id ? { ...x, ...data } : x)));
+      if (id.startsWith("temp-")) return;
+      try {
+        const updated = await api.updateStudy(id, data);
+        setStudies((prev) => prev.map((x) => (x.id === id ? updated : x)));
+      } catch (e) {
+        console.error("Erro ao atualizar estudo:", e);
+        await loadData();
+      }
+      return;
+    }
+    const title = (data.title || "").trim();
+    if (!title) return;
+    const tempId = `temp-study-${Date.now()}`;
+    const now = new Date().toISOString();
+    setStudies((prev) => [{ id: tempId, title, notes: data.notes ?? null, url: data.url ?? null, topic: data.topic ?? null, status: "TODO", created_at: now, updated_at: now }, ...prev]);
+    try {
+      const created = await api.createStudy({ ...data, title });
+      setStudies((prev) => prev.map((x) => (x.id === tempId ? created : x)));
+    } catch (e) {
+      console.error("Erro ao criar estudo:", e);
+      setStudies((prev) => prev.filter((x) => x.id !== tempId));
+    }
+  };
+
+  const deleteStudy = async (id: string) => {
+    setStudies((prev) => prev.filter((x) => x.id !== id));
+    if (id.startsWith("temp-")) return;
+    try {
+      await api.deleteStudy(id);
+    } catch (e) {
+      console.error("Erro ao eliminar estudo:", e);
       await loadData();
     }
   };
@@ -1136,6 +1191,9 @@ export function CRMShell({
         isDatabaseLive,
         tasks: topLevelTasks,
         allTasks: tasks,
+        studies,
+        saveStudy,
+        deleteStudy,
         getSubtasks,
         addSubtask,
         renameTask,
@@ -1148,6 +1206,7 @@ export function CRMShell({
         isLoading,
         activeTab,
         setActiveTab,
+        previewTab,
         selectedBizId,
         openBusiness,
         currentDateStr,
@@ -1180,10 +1239,6 @@ export function CRMShell({
       }}
     >
       <div className="aero-bg glass-ui relative flex flex-col min-h-screen text-[#0f172a] dark:text-[#f8fafc] transition-colors duration-200">
-        {/* bolhas de luz decorativas (Liquid Glass / Aero) */}
-        <span aria-hidden className="glass-bubble hidden sm:block w-40 h-40 top-[18%] left-[6%]" />
-        <span aria-hidden className="glass-bubble hidden md:block w-24 h-24 top-[58%] right-[4%] [animation-delay:-6s]" />
-        <span aria-hidden className="glass-bubble w-16 h-16 bottom-[10%] left-[42%] [animation-delay:-11s]" />
         <Sidebar
           businesses={businesses}
           isDatabaseLive={isDatabaseLive}
@@ -1192,7 +1247,7 @@ export function CRMShell({
           onOpenNewTaskModal={() => openNewTaskModal()}
           onOpenCommandBar={() => setIsCommandBarOpen(true)}
         />
-        <div className="flex-1 flex flex-col min-w-0 mx-2 sm:mx-4 lg:ml-24 lg:mr-4 mt-3 mb-20 lg:mb-4 rounded-[30px] overflow-clip crm-content transition-colors duration-200">
+        <div className="flex-1 flex flex-col min-w-0 mx-2 sm:mx-4 lg:ml-24 lg:mr-4 mt-3 mb-20 lg:mb-4 rounded-2xl overflow-clip crm-content transition-colors duration-200">
           {children}
         </div>
         <MobileTabBar />
@@ -1205,6 +1260,7 @@ export function CRMShell({
           businesses={businesses}
           initialTask={taskToEdit}
           defaultBusinessId={modalDefaultBizId}
+          defaultDueDate={modalDefaultDueDate}
         />
         <EventModal
           isOpen={isEventModalOpen}
@@ -1217,6 +1273,7 @@ export function CRMShell({
           businesses={businesses}
           initialEvent={eventToEdit}
           defaultDate={modalDefaultDate}
+          defaultTime={modalDefaultTime}
         />
         <CommandBar
           isOpen={isCommandBarOpen}

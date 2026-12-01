@@ -97,6 +97,10 @@ async function main() {
       await tx.goal.createMany({ data: data.goals });
       await tx.deal.createMany({ data: data.deals });
       await tx.website.createMany({ data: data.websites });
+      if (Array.isArray(data.study_items)) {
+        await tx.studyItem.deleteMany();
+        await tx.studyItem.createMany({ data: data.study_items });
+      }
     },
     { maxWait: 30_000, timeout: 180_000 }
   );

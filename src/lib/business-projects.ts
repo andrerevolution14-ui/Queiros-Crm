@@ -13,7 +13,7 @@ export const INITIAL_OPEN_PROJECTS: OpenProject[] = [];
 
 export const BUSINESS_EXTERNAL_CRM_LINKS: Record<string, { label: string; url: string; badge: string }> = {
   "biz-wholetailing": {
-    label: "Abrir CRM Mediação & JV",
+    label: "Abrir CRM Mediação",
     url: "https://crm-wholetaling.vercel.app/",
     badge: "CRM Especializado",
   },

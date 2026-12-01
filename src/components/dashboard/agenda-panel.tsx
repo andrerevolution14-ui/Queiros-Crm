@@ -156,7 +156,7 @@ export function AgendaPanel({ events, onAddEvent, onEditEvent }: AgendaPanelProp
   return (
     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.05),0_1px_3px_rgba(15,23,42,0.02)] overflow-hidden flex flex-col relative">
       {/* Straight jewel gradient header line */}
-      <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-teal-500 to-emerald-500 absolute top-0 left-0" />
+      <div className="h-1.5 w-full bg-[#16365e] absolute top-0 left-0" />
 
       {/* Header */}
       <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 pt-5">

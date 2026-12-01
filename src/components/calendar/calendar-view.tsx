@@ -19,6 +19,7 @@ import {
   isToday,
   isAfter,
   startOfDay,
+  addDays,
 } from "date-fns";
 import { pt } from "date-fns/locale";
 import {
@@ -30,17 +31,20 @@ import {
   ListFilter,
   Calendar as CalendarIcon,
   Repeat,
+  CalendarClock,
 } from "lucide-react";
+import { DayView } from "./day-view";
 import { cn } from "@/lib/utils";
 
 interface CalendarViewProps {
   tasks: Task[];
   events: Event[];
   businesses: Business[];
-  onAddEventOnDate: (dateStr: string) => void;
+  onAddEventOnDate: (dateStr: string, time?: string) => void;
   onAddTaskOnDate?: (dateStr: string) => void;
   onEditEvent?: (event: Event) => void;
   onEditTask?: (task: Task) => void;
+  onToggleTask?: (task: Task) => void;
 }
 
 export function CalendarView({
@@ -48,11 +52,20 @@ export function CalendarView({
   events,
   businesses,
   onAddEventOnDate,
+  onAddTaskOnDate,
   onEditEvent,
   onEditTask,
+  onToggleTask,
 }: CalendarViewProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [viewMode, setViewMode] = useState<"MONTH" | "WEEK" | "LIST">("MONTH");
+  const [viewMode, setViewMode] = useState<"MONTH" | "WEEK" | "DAY" | "LIST">("MONTH");
+
+  /** Abre o dia completo (vista horária, tipo Google Calendar). */
+  const openDay = (d: Date) => {
+    setSelectedDay(d);
+    setCurrentDate(d);
+    setViewMode("DAY");
+  };
   const [selectedDay, setSelectedDay] = useState<Date>(new Date());
 
   const handlePrev = () => {
@@ -119,7 +132,7 @@ export function CalendarView({
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col lg:flex-row min-h-[640px] text-slate-900 relative w-full max-w-full">
       {/* Executive Multi-color Accent Bar */}
-      <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-blue-600 via-amber-500 via-purple-600 to-indigo-600 absolute top-0 left-0 z-10" />
+      <div className="h-1.5 w-full bg-[#16365e] absolute top-0 left-0 z-10" />
 
       {/* Coluna Principal: Grelha do Calendário ou Lista Mobile */}
       <div className="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200 pt-1 min-w-0">
@@ -167,6 +180,17 @@ export function CalendarView({
                 Semana
               </button>
               <button
+                onClick={() => openDay(selectedDay)}
+                className={cn(
+                  "px-2.5 sm:px-3 py-1.5 rounded-lg transition-all",
+                  viewMode === "DAY"
+                    ? "bg-slate-900 text-white shadow-2xs"
+                    : "text-slate-600 hover:text-slate-900"
+                )}
+              >
+                Dia
+              </button>
+              <button
                 onClick={() => setViewMode("LIST")}
                 className={cn(
                   "px-2.5 sm:px-3 py-1.5 rounded-lg transition-all flex items-center gap-1",
@@ -181,7 +205,7 @@ export function CalendarView({
             </div>
 
             {/* Prev/Next buttons */}
-            {viewMode !== "LIST" && (
+            {(viewMode === "MONTH" || viewMode === "WEEK") && (
               <div className="flex items-center gap-1">
                 <button
                   onClick={handlePrev}
@@ -200,8 +224,24 @@ export function CalendarView({
           </div>
         </div>
 
-        {/* ─── MODO LISTA / AGENDA CONTÍNUA (Perfeito para Mobile) ─── */}
-        {viewMode === "LIST" ? (
+        {/* ─── VISTA DE DIA (grelha horária) ─── */}
+        {viewMode === "DAY" ? (
+          <DayView
+            day={selectedDay}
+            events={events}
+            tasks={tasks}
+            businesses={businesses}
+            onPrev={() => openDay(addDays(selectedDay, -1))}
+            onNext={() => openDay(addDays(selectedDay, 1))}
+            onToday={() => openDay(new Date())}
+            onAddEventAt={onAddEventOnDate}
+            onAddTaskOnDate={onAddTaskOnDate}
+            onEditEvent={onEditEvent}
+            onEditTask={onEditTask}
+            onToggleTask={onToggleTask}
+          />
+        ) : /* ─── MODO LISTA / AGENDA CONTÍNUA (Perfeito para Mobile) ─── */
+        viewMode === "LIST" ? (
           <div className="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <span className="text-xs font-black uppercase tracking-wider text-slate-500">
@@ -356,6 +396,8 @@ export function CalendarView({
                   <div
                     key={idx}
                     onClick={() => setSelectedDay(day)}
+                    onDoubleClick={() => openDay(day)}
+                    title="Clica para ver · duplo clique para abrir o dia"
                     className={cn(
                       "p-1.5 sm:p-2.5 min-h-[58px] sm:min-h-[95px] cursor-pointer transition-colors relative flex flex-col justify-between group select-none min-w-0 overflow-hidden",
                       isSelected
@@ -367,8 +409,13 @@ export function CalendarView({
                     {/* Day number */}
                     <div className="flex items-center justify-between">
                       <span
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          openDay(day);
+                        }}
+                        title="Abrir o dia"
                         className={cn(
-                          "text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full transition-colors",
+                          "text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full transition-colors hover:ring-2 hover:ring-teal-600/40",
                           isDayToday
                             ? "bg-slate-900 text-white shadow-xs font-black"
                             : isSelected
@@ -476,7 +523,7 @@ export function CalendarView({
       </div>
 
       {/* Coluna Direita (ou inferior em Mobile): Detalhe do Dia Selecionado */}
-      <div className="w-full lg:w-96 p-4 sm:p-6 flex flex-col bg-slate-50/60 pt-3 min-w-0">
+      <div className={cn("w-full lg:w-96 p-4 sm:p-6 flex flex-col bg-slate-50/60 pt-3 min-w-0", viewMode === "DAY" && "hidden")}>
         <div className="pb-4 flex items-center justify-between border-b border-slate-200">
           <div>
             <h3 className="text-sm sm:text-base font-black text-slate-900 capitalize">
@@ -487,13 +534,23 @@ export function CalendarView({
             </p>
           </div>
 
-          <button
-            onClick={() => onAddEventOnDate(format(selectedDay, "yyyy-MM-dd"))}
-            className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition-all shadow-xs cursor-pointer touch-manipulation"
-            title="Agendar neste dia"
-          >
-            <Plus className="w-4 h-4 stroke-[3] text-emerald-400" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => openDay(selectedDay)}
+              className="h-9 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer touch-manipulation"
+              title="Abrir o dia hora a hora"
+            >
+              <CalendarClock className="w-4 h-4" />
+              Abrir dia
+            </button>
+            <button
+              onClick={() => onAddEventOnDate(format(selectedDay, "yyyy-MM-dd"))}
+              className="h-9 w-9 rounded-xl bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center shadow-xs cursor-pointer touch-manipulation"
+              title="Agendar neste dia"
+            >
+              <Plus className="w-4 h-4 stroke-[3]" />
+            </button>
+          </div>
         </div>
 
         {/* Selected Day Agenda Items */}

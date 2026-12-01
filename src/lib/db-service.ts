@@ -1,7 +1,7 @@
 import { prisma, withRetry } from "./prisma";
 import { ensureSchema } from "./schema-guard";
-import { PRECONFIGURED_BUSINESSES } from "./constants";
-import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, TaskStatus, Priority } from "./types";
+import { PRECONFIGURED_BUSINESSES, HIDDEN_BUSINESS_IDS, displayColor } from "./constants";
+import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, TaskStatus, Priority, StudyItem } from "./types";
 import { sortTasksByPriorityAndDueDate } from "./task-utils";
 import { stripHtml } from "./note-utils";
 import { generateRecurrenceDates } from "./event-utils";
@@ -18,7 +18,7 @@ function mapTask(t: any): Task {
     business_id: t.business_id ?? null,
     parent_id: t.parent_id ?? null,
     business: t.business
-      ? { id: t.business.id, name: t.business.name, color_code: t.business.color_code, description: t.business.description }
+      ? { id: t.business.id, name: t.business.name, color_code: displayColor(t.business.id, t.business.color_code), description: t.business.description }
       : null,
     created_at: t.created_at.toISOString(),
     updated_at: t.updated_at.toISOString(),
@@ -37,7 +37,7 @@ function mapEvent(e: any): Event {
     recurrence_id: e.recurrence_id ?? null,
     business_id: e.business_id ?? null,
     business: e.business
-      ? { id: e.business.id, name: e.business.name, color_code: e.business.color_code }
+      ? { id: e.business.id, name: e.business.name, color_code: displayColor(e.business.id, e.business.color_code) }
       : null,
     created_at: e.created_at.toISOString(),
   };
@@ -50,7 +50,7 @@ function mapNote(n: any): Note {
     content: n.content,
     business_id: n.business_id ?? null,
     business: n.business
-      ? { id: n.business.id, name: n.business.name, color_code: n.business.color_code }
+      ? { id: n.business.id, name: n.business.name, color_code: displayColor(n.business.id, n.business.color_code) }
       : null,
     searchable_index: n.searchable_index,
     created_at: n.created_at.toISOString(),
@@ -73,7 +73,7 @@ function mapGoal(g: any): Goal {
     unit: g.unit ?? null,
     business_id: g.business_id ?? null,
     business: g.business
-      ? { id: g.business.id, name: g.business.name, color_code: g.business.color_code }
+      ? { id: g.business.id, name: g.business.name, color_code: displayColor(g.business.id, g.business.color_code) }
       : null,
     created_at: g.created_at.toISOString(),
     updated_at: g.updated_at.toISOString(),
@@ -91,7 +91,7 @@ function mapDeal(d: any): Deal {
     status: d.status,
     business_id: d.business_id ?? null,
     business: d.business
-      ? { id: d.business.id, name: d.business.name, color_code: d.business.color_code }
+      ? { id: d.business.id, name: d.business.name, color_code: displayColor(d.business.id, d.business.color_code) }
       : null,
     created_at: d.created_at.toISOString(),
     updated_at: d.updated_at.toISOString(),
@@ -109,7 +109,7 @@ function mapFutureDeal(d: any): FutureDeal {
     status: d.status,
     business_id: d.business_id ?? null,
     business: d.business
-      ? { id: d.business.id, name: d.business.name, color_code: d.business.color_code }
+      ? { id: d.business.id, name: d.business.name, color_code: displayColor(d.business.id, d.business.color_code) }
       : null,
     created_at: d.created_at.toISOString(),
     updated_at: d.updated_at.toISOString(),
@@ -127,7 +127,7 @@ function mapWebsite(w: any): Website {
     order: typeof w.order === "number" ? w.order : 0,
     business_id: w.business_id ?? null,
     business: w.business
-      ? { id: w.business.id, name: w.business.name, color_code: w.business.color_code }
+      ? { id: w.business.id, name: w.business.name, color_code: displayColor(w.business.id, w.business.color_code) }
       : null,
     created_at: w.created_at.toISOString(),
     updated_at: w.updated_at.toISOString(),
@@ -194,11 +194,11 @@ export async function getBusinesses(): Promise<Business[]> {
     }
 
     if (rows.length > 0) {
-      return rows.map((b) => ({
+      return rows.filter((b) => !HIDDEN_BUSINESS_IDS.includes(b.id)).map((b) => ({
         id: b.id,
         name: b.name,
         description: b.description,
-        color_code: b.color_code,
+        color_code: displayColor(b.id, b.color_code),
         created_at: b.created_at.toISOString(),
         _count: b._count,
       }));
@@ -207,7 +207,7 @@ export async function getBusinesses(): Promise<Business[]> {
     console.error("getBusinesses error:", e);
   }
   return PRECONFIGURED_BUSINESSES.map((b) => ({
-    id: b.id, name: b.name, description: b.description, color_code: b.color_code,
+    id: b.id, name: b.name, description: b.description, color_code: displayColor(b.id, b.color_code),
   }));
 }
 
@@ -216,7 +216,14 @@ export async function getTasks(options?: {
   business_id?: string;
   status?: TaskStatus;
 }): Promise<Task[]> {
-  const where: { business_id?: string; status?: TaskStatus } = {};
+  const where: {
+    business_id?: string;
+    status?: TaskStatus;
+    OR?: ({ business_id: null } | { business_id: { notIn: string[] } })[];
+  } = {
+    // tarefas de negócios retirados ficam guardadas, mas não aparecem
+    OR: [{ business_id: null }, { business_id: { notIn: HIDDEN_BUSINESS_IDS } }],
+  };
   if (options?.business_id) where.business_id = options.business_id;
   if (options?.status) where.status = options.status;
 
@@ -1019,3 +1026,69 @@ export async function deleteWebsite(id: string): Promise<boolean> {
   }
 }
 
+
+// ─── A ESTUDAR ────────────────────────────────────────────────
+function mapStudy(s: {
+  id: string; title: string; notes: string | null; url: string | null; topic: string | null;
+  status: string; created_at: Date; updated_at: Date;
+}): StudyItem {
+  return {
+    id: s.id,
+    title: s.title,
+    notes: s.notes ?? null,
+    url: s.url ?? null,
+    topic: s.topic ?? null,
+    status: s.status,
+    created_at: s.created_at.toISOString(),
+    updated_at: s.updated_at.toISOString(),
+  };
+}
+
+const STUDY_STATUSES = ["TODO", "STUDYING", "DONE"];
+
+function cleanStudyInput(data: Record<string, unknown>) {
+  const out: Record<string, unknown> = {};
+  if (typeof data.title === "string") out.title = data.title.trim();
+  for (const k of ["notes", "url", "topic"] as const) {
+    if (data[k] !== undefined) out[k] = typeof data[k] === "string" && (data[k] as string).trim() ? (data[k] as string).trim() : null;
+  }
+  if (typeof data.status === "string" && STUDY_STATUSES.includes(data.status)) out.status = data.status;
+  return out;
+}
+
+export async function getStudyItems(): Promise<StudyItem[]> {
+  await withRetry(() => ensureSchema(prisma));
+  const rows = await withRetry(() => prisma.studyItem.findMany({ orderBy: { created_at: "desc" } }));
+  return rows.map(mapStudy);
+}
+
+export async function createStudyItem(data: Record<string, unknown>): Promise<StudyItem> {
+  await withRetry(() => ensureSchema(prisma));
+  const clean = cleanStudyInput(data);
+  if (!clean.title) throw new Error("O título é obrigatório.");
+  const created = await withRetry(() =>
+    prisma.studyItem.create({ data: clean as { title: string } })
+  );
+  return mapStudy(created);
+}
+
+export async function updateStudyItem(id: string, data: Record<string, unknown>): Promise<StudyItem | null> {
+  try {
+    await withRetry(() => ensureSchema(prisma));
+    const clean = cleanStudyInput(data);
+    if (clean.title === "") delete clean.title;
+    const updated = await withRetry(() => prisma.studyItem.update({ where: { id }, data: clean }));
+    return mapStudy(updated);
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteStudyItem(id: string): Promise<boolean> {
+  try {
+    await withRetry(() => prisma.studyItem.delete({ where: { id } }));
+    return true;
+  } catch {
+    return false;
+  }
+}

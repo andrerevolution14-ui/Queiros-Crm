@@ -8,6 +8,7 @@ import {
   getDeals,
   getFutureDeals,
   getWebsites,
+  getStudyItems,
   checkDatabaseConnection,
 } from "@/lib/db-service";
 
@@ -22,14 +23,18 @@ const NO_CACHE_HEADERS = {
 
 export async function GET() {
   try {
-    const businesses = await getBusinesses().catch(() => []);
-    const tasks = await getTasks().catch(() => []);
-    const events = await getEvents().catch(() => []);
-    const notes = await getNotes().catch(() => []);
-    const goals = await getGoals().catch(() => []);
-    const deals = await getDeals().catch(() => []);
-    const futureDeals = await getFutureDeals().catch(() => []);
-    const websites = await getWebsites().catch(() => []);
+    // tudo em paralelo (mais rápido do que um pedido de cada vez)
+    const [businesses, tasks, events, notes, goals, deals, futureDeals, websites, studies] = await Promise.all([
+      getBusinesses().catch(() => []),
+      getTasks().catch(() => []),
+      getEvents().catch(() => []),
+      getNotes().catch(() => []),
+      getGoals().catch(() => []),
+      getDeals().catch(() => []),
+      getFutureDeals().catch(() => []),
+      getWebsites().catch(() => []),
+      getStudyItems().catch(() => []),
+    ]);
 
     return NextResponse.json(
       {
@@ -43,6 +48,7 @@ export async function GET() {
         deals: Array.isArray(deals) ? deals : [],
         futureDeals: Array.isArray(futureDeals) ? futureDeals : [],
         websites: Array.isArray(websites) ? websites : [],
+        studies: Array.isArray(studies) ? studies : [],
         timestamp: Date.now(),
       },
       { headers: NO_CACHE_HEADERS }

@@ -11,6 +11,19 @@ const STATEMENTS = [
   // Subtarefas / passos (tarefa-mãe). NULL = tarefa principal → todas as tarefas atuais ficam iguais.
   `ALTER TABLE "tasks" ADD COLUMN IF NOT EXISTS "parent_id" TEXT`,
   `CREATE INDEX IF NOT EXISTS "tasks_parent_id_idx" ON "tasks"("parent_id")`,
+  // "A Estudar" — tabela nova e independente.
+  `CREATE TABLE IF NOT EXISTS "study_items" (
+    "id" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "notes" TEXT,
+    "url" TEXT,
+    "topic" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'TODO',
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "study_items_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "study_items_status_idx" ON "study_items"("status")`,
 ];
 
 const guards = new WeakMap<object, Promise<void>>();

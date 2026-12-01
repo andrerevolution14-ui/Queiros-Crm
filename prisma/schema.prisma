@@ -201,6 +201,22 @@ model Document {
   @@map("documents")
 }
 
+// "A Estudar": coisas para estudar quando houver tempo (não são tarefas).
+// Tabela nova e independente — criada automaticamente por src/lib/schema-guard.ts.
+model StudyItem {
+  id         String   @id @default(cuid())
+  title      String
+  notes      String?  @db.Text
+  url        String?
+  topic      String?
+  status     String   @default("TODO") // "TODO" | "STUDYING" | "DONE"
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([status])
+  @@map("study_items")
+}
+
 // Autenticação: utilizadores e sessões (uma por dispositivo/browser).
 model User {
   id            String    @id @default(cuid())

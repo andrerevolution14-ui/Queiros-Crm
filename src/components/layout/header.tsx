@@ -37,7 +37,7 @@ export function Header({
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="p-1.5 sm:p-2 rounded-lg lg:hidden text-slate-500 hover:bg-[#f1f5f9] hover:text-[#0a84ff] transition-colors cursor-pointer touch-manipulation"
+            className="p-1.5 sm:p-2 rounded-lg lg:hidden text-slate-500 hover:bg-[#f1f5f9] hover:text-[#1f4e8c] transition-colors cursor-pointer touch-manipulation"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -66,7 +66,7 @@ export function Header({
         <button
           type="button"
           onClick={onOpenSearch}
-          className="hidden md:flex items-center gap-2.5 h-9 px-3.5 rounded-full glass-btn text-slate-500 text-xs font-medium transition-all w-72 lg:w-96 shadow-xs group cursor-pointer touch-manipulation"
+          className="hidden md:flex items-center gap-2.5 h-9 px-3.5 rounded-xl glass-btn text-slate-500 text-xs font-medium transition-all w-72 lg:w-96 shadow-xs group cursor-pointer touch-manipulation"
         >
           <Search className="w-4 h-4 text-slate-400 group-hover:text-slate-600 transition-colors" />
           <span className="flex-1 text-left text-slate-500 group-hover:text-slate-900 transition-colors">
@@ -82,7 +82,7 @@ export function Header({
       <div className="flex items-center gap-1.5 sm:gap-2.5">
         <span
           suppressHydrationWarning
-          className="text-xs font-bold hidden 2xl:inline-flex items-center gap-1.5 px-3 h-9 rounded-full glass-btn text-slate-700 whitespace-nowrap"
+          className="text-xs font-bold hidden 2xl:inline-flex items-center gap-1.5 px-3 h-9 rounded-xl glass-btn text-slate-700 whitespace-nowrap"
         >
           <Calendar className="w-3.5 h-3.5 text-teal-600 shrink-0" />
           <span suppressHydrationWarning>{currentDateStr}</span>
@@ -95,7 +95,7 @@ export function Header({
           title={privacyMode ? "Modo de Privacidade Ativo (valores ocultados). Clica para mostrar." : "Ativar Modo de Privacidade (ocultar lucros e valores em ecrã partilhado)."}
           aria-label={privacyMode ? "Mostrar valores monetários" : "Ocultar valores monetários"}
           className={cn(
-            "h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-full border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer touch-manipulation active:scale-95",
+            "h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer touch-manipulation active:scale-95",
             privacyMode
               ? "bg-amber-500 hover:bg-amber-600 text-white border-amber-600 shadow-amber-500/20"
               : "glass-btn text-slate-700 hover:text-slate-900"
@@ -120,7 +120,7 @@ export function Header({
           onClick={toggleTheme}
           title={theme === "dark" ? "Mudar para modo claro" : "Mudar para modo noite"}
           aria-label={theme === "dark" ? "Mudar para modo claro" : "Mudar para modo noite"}
-          className="h-8.5 sm:h-9 px-2.5 sm:px-3 glass-btn rounded-full text-slate-700 hover:text-slate-900 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all shadow-xs cursor-pointer touch-manipulation active:scale-95"
+          className="h-8.5 sm:h-9 px-2.5 sm:px-3 glass-btn rounded-xl text-slate-700 hover:text-slate-900 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all shadow-xs cursor-pointer touch-manipulation active:scale-95"
         >
           {theme === "dark" ? (
             <>
@@ -140,7 +140,7 @@ export function Header({
             <button
               type="button"
               onClick={onNewNoteClick}
-              className="h-8.5 sm:h-9 px-2.5 sm:px-3 glass-btn rounded-full text-slate-700 hover:text-slate-900 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer touch-manipulation active:opacity-80"
+              className="hidden sm:flex h-9 px-3 glass-btn rounded-xl text-slate-700 hover:text-slate-900 text-xs font-semibold whitespace-nowrap items-center gap-1.5 transition-colors shadow-xs cursor-pointer touch-manipulation active:opacity-80"
             >
               <FileEdit className="w-3.5 h-3.5 text-slate-500" />
               <span className="hidden sm:inline">Nota</span>
@@ -151,7 +151,7 @@ export function Header({
             <button
               type="button"
               onClick={onNewEventClick}
-              className="h-8.5 sm:h-9 px-2.5 sm:px-3 glass-btn rounded-full text-slate-700 hover:text-slate-900 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer touch-manipulation active:opacity-80"
+              className="hidden sm:flex h-9 px-3 glass-btn rounded-xl text-slate-700 hover:text-slate-900 text-xs font-semibold whitespace-nowrap items-center gap-1.5 transition-colors shadow-xs cursor-pointer touch-manipulation active:opacity-80"
             >
               <CalendarPlus className="w-3.5 h-3.5 text-slate-500" />
               <span className="hidden sm:inline">Evento</span>
@@ -162,7 +162,7 @@ export function Header({
             <button
               type="button"
               onClick={onNewTaskClick}
-              className="glass-btn-primary h-8.5 sm:h-9 px-3.5 sm:px-4 rounded-full text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer touch-manipulation"
+              className="glass-btn-primary h-8.5 sm:h-9 px-3.5 sm:px-4 rounded-xl text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer touch-manipulation"
             >
               <Plus className="w-4 h-4 text-white stroke-[3]" />
               <span className="hidden sm:inline">Nova Tarefa</span>

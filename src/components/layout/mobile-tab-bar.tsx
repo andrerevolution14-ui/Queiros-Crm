@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCRM, ActiveTab } from "./crm-shell";
-import { LayoutDashboard, CheckSquare, Calendar, FileText, Target, TrendingUp, Globe, Sparkles, FolderLock } from "lucide-react";
+import { LayoutDashboard, CheckSquare, Calendar, FileText, GraduationCap, Target, TrendingUp, Globe, Sparkles, FolderLock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -22,12 +22,13 @@ const navItems: NavItem[] = [
   { tab: "finances", href: "/finances", label: "Lucro", icon: TrendingUp },
   { tab: "vindouros", href: "/vindouros", label: "Vindouros", icon: Sparkles },
   { tab: "notes", href: "/notes", label: "Notas", icon: FileText },
+  { tab: "estudar", href: "/estudar", label: "Estudar", icon: GraduationCap },
   { tab: "documents", href: "/documents", label: "Docs", icon: FolderLock },
 ];
 
 export function MobileTabBar() {
   const pathname = usePathname();
-  const { activeTab, setActiveTab } = useCRM();
+  const { activeTab, previewTab } = useCRM();
 
   return (
     <nav
@@ -49,7 +50,7 @@ export function MobileTabBar() {
           <Link
             key={item.tab}
             href={item.href}
-            onClick={() => setActiveTab(item.tab)}
+            onClick={() => previewTab(item.tab)}
             className={cn(
               "flex flex-col items-center justify-center flex-1 h-full gap-0.5 transition-all duration-100 active:scale-90 select-none touch-manipulation cursor-pointer",
               isActive ? "text-teal-700 font-bold" : "text-slate-500 hover:text-slate-800"

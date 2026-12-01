@@ -28,6 +28,8 @@ interface EventModalProps {
   businesses: Business[];
   initialEvent?: any | null;
   defaultDate?: string;
+  /** Hora inicial sugerida (ex: clicar às 14:30 na vista de dia) */
+  defaultTime?: string;
 }
 
 export function EventModal({
@@ -38,6 +40,7 @@ export function EventModal({
   businesses,
   initialEvent,
   defaultDate,
+  defaultTime,
 }: EventModalProps) {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
@@ -91,8 +94,8 @@ export function EventModal({
       } else {
         setTitle("");
         setDate(defaultDate || format(new Date(), "yyyy-MM-dd"));
-        setStartTime("10:00");
-        setEndTime("11:00");
+        setStartTime(defaultTime || "10:00");
+        setEndTime(defaultTime ? getAutoEndTime(defaultTime) : "11:00");
         setType("MEETING");
         setBusinessId("NONE");
         setRecurrence("NONE");
@@ -106,7 +109,7 @@ export function EventModal({
 
     prevOpenRef.current = true;
     prevInitialEventIdRef.current = initialEvent?.id;
-  }, [isOpen, initialEvent, defaultDate]);
+  }, [isOpen, initialEvent, defaultDate, defaultTime]);
 
   const handleStartTimeChange = (newVal: string) => {
     setStartTime(newVal);
@@ -197,7 +200,7 @@ export function EventModal({
   };
 
   const inputCls =
-    "w-full h-10 px-3.5 rounded-lg text-xs sm:text-sm font-medium focus:outline-none focus:border-[#0a84ff] focus:bg-white transition-colors bg-[#f8fafc] border border-[#cbd5e1] text-slate-900 placeholder:text-slate-400";
+    "w-full h-10 px-3.5 rounded-lg text-xs sm:text-sm font-medium focus:outline-none focus:border-[#1f4e8c] focus:bg-white transition-colors bg-[#f8fafc] border border-[#cbd5e1] text-slate-900 placeholder:text-slate-400";
 
   // Dia da semana por extenso para contextualizar a recorrência semanal
   let weekdayLabel = "";
@@ -221,7 +224,7 @@ export function EventModal({
     >
       <div className="w-full max-w-lg rounded-xl p-5 sm:p-6 bg-white border border-[#e2e8f0] shadow-2xl relative text-slate-900 max-h-[92vh] overflow-y-auto my-auto">
         {/* Straight accent header line */}
-        <div className="h-1.5 w-full bg-[#0a84ff] absolute top-0 left-0" />
+        <div className="h-1.5 w-full bg-[#1f4e8c] absolute top-0 left-0" />
 
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-[#e2e8f0] pt-1">
@@ -251,8 +254,8 @@ export function EventModal({
         </div>
 
         {errorMessage && (
-          <div className="mt-4 p-3 rounded-lg text-xs font-semibold flex items-center gap-2 bg-[#eff8ff] border border-[#bae6fd] text-[#0a84ff]">
-            <AlertCircle className="w-4 h-4 shrink-0 text-[#0a84ff]" />
+          <div className="mt-4 p-3 rounded-lg text-xs font-semibold flex items-center gap-2 bg-[#f1f5fa] border border-[#c6d4e6] text-[#1f4e8c]">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#1f4e8c]" />
             {errorMessage}
           </div>
         )}
@@ -298,7 +301,7 @@ export function EventModal({
             {/* Title */}
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
-                Título <span className="text-[#0a84ff]">*</span>
+                Título <span className="text-[#1f4e8c]">*</span>
               </label>
               <input
                 type="text"
@@ -314,7 +317,7 @@ export function EventModal({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
-                  Data <span className="text-[#0a84ff]">*</span>
+                  Data <span className="text-[#1f4e8c]">*</span>
                 </label>
                 <input
                   type="date"
@@ -500,7 +503,7 @@ export function EventModal({
                       name="updateSeriesOption"
                       checked={!updateSeries}
                       onChange={() => setUpdateSeries(false)}
-                      className="accent-[#0a84ff]"
+                      className="accent-[#1f4e8c]"
                     />
                     <span>Atualizar <strong>apenas este compromisso</strong></span>
                   </label>
@@ -510,7 +513,7 @@ export function EventModal({
                       name="updateSeriesOption"
                       checked={updateSeries}
                       onChange={() => setUpdateSeries(true)}
-                      className="accent-[#0a84ff]"
+                      className="accent-[#1f4e8c]"
                     />
                     <span>Atualizar <strong>todos os compromissos desta série</strong></span>
                   </label>
@@ -542,7 +545,7 @@ export function EventModal({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="h-10 px-5 rounded-lg text-xs font-extrabold bg-[#0a84ff] hover:bg-[#0a6fd6] text-white shadow-xs disabled:opacity-50 active:opacity-85 transition-all border border-[#0a84ff] cursor-pointer touch-manipulation"
+                  className="h-10 px-5 rounded-lg text-xs font-extrabold bg-[#1f4e8c] hover:bg-[#193f72] text-white shadow-xs disabled:opacity-50 active:opacity-85 transition-all border border-[#1f4e8c] cursor-pointer touch-manipulation"
                 >
                   {isSubmitting
                     ? "A guardar..."

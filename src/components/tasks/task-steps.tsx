@@ -33,7 +33,7 @@ export function StepProgressPill({ task, className }: { task: Task; className?: 
     <div className={cn("mt-2 space-y-1.5", className)}>
       <div className="flex items-center gap-2">
         <GlassProgress value={p.percentage} className="h-1.5 flex-1" />
-        <span className="text-[10.5px] font-extrabold text-sky-700 tabular-nums shrink-0">
+        <span className="text-[10.5px] font-extrabold text-teal-700 tabular-nums shrink-0">
           {p.done}/{p.total}
         </span>
       </div>
@@ -43,7 +43,7 @@ export function StepProgressPill({ task, className }: { task: Task; className?: 
         </p>
       ) : p.nextPath.length > 0 ? (
         <p className="text-[11px] text-slate-600 flex items-center gap-1 min-w-0">
-          <Flag className="w-3 h-3 text-sky-600 shrink-0" />
+          <Flag className="w-3 h-3 text-teal-600 shrink-0" />
           <span className="font-semibold text-slate-500 shrink-0">Próximo:</span>
           <span className="font-bold text-slate-800 truncate">
             {p.nextPath.map((s) => s.title).join(" › ")}
@@ -66,7 +66,7 @@ export function TaskStepsPanel({ task }: { task: Task }) {
     <section className="glass-inset rounded-2xl p-4 space-y-3">
       <header className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="glass-orb w-9 h-9 rounded-xl flex items-center justify-center text-sky-700">
+          <span className="glass-orb w-9 h-9 rounded-xl flex items-center justify-center text-teal-700">
             <ListTree className="w-4.5 h-4.5" />
           </span>
           <div>
@@ -75,13 +75,13 @@ export function TaskStepsPanel({ task }: { task: Task }) {
               {p.total === 0
                 ? "Divide esta tarefa em etapas para saberes sempre onde estás."
                 : allDone
-                ? "Todos os passos feitos 🎉"
+                ? "Todos os passos feitos"
                 : `Etapa ${p.currentStep} de ${p.total}`}
             </p>
           </div>
         </div>
         {p.total > 0 && (
-          <span className="text-lg font-black text-sky-700 tabular-nums">{p.percentage}%</span>
+          <span className="text-lg font-black text-teal-700 tabular-nums">{p.percentage}%</span>
         )}
       </header>
 
@@ -89,7 +89,7 @@ export function TaskStepsPanel({ task }: { task: Task }) {
 
       {!allDone && p.nextPath.length > 0 && (
         <div className="glass-chip rounded-xl px-3 py-2 text-[12px] flex items-center gap-2 min-w-0">
-          <Flag className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+          <Flag className="w-3.5 h-3.5 text-teal-600 shrink-0" />
           <span className="font-semibold text-slate-500 shrink-0">Próximo passo:</span>
           <span className="font-bold text-slate-900 truncate">{p.nextPath.map((s) => s.title).join(" › ")}</span>
         </div>
@@ -105,7 +105,7 @@ function StepList({ parent, depth }: { parent: Task; depth: number }) {
   const steps = getSubtasks(parent.id);
 
   return (
-    <div className={cn("space-y-1.5", depth > 0 && "pl-5 border-l border-sky-200/70 ml-3")}>
+    <div className={cn("space-y-1.5", depth > 0 && "pl-5 border-l border-slate-200 dark:border-slate-700 ml-3")}>
       {steps.map((s, i) => (
         <StepRow key={s.id} step={s} index={i + 1} depth={depth} />
       ))}
@@ -149,14 +149,14 @@ function StepRow({ step, index, depth }: { step: Task; index: number; depth: num
           onClick={() => toggleTask(step)}
           className={cn(
             "w-7 h-7 shrink-0 rounded-full flex items-center justify-center transition-all cursor-pointer",
-            isDone ? "glass-check-on text-white" : "glass-check text-transparent hover:text-sky-400"
+            isDone ? "glass-check-on text-white" : "glass-check text-transparent hover:text-slate-400"
           )}
           title={isDone ? "Marcar como por fazer" : "Marcar como feito"}
         >
           <Check className="w-3.5 h-3.5" strokeWidth={3} />
         </button>
 
-        <span className="text-[10px] font-black text-sky-700/70 tabular-nums w-4 shrink-0 text-center">{index}</span>
+        <span className="text-[10px] font-black text-slate-400 tabular-nums w-4 shrink-0 text-center">{index}</span>
 
         <div className="flex-1 min-w-0">
           {editing ? (
@@ -172,7 +172,7 @@ function StepRow({ step, index, depth }: { step: Task; index: number; depth: num
                   setEditing(false);
                 }
               }}
-              className="w-full bg-white/70 rounded-lg px-2 py-1 text-[13px] font-semibold text-slate-900 outline-none ring-2 ring-sky-300/60"
+              className="w-full bg-white/70 rounded-lg px-2 py-1 text-[13px] font-semibold text-slate-900 outline-none ring-2 ring-teal-600/30"
             />
           ) : (
             <button
@@ -194,7 +194,7 @@ function StepRow({ step, index, depth }: { step: Task; index: number; depth: num
         </div>
 
         {sub && (
-          <span className="glass-chip rounded-full px-2 py-0.5 text-[10px] font-extrabold text-sky-700 tabular-nums shrink-0">
+          <span className="glass-chip rounded-full px-2 py-0.5 text-[10px] font-extrabold text-teal-700 tabular-nums shrink-0">
             {sub.done}/{sub.total}
           </span>
         )}
@@ -204,7 +204,7 @@ function StepRow({ step, index, depth }: { step: Task; index: number; depth: num
             type="button"
             onClick={() => setOpen((o) => !o)}
             className={cn(
-              "h-7 px-1.5 rounded-lg flex items-center gap-1 text-[10.5px] font-bold text-slate-500 hover:text-sky-700 hover:bg-white/60 transition-colors cursor-pointer shrink-0",
+              "h-7 px-1.5 rounded-lg flex items-center gap-1 text-[10.5px] font-bold text-slate-500 hover:text-teal-700 hover:bg-white/60 transition-colors cursor-pointer shrink-0",
               children.length === 0 && "opacity-0 group-hover/step:opacity-100 focus:opacity-100 max-sm:opacity-100"
             )}
             title={children.length > 0 ? "Mostrar sub-passos" : "Dividir em sub-passos"}
@@ -264,8 +264,8 @@ function AddStepInput({
   };
 
   return (
-    <div className="flex items-center gap-2 rounded-xl px-2 py-1 border border-dashed border-sky-300/60 bg-white/30 focus-within:bg-white/60 focus-within:border-sky-400 transition-colors">
-      <Plus className="w-4 h-4 text-sky-600 shrink-0" />
+    <div className="flex items-center gap-2 rounded-xl px-2 py-1 border border-dashed border-slate-300 dark:border-slate-600 bg-transparent focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:border-teal-600 transition-colors">
+      <Plus className="w-4 h-4 text-teal-600 shrink-0" />
       <input
         ref={ref}
         disabled={disabled}

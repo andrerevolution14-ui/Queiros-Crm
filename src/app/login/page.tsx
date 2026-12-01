@@ -46,11 +46,9 @@ function LoginForm() {
 
   return (
     <div className="aero-bg min-h-screen w-full flex items-center justify-center p-4 text-slate-900 dark:text-white">
-      <span aria-hidden className="glass-bubble w-40 h-40 top-[12%] left-[10%]" />
-      <span aria-hidden className="glass-bubble w-24 h-24 bottom-[14%] right-[12%] [animation-delay:-7s]" />
-      <div className="glass-modal relative z-10 w-full max-w-md rounded-[32px] p-6 sm:p-8 space-y-6">
+      <div className="glass-modal relative z-10 w-full max-w-md rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="glass-chip px-5 py-3 rounded-full mb-1">
+          <div className="glass-chip px-5 py-3 rounded-xl mb-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brands/centenario-pe-dark.png" alt="Centenario" className="brand-logo h-8 w-auto dark:hidden" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -64,11 +62,11 @@ function LoginForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="crm-username" className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-200">
+            <label htmlFor="crm-username" className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
               Utilizador
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-sky-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 id="crm-username"
                 type="text"
@@ -84,11 +82,11 @@ function LoginForm() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="crm-password" className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-200">
+            <label htmlFor="crm-password" className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
               Palavra-passe
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-sky-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 id="crm-password"
                 type={showPassword ? "text" : "password"}
@@ -120,7 +118,7 @@ function LoginForm() {
           <button
             type="submit"
             disabled={loading || !username.trim() || !password}
-            className="glass-btn-primary w-full h-12 rounded-full font-bold text-sm text-white disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 cursor-pointer transition-all"
+            className="glass-btn-primary w-full h-12 rounded-xl font-bold text-sm text-white disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 cursor-pointer transition-all"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
             {loading ? "A validar acesso…" : "Entrar no CRM"}

@@ -5,13 +5,15 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCRM, ActiveTab } from "./crm-shell";
 import {
-  LayoutDashboard, CheckSquare, Calendar, FileText,
+  LayoutDashboard, CheckSquare, Calendar, FileText, GraduationCap,
   Sun, Moon, Menu,
   Database, X, Target, TrendingUp, Globe, Sparkles, Clock, FolderLock, LogOut, type LucideIcon,
 } from "lucide-react";
 import { Business } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { CentenarioLogo } from "../brand/centenario-logo";
+import { BusinessMark } from "../brand/business-logo";
+import { getBusinessBrand } from "@/lib/business-brands";
 
 interface SidebarProps {
   businesses: Business[];
@@ -31,6 +33,7 @@ const navItems: { label: string; tab: ActiveTab; href: string; icon: LucideIcon 
   { label: "Lucro & Deals", tab: "finances", href: "/finances", icon: TrendingUp },
   { label: "Lucros Vindouros", tab: "vindouros", href: "/vindouros", icon: Sparkles },
   { label: "Notas & Guiões", tab: "notes", href: "/notes", icon: FileText },
+  { label: "Estudar", tab: "estudar", href: "/estudar", icon: GraduationCap },
   { label: "Documentos", tab: "documents", href: "/documents", icon: FolderLock },
 ];
 
@@ -54,15 +57,15 @@ function LiveDate() {
   const time = now ? now.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "--:--:--";
 
   return (
-    <div className={cn("flex items-center gap-3 h-11 pl-3 pr-4 rounded-full", glass)} suppressHydrationWarning>
-      <span className="w-7 h-7 rounded-full glass-nav-active flex items-center justify-center">
+    <div className={cn("flex items-center gap-3 h-11 pl-3 pr-4 rounded-2xl", glass)} suppressHydrationWarning>
+      <span className="w-7 h-7 rounded-lg glass-nav-active flex items-center justify-center">
         <Clock className="w-3.5 h-3.5 text-white" />
       </span>
       <div className="leading-tight text-right sm:text-left" suppressHydrationWarning>
-        <div className="hidden sm:block text-[11px] font-bold capitalize text-slate-800 dark:text-sky-50" suppressHydrationWarning>
+        <div className="hidden sm:block text-[11px] font-bold capitalize text-slate-800 dark:text-slate-100" suppressHydrationWarning>
           {weekday}, {date}
         </div>
-        <div className="text-[11px] font-mono font-semibold text-sky-600 dark:text-sky-300 tabular-nums" suppressHydrationWarning>
+        <div className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 tabular-nums" suppressHydrationWarning>
           {time}
         </div>
       </div>
@@ -78,7 +81,7 @@ export function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { activeTab, setActiveTab, openBusiness, selectedBizId, theme, toggleTheme, openMobileMenu } = useCRM();
+  const { activeTab, previewTab, selectedBizId, theme, toggleTheme, openMobileMenu } = useCRM();
 
   const handleLogout = async () => {
     try {
@@ -101,14 +104,14 @@ export function Sidebar({
               type="button"
               onClick={openMobileMenu}
               aria-label="Abrir menu"
-              className={cn("lg:hidden w-10 h-10 rounded-full flex items-center justify-center text-sky-800 dark:text-sky-100 cursor-pointer touch-manipulation", glass)}
+              className={cn("lg:hidden w-10 h-10 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200 cursor-pointer touch-manipulation", glass)}
             >
               <Menu className="w-5 h-5" />
             </button>
             <Link
               href="/"
-              onClick={() => setActiveTab("dashboard")}
-              className={cn("hidden sm:flex items-center rounded-full px-4 h-11 overflow-hidden cursor-pointer", glass)}
+              onClick={() => previewTab("dashboard")}
+              className={cn("hidden sm:flex items-center rounded-2xl px-4 h-11 overflow-hidden cursor-pointer", glass)}
               title="Centenario — Private Equity & Real Estate"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -121,7 +124,7 @@ export function Sidebar({
           {/* Pílula central */}
           <nav
             aria-label="Navegação principal"
-            className={cn("hidden lg:flex items-center gap-1 p-1.5 rounded-full", glass)}
+            className={cn("hidden lg:flex items-center gap-1 p-1.5 rounded-2xl", glass)}
           >
             {navItems.map((item) => {
               const isActive = activeTab === item.tab || pathname === item.href;
@@ -130,16 +133,16 @@ export function Sidebar({
                 <Link
                   key={item.tab}
                   href={item.href}
-                  onClick={() => setActiveTab(item.tab)}
+                  onClick={() => previewTab(item.tab)}
                   title={item.label}
                   className={cn(
-                    "flex items-center gap-2 h-9 px-3 rounded-full text-[12.5px] transition-all cursor-pointer touch-manipulation",
+                    "flex items-center gap-2 h-9 px-3 rounded-xl text-[12.5px] transition-all cursor-pointer touch-manipulation",
                     isActive
                       ? "glass-nav-active font-bold"
-                      : "text-slate-600 dark:text-sky-100/80 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10 font-medium"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 font-medium"
                   )}
                 >
-                  <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-white" : "text-sky-600 dark:text-sky-300")} />
+                  <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-white" : "text-slate-500 dark:text-slate-400")} />
                   <span className={cn(isActive ? "inline" : "hidden 2xl:inline")}>
                     {item.label.split(" ")[0]}
                   </span>
@@ -159,7 +162,7 @@ export function Sidebar({
       <aside
         aria-label="Frentes de Negócio"
         className={cn(
-          "hidden lg:flex fixed left-4 top-1/2 -translate-y-1/2 z-40 flex-col items-center gap-2 p-2 rounded-full max-h-[82vh]",
+          "hidden lg:flex fixed left-4 top-1/2 -translate-y-1/2 z-40 flex-col items-center gap-2 p-2 rounded-2xl max-h-[82vh]",
           glass
         )}
       >
@@ -171,21 +174,27 @@ export function Sidebar({
               <Link
                 key={biz.id}
                 href={`/businesses/${biz.id}`}
-                onClick={() => openBusiness(biz.id)}
+                onClick={() => previewTab("business", biz.id)}
                 aria-label={shortName}
                 className="group relative cursor-pointer touch-manipulation"
               >
                 <span
                   className={cn(
-                    "w-10 h-10 rounded-full flex items-center justify-center text-[13px] font-black text-white transition-all group-hover:scale-110",
-                    active ? "ring-2 ring-white shadow-[0_0_18px_rgba(52,170,255,0.6)]" : "opacity-90 group-hover:opacity-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-3px_6px_rgba(0,0,0,0.15)]"
+                    "relative w-10 h-10 rounded-xl flex items-center justify-center text-[13px] font-bold text-white transition-all group-hover:-translate-y-px",
+                    active ? "ring-2 ring-offset-2 ring-offset-white dark:ring-offset-slate-800 ring-slate-400" : "opacity-85 group-hover:opacity-100"
                   )}
                   style={{
-                    background: `radial-gradient(circle at 32% 25%, rgba(255,255,255,0.65), transparent 55%), ${biz.color_code}`,
+                    backgroundColor: biz.color_code,
                     ...(active ? { boxShadow: `0 0 0 2px ${biz.color_code}` } : {}),
                   }}
                 >
-                  {shortName.charAt(0).toUpperCase()}
+                  {getBusinessBrand(biz.id) ? (
+                    <span className="brand-tile absolute inset-0 rounded-xl flex items-center justify-center">
+                      <BusinessMark bizId={biz.id} />
+                    </span>
+                  ) : (
+                    shortName.charAt(0).toUpperCase()
+                  )}
                 </span>
                 <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap rounded-lg bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shadow-lg">
                   {shortName}
@@ -195,13 +204,13 @@ export function Sidebar({
           })}
         </div>
 
-        <div className="w-6 h-px bg-sky-300/50 my-1" />
+        <div className="w-6 h-px bg-slate-300 dark:bg-slate-600 my-1" />
 
         <button
           type="button"
           onClick={toggleTheme}
           aria-label={theme === "dark" ? "Ativar Modo Claro" : "Ativar Modo Noite"}
-          className="group relative w-10 h-10 rounded-full flex items-center justify-center text-slate-600 dark:text-sky-100 hover:bg-white/60 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          className="group relative w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/10 transition-colors cursor-pointer"
         >
           {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
           <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap rounded-lg bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 opacity-0 group-hover:opacity-100 transition-all shadow-lg">
@@ -210,7 +219,7 @@ export function Sidebar({
         </button>
 
         <div
-          className="group relative w-10 h-10 rounded-full flex items-center justify-center text-sky-600 dark:text-sky-200"
+          className="group relative w-10 h-10 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400"
           aria-label={isDatabaseLive ? "Base de Dados: Neon Cloud" : "Base de Dados: Local"}
         >
           <Database className="w-4 h-4" />
@@ -224,7 +233,7 @@ export function Sidebar({
           type="button"
           onClick={handleLogout}
           aria-label="Terminar sessão"
-          className="group relative w-10 h-10 rounded-full flex items-center justify-center text-rose-500 dark:text-rose-300 hover:bg-rose-500/15 transition-colors cursor-pointer"
+          className="group relative w-10 h-10 rounded-xl flex items-center justify-center text-rose-500 dark:text-rose-300 hover:bg-rose-500/15 transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap rounded-lg bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 opacity-0 group-hover:opacity-100 transition-all shadow-lg">
@@ -248,7 +257,7 @@ export function Sidebar({
           <div className="h-20 px-5 flex items-center justify-between border-b border-slate-200/80">
             <Link
               href="/"
-              onClick={() => { onCloseMobile(); setActiveTab("dashboard"); }}
+              onClick={() => { onCloseMobile(); previewTab("dashboard"); }}
               className="flex-1 flex items-center overflow-hidden cursor-pointer touch-manipulation"
             >
               <CentenarioLogo size="lg" />
@@ -256,7 +265,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onCloseMobile}
-              className="p-1.5 rounded-lg text-slate-500 hover:bg-[#f1f5f9] hover:text-[#0a84ff] cursor-pointer touch-manipulation"
+              className="p-1.5 rounded-lg text-slate-500 hover:bg-[#f1f5f9] hover:text-[#1f4e8c] cursor-pointer touch-manipulation"
             >
               <X className="w-5 h-5" />
             </button>
@@ -271,7 +280,7 @@ export function Sidebar({
                 <Link
                   key={item.tab}
                   href={item.href}
-                  onClick={() => { onCloseMobile(); setActiveTab(item.tab); }}
+                  onClick={() => { onCloseMobile(); previewTab(item.tab); }}
                   className={cn(
                     "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-[13px] transition-all text-left cursor-pointer touch-manipulation",
                     isActive ? "bg-slate-900 text-white font-extrabold shadow-sm" : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium"
@@ -293,7 +302,7 @@ export function Sidebar({
                   <Link
                     key={biz.id}
                     href={`/businesses/${biz.id}`}
-                    onClick={() => { onCloseMobile(); openBusiness(biz.id); }}
+                    onClick={() => { onCloseMobile(); previewTab("business", biz.id); }}
                     style={{
                       borderLeftColor: isActive ? biz.color_code : "transparent",
                       borderLeftWidth: "3px",
