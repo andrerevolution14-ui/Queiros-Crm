@@ -5,7 +5,6 @@ import { Header } from "@/components/layout/header";
 import { BusinessCommandGrid } from "@/components/dashboard/business-command-grid";
 import { AgendaPanel } from "@/components/dashboard/agenda-panel";
 import { StudyPanel } from "@/components/study/study-view";
-import { OverviewStrip } from "@/components/dashboard/overview-strip";
 
 export function DashboardViewContent() {
   const {
@@ -38,8 +37,6 @@ export function DashboardViewContent() {
       />
 
       <main className="p-3 sm:p-6 lg:p-8 flex-1 max-w-[1600px] mx-auto w-full space-y-3.5 sm:space-y-6">
-        <OverviewStrip />
-
         <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-4 sm:gap-6 items-start">
           <BusinessCommandGrid
             businesses={businesses}

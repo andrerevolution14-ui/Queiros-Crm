@@ -1235,3 +1235,81 @@ html:not(.dark) .brand-tile {
 
 /* Títulos de secção nos cartões */
 .crm-content h3 { letter-spacing: -0.005em; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ═══ MAIS VIDA · COR COM ENERGIA (mantendo o ar institucional) ══════════
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --accent-1: #3b82f6;
+  --accent-2: #1d4ed8;
+  --accent-glow: rgba(37, 99, 235, 0.45);
+}
+
+/* Fundo com mais cor: azul real, violeta, âmbar e esmeralda em profundidade */
+html:not(.dark) .aero-bg {
+  background:
+    radial-gradient(ellipse 55% 50% at 4% 0%, rgba(37, 99, 235, 0.55), transparent 70%),
+    radial-gradient(ellipse 45% 45% at 96% 8%, rgba(124, 58, 237, 0.38), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 85% 100%, rgba(217, 119, 6, 0.30), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 8% 95%, rgba(5, 150, 105, 0.26), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 50% 50%, rgba(56, 189, 248, 0.18), transparent 70%),
+    linear-gradient(160deg, #c9d6ea 0%, #b6c6de 50%, #a9bad6 100%);
+  background-attachment: fixed;
+}
+.dark .aero-bg {
+  background:
+    radial-gradient(ellipse 55% 50% at 4% 0%, rgba(37, 99, 235, 0.28), transparent 70%),
+    radial-gradient(ellipse 45% 45% at 96% 8%, rgba(124, 58, 237, 0.2), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 85% 100%, rgba(217, 119, 6, 0.12), transparent 70%),
+    linear-gradient(180deg, #131c2c 0%, #101826 100%);
+  background-attachment: fixed;
+}
+
+/* Botão principal: azul real com brilho contido */
+.glass-btn-primary,
+.glass-ui .bg-slate-900:not(.badge-override) {
+  background: linear-gradient(180deg, var(--accent-1) 0%, var(--accent-2) 100%) !important;
+  border-color: rgba(29, 78, 216, 0.9) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px -6px var(--accent-glow) !important;
+}
+.glass-btn-primary:hover:not(:disabled),
+.glass-ui .bg-slate-900:not(.badge-override):hover {
+  background: linear-gradient(180deg, #4f8ff8 0%, #2156e0 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 22px -8px var(--accent-glow) !important;
+}
+.dark .glass-btn-primary,
+.dark .glass-ui .bg-slate-900:not(.badge-override) {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%) !important;
+  border-color: #2563eb !important;
+}
+
+/* Menu ativo */
+.glass-nav-active,
+.dark .glass-nav-active {
+  background: linear-gradient(180deg, var(--accent-1) 0%, var(--accent-2) 100%);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px -6px var(--accent-glow);
+}
+
+/* Barras de progresso com energia */
+.glass-fill,
+.dark .glass-fill {
+  background: linear-gradient(90deg, #2563eb 0%, #38bdf8 100%);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+}
+html:not(.dark) .glass-orb { color: #2563eb; }
+
+/* Barra de cor no topo de cada negócio, mais presente */
+.crm-content .biz-bar.h-1\.5.w-full { height: 4px !important; }
+
+/* Urgente com presença */
+.crm-content .bg-rose-50.text-rose-800,
+.glass-modal .bg-rose-50.text-rose-800 {
+  background: linear-gradient(180deg, #f43f5e, #e11d48) !important;
+  color: #fff !important;
+  border-color: #e11d48 !important;
+}
+
+/* Links e destaques em azul real */
+html:not(.dark) .crm-content .text-teal-700,
+html:not(.dark) .crm-content .text-teal-600 { color: #1d4ed8 !important; }

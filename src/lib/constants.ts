@@ -43,11 +43,11 @@ export const HIDDEN_BUSINESS_IDS = ["biz-renovaveis"];
  * Cores institucionais usadas no ecrã (a cor guardada na base de dados não é alterada).
  */
 export const BUSINESS_DISPLAY_COLORS: Record<string, string> = {
-  "biz-wholetailing": "#1f4e8c", // Navy
-  "biz-construcao": "#9a6b2f", // Bronze
-  "biz-promocao": "#3d6b55", // Verde floresta
-  "biz-predios": "#4a5a86", // Ardósia
-  "biz-fixflip": "#7a3340", // Bordeaux
+  "biz-wholetailing": "#2563eb", // Azul real
+  "biz-construcao": "#d97706", // Âmbar
+  "biz-promocao": "#059669", // Esmeralda
+  "biz-predios": "#7c3aed", // Violeta
+  "biz-fixflip": "#e11d48", // Carmim
 };
 
 export function displayColor(bizId?: string | null, fallback?: string | null): string {
