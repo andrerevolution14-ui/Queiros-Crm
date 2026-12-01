@@ -65,7 +65,7 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     badgeBg: "bg-white/60 dark:bg-white/5",
     badgeText: "text-[#1f4e8c] dark:text-slate-200",
     badgeBorder: "border-slate-200 dark:border-white/10",
-    buttonBg: "bg-[#1f4e8c] hover:bg-[#173d6f]",
+    buttonBg: "bg-[#0f2744] hover:bg-[#16365e]",
     buttonHover: "hover:bg-slate-50 hover:text-[#1f4e8c]",
     tag: "Mediação",
   },
@@ -78,7 +78,7 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     badgeBg: "bg-white/60 dark:bg-white/5",
     badgeText: "text-[#9a6b2f] dark:text-slate-200",
     badgeBorder: "border-slate-200 dark:border-white/10",
-    buttonBg: "bg-[#9a6b2f] hover:bg-[#7d5625]",
+    buttonBg: "bg-[#0f2744] hover:bg-[#16365e]",
     buttonHover: "hover:bg-slate-50 hover:text-[#9a6b2f]",
     tag: "Obras & Remodelações",
   },
@@ -91,7 +91,7 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     badgeBg: "bg-white/60 dark:bg-white/5",
     badgeText: "text-[#3d6b55] dark:text-slate-200",
     badgeBorder: "border-slate-200 dark:border-white/10",
-    buttonBg: "bg-[#3d6b55] hover:bg-[#305544]",
+    buttonBg: "bg-[#0f2744] hover:bg-[#16365e]",
     buttonHover: "hover:bg-slate-50 hover:text-[#3d6b55]",
     tag: "Moradias & Lotes",
   },
@@ -104,7 +104,7 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     badgeBg: "bg-white/60 dark:bg-white/5",
     badgeText: "text-[#4a5a86] dark:text-slate-200",
     badgeBorder: "border-slate-200 dark:border-white/10",
-    buttonBg: "bg-[#4a5a86] hover:bg-[#3b486c]",
+    buttonBg: "bg-[#0f2744] hover:bg-[#16365e]",
     buttonHover: "hover:bg-slate-50 hover:text-[#4a5a86]",
     tag: "Prédios & Edifícios",
   },
@@ -117,7 +117,7 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     badgeBg: "bg-white/60 dark:bg-white/5",
     badgeText: "text-[#7a3340] dark:text-slate-200",
     badgeBorder: "border-slate-200 dark:border-white/10",
-    buttonBg: "bg-[#7a3340] hover:bg-[#622832]",
+    buttonBg: "bg-[#0f2744] hover:bg-[#16365e]",
     buttonHover: "hover:bg-slate-50 hover:text-[#7a3340]",
     tag: "Reabilitação",
   },
@@ -130,7 +130,7 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     badgeBg: "bg-white/60 dark:bg-white/5",
     badgeText: "text-[#475569] dark:text-slate-200",
     badgeBorder: "border-slate-200 dark:border-white/10",
-    buttonBg: "bg-[#475569] hover:bg-[#334155]",
+    buttonBg: "bg-[#0f2744] hover:bg-[#16365e]",
     buttonHover: "hover:bg-slate-50 hover:text-[#475569]",
     tag: "Arquivado",
   },
@@ -143,7 +143,7 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     badgeBg: "bg-white/60 dark:bg-white/5",
     badgeText: "text-[#334155] dark:text-slate-200",
     badgeBorder: "border-slate-200 dark:border-white/10",
-    buttonBg: "bg-[#334155] hover:bg-[#1e293b]",
+    buttonBg: "bg-[#0f2744] hover:bg-[#16365e]",
     buttonHover: "hover:bg-slate-50 hover:text-[#334155]",
     tag: "Operações Gerais",
   },
@@ -639,12 +639,11 @@ export function BusinessCommandGrid({
         {/* Barra superior de controlo da ordem dos cartões */}
         <div className="flex items-center justify-between pb-1 px-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[13px] font-black text-slate-900 dark:text-white uppercase tracking-wider">
-              Blocos &amp; Frentes ({orderedBlocks.length})
-            </span>
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
-              <GripVertical className="w-3.5 h-3.5 text-slate-400" />
-              Podes arrastar os cartões ou usar as setas para escolher a sua ordem
+            <h2 className="font-display text-[19px] font-semibold text-slate-900 dark:text-white tracking-tight">
+              Carteira de Negócios
+            </h2>
+            <span className="text-[12px] text-slate-500 dark:text-slate-400">
+              {orderedBlocks.length} frentes · arrasta para reordenar
             </span>
           </div>
 
@@ -684,7 +683,7 @@ export function BusinessCommandGrid({
                 onDrop={(e) => handleDrop(e, block.id)}
                 onDragEnd={handleDragEnd}
                 className={cn(
-                  "bg-white dark:bg-slate-900 rounded-2xl border transition-all overflow-hidden flex flex-col relative",
+                  "group/card bg-white dark:bg-slate-900 rounded-2xl border transition-all overflow-hidden flex flex-col relative",
                   draggedId === block.id
                     ? "opacity-40 scale-[0.98] border-dashed border-teal-500 shadow-inner"
                     : "border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700",
@@ -700,7 +699,7 @@ export function BusinessCommandGrid({
                   <div className="flex items-center justify-between gap-2 sm:gap-3">
                     <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
                       {/* Drag handle & Move up/down */}
-                      <div className="flex items-center gap-0.5 shrink-0 bg-slate-50 dark:bg-slate-800/80 p-0.5 rounded-lg border border-slate-200/80 dark:border-slate-700/80">
+                      <div className="flex lg:hidden items-center gap-0.5 shrink-0 p-0.5 rounded-lg">
                         <div
                           draggable
                           onDragStart={(e) => handleDragStart(e, block.id)}
@@ -832,7 +831,7 @@ export function BusinessCommandGrid({
                     <span className="text-[11px] font-black text-slate-900 dark:text-white uppercase tracking-wider">
                       {pendingTasks.length > 0
                         ? `${pendingTasks.length} ${pendingTasks.length === 1 ? "ação em aberto" : "ações em aberto"}`
-                        : "Tarefas em Dia"}
+                        : "Sem ações pendentes"}
                     </span>
                   </div>
 

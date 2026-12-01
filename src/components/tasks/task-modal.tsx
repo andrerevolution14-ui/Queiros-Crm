@@ -179,7 +179,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
                 className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer glass-input"
                 style={inputStyle}
               >
-                <option value="" className="bg-white text-slate-900 font-bold">📋 Geral (Sem negócio específico)</option>
+                <option value="" className="bg-white text-slate-900 font-bold">Geral (sem negócio específico)</option>
                 {businesses.map((b) => <option key={b.id} value={b.id} className="bg-white text-slate-900">{b.name}</option>)}
               </select>
             </div>

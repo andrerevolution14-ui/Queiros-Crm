@@ -237,7 +237,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
               )}
               <div>
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <h2 className="text-lg sm:text-xl font-black text-slate-900">{bizName}</h2>
+                  <h2 className="font-display text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">{bizName}</h2>
                   <span
                     className="text-xs font-bold px-2.5 py-0.5 rounded-full border shadow-2xs"
                     style={{

@@ -101,8 +101,8 @@ export function TasksViewContent() {
   return (
     <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] text-[#0f172a] min-h-screen">
       <Header
-        title="Tarefas Executivas"
-        subtitle="Gestão centralizada de pendências de todas as frentes — 1 clique para concluir"
+        title="Tarefas"
+        subtitle="Todas as frentes, por prioridade e prazo"
         onOpenMobileMenu={openMobileMenu}
         onNewTaskClick={() => openNewTaskModal(filterBizId === "ALL" ? undefined : filterBizId)}
         onOpenSearch={onOpenCommandBar}
@@ -111,51 +111,48 @@ export function TasksViewContent() {
       <main className="p-3 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-4 sm:space-y-6">
         {/* ─── Executive Metric KPI Cards ─── */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-          <div className="p-4 rounded-2xl bg-white border border-amber-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
-            <div className="h-1 w-full bg-gradient-to-r from-amber-500 to-orange-500 absolute top-0 left-0" />
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs relative overflow-hidden flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-amber-800 uppercase tracking-wider">Tarefas Ativas</span>
-              <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+              <span className="text-[10.5px] text-slate-500 uppercase tracking-wider">Tarefas Ativas</span>
+              <div className="w-8 h-8 rounded-xl text-slate-400 flex items-center justify-center">
                 <Clock className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-amber-900">
+              <span className="text-2xl sm:text-3xl font-black text-slate-900">
                 {isLoading ? "..." : allPending.length}
               </span>
-              <span className="text-xs font-semibold text-amber-700">pendências</span>
+              <span className="text-xs font-semibold text-slate-500">pendências</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-rose-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
-            <div className="h-1 w-full bg-gradient-to-r from-rose-500 to-red-600 absolute top-0 left-0" />
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs relative overflow-hidden flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-rose-800 uppercase tracking-wider">Prioridade Alta</span>
-              <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
+              <span className="text-[10.5px] text-slate-500 uppercase tracking-wider">Prioridade Alta</span>
+              <div className="w-8 h-8 rounded-xl text-slate-400 flex items-center justify-center">
                 <Flame className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-rose-900">
+              <span className="text-2xl sm:text-3xl font-black text-slate-900">
                 {isLoading ? "..." : allUrgent.length}
               </span>
-              <span className="text-xs font-semibold text-rose-700">foco crítico</span>
+              <span className="text-xs font-semibold text-slate-500">foco crítico</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-teal-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
-            <div className="h-1 w-full bg-gradient-to-r from-teal-700 to-teal-700 absolute top-0 left-0" />
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs relative overflow-hidden flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-teal-800 uppercase tracking-wider">Para Hoje</span>
-              <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+              <span className="text-[10.5px] text-slate-500 uppercase tracking-wider">Para Hoje</span>
+              <div className="w-8 h-8 rounded-xl text-slate-400 flex items-center justify-center">
                 <Calendar className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-teal-900">
+              <span className="text-2xl sm:text-3xl font-black text-slate-900">
                 {isLoading ? "..." : allToday.length}
               </span>
-              <span className="text-xs font-semibold text-teal-700">hoje ou em atraso</span>
+              <span className="text-xs font-semibold text-slate-500">hoje ou em atraso</span>
             </div>
           </div>
         </div>
@@ -214,7 +211,7 @@ export function TasksViewContent() {
                   : "bg-white text-slate-700 hover:bg-slate-50 border-slate-200"
               )}
             >
-              <span>📋 Geral</span>
+              <span>Geral</span>
               <span
                 className={cn(
                   "px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold",

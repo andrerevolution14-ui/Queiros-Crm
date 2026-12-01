@@ -229,7 +229,7 @@ export function AgendaPanel({ events, onAddEvent, onEditEvent }: AgendaPanelProp
             </div>
             <div>
               <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                {viewMode === "today_only" ? "Sem compromissos para hoje" : "Dia livre para foco total"}
+                {viewMode === "today_only" ? "Sem compromissos para hoje" : "Sem compromissos agendados"}
               </p>
               <p className="text-[11px] text-slate-400 dark:text-slate-400 mt-0.5">
                 {viewMode === "today_only"

@@ -76,31 +76,31 @@ export const PRIORITY_STYLES: Record<
   { badge: string; dot: string; border: string; text: string; label: string; }
 > = {
   URGENT: {
-    badge: "bg-rose-600 text-white border border-rose-700 font-extrabold shadow-2xs dark:bg-rose-600 dark:text-white dark:border-rose-500",
+    badge: "bg-rose-50 text-rose-800 border border-rose-200 font-semibold dark:bg-rose-500/15 dark:text-rose-200 dark:border-rose-400/30",
     dot: "bg-rose-600",
-    border: "border-l-rose-500",
-    text: "text-rose-600 dark:text-rose-400 font-bold",
+    border: "border-l-rose-600",
+    text: "text-rose-700 dark:text-rose-300 font-semibold",
     label: "Urgente",
   },
   HIGH: {
-    badge: "bg-amber-500 text-white border border-amber-600 font-bold shadow-2xs dark:bg-amber-600 dark:text-white dark:border-amber-500",
-    dot: "bg-amber-500",
-    border: "border-l-amber-500",
-    text: "text-amber-700 dark:text-amber-400 font-bold",
+    badge: "bg-amber-50 text-amber-900 border border-amber-200 font-semibold dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/30",
+    dot: "bg-amber-600",
+    border: "border-l-amber-600",
+    text: "text-amber-800 dark:text-amber-300 font-semibold",
     label: "Alta",
   },
   MEDIUM: {
-    badge: "bg-teal-50 text-teal-800 border border-teal-300 font-bold dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-700/80",
-    dot: "bg-teal-600",
-    border: "border-l-teal-500",
-    text: "text-teal-700 dark:text-teal-300 font-semibold",
-    label: "Média",
-  },
-  LOW: {
-    badge: "bg-slate-100 text-slate-800 border border-slate-300 font-semibold dark:bg-slate-800/90 dark:text-slate-200 dark:border-slate-700",
+    badge: "bg-slate-100 text-slate-700 border border-slate-200 font-medium dark:bg-white/5 dark:text-slate-300 dark:border-white/10",
     dot: "bg-slate-500",
     border: "border-l-slate-400",
     text: "text-slate-700 dark:text-slate-300",
+    label: "Média",
+  },
+  LOW: {
+    badge: "bg-transparent text-slate-500 border border-slate-200 font-medium dark:text-slate-400 dark:border-white/10",
+    dot: "bg-slate-300",
+    border: "border-l-slate-300",
+    text: "text-slate-500 dark:text-slate-400",
     label: "Baixa",
   },
 };

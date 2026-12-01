@@ -1194,3 +1194,44 @@ html:not(.dark) .brand-tile {
   border: 1px solid rgba(148, 163, 184, 0.22) !important;
   box-shadow: none !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ═══ ACABAMENTO INSTITUCIONAL · REAL ESTATE ═════════════════════════════
+   Títulos em serifa (Playfair Display), corpo em Inter, pesos contidos,
+   etiquetas discretas, números tabulares — leitura rápida numa só vista.
+   ═══════════════════════════════════════════════════════════════════════ */
+@theme {
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+}
+.font-display {
+  font-family: var(--font-playfair), Georgia, "Times New Roman", serif;
+  letter-spacing: -0.01em;
+}
+
+/* Pesos: menos "gritado", mais editorial */
+.glass-ui .font-black { font-weight: 700; }
+.glass-ui .font-extrabold { font-weight: 650; }
+
+/* Etiquetas em maiúsculas: mais pequenas, mais espaçadas, menos pesadas */
+.crm-content .uppercase.tracking-wider,
+.crm-content .uppercase.tracking-wide,
+.crm-content .uppercase.tracking-widest {
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+/* Números alinhados (valores, contagens, horas) */
+.crm-content .text-2xl,
+.crm-content .text-3xl,
+.crm-content .tabular-nums,
+.crm-content .font-mono { font-variant-numeric: tabular-nums; }
+.crm-content .font-mono { font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif; }
+
+/* Cantos um pouco mais contidos */
+.crm-content .rounded-2xl { border-radius: 14px; }
+
+/* Cartões: hover subtil, sem "saltos" */
+.crm-content .hover\:scale-\[1\.02\]:hover { transform: none; }
+
+/* Títulos de secção nos cartões */
+.crm-content h3 { letter-spacing: -0.005em; }

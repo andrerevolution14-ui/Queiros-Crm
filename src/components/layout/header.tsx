@@ -43,7 +43,7 @@ export function Header({
           </button>
         )}
         <div className="min-w-0">
-          <h1 className="text-[14px] sm:text-[17px] font-extrabold text-[#0f172a] tracking-tight truncate leading-tight">
+          <h1 className="font-display text-[16px] sm:text-[21px] font-semibold text-[#0f172a] tracking-tight truncate leading-tight">
             {title}
           </h1>
           <p

@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { Inter } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { CRMShell } from "@/components/layout/crm-shell";
 import { getBusinesses, getTasks, getEvents, getNotes } from "@/lib/db-service";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth-token";
+
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+});
 
 const inter = Inter({
   variable: "--font-inter",
@@ -51,7 +58,7 @@ export default async function RootLayout({
     <html
       lang="pt"
       suppressHydrationWarning
-      className={`${inter.variable} h-full antialiased`}
+      className={`${inter.variable} ${playfair.variable} h-full antialiased`}
     >
       <head>
         <script
