@@ -1,7 +1,6 @@
 "use client";
 
 import { StepProgressPill } from "@/components/tasks/task-steps";
-import { WaitingBadge } from "@/components/waiting/waiting-panel";
 import { useState } from "react";
 import { Task, Business } from "@/lib/types";
 import { PRIORITY_STYLES, STATUS_LABELS } from "@/lib/constants";
@@ -226,7 +225,6 @@ export function GlobalTaskList({
                         {task.description}
                       </p>
                     )}
-                    {!isDone && <WaitingBadge task={task} className="mt-1" />}
                     {!isDone && <StepProgressPill task={task} className="max-w-md" />}
                   </div>
                 </div>

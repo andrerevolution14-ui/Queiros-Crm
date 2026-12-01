@@ -1,4 +1,4 @@
-import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, Priority, TaskStatus, CrmDocument, DocumentStorageStatus, StudyItem } from "./types";
+import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, Priority, TaskStatus, CrmDocument, DocumentStorageStatus, StudyItem, WaitingItem } from "./types";
 import { PRECONFIGURED_BUSINESSES } from "./constants";
 
 export interface ApiResponse<T> {
@@ -55,6 +55,7 @@ export const api = {
     futureDeals: FutureDeal[];
     websites: Website[];
     studies: StudyItem[];
+    waiting: WaitingItem[];
   }> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
@@ -91,11 +92,23 @@ export const api = {
         futureDeals: Array.isArray(data.futureDeals) ? data.futureDeals : [],
         websites: Array.isArray(data.websites) ? data.websites : [],
         studies: Array.isArray(data.studies) ? data.studies : [],
+        waiting: Array.isArray(data.waiting) ? data.waiting : [],
       };
     } catch (err) {
       clearTimeout(timer);
       throw err;
     }
+  },
+
+  // ── À espera de ────────────────────────────────────────────
+  async createWaiting(data: Partial<WaitingItem> & { title: string }): Promise<WaitingItem> {
+    return apiFetch<WaitingItem>("/api/waiting", { method: "POST", body: JSON.stringify(data) });
+  },
+  async updateWaiting(id: string, data: Partial<WaitingItem>): Promise<WaitingItem> {
+    return apiFetch<WaitingItem>(`/api/waiting/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+  },
+  async deleteWaiting(id: string): Promise<void> {
+    await fetch(`/api/waiting/${id}`, { method: "DELETE" });
   },
 
   // ── A Estudar ──────────────────────────────────────────────

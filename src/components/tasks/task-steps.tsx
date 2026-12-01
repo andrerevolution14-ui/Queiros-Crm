@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Check, ChevronRight, CornerDownRight, ListTree, Plus, Trash2, Flag, Hourglass } from "lucide-react";
+import { Check, ChevronRight, CornerDownRight, ListTree, Plus, Trash2, Flag } from "lucide-react";
 import type { Task } from "@/lib/types";
 import { useCRM } from "@/components/layout/crm-shell";
 import { getStepProgress } from "@/lib/task-steps";
@@ -119,7 +119,7 @@ function StepList({ parent, depth }: { parent: Task; depth: number }) {
 }
 
 function StepRow({ step, index, depth }: { step: Task; index: number; depth: number }) {
-  const { getSubtasks, toggleTask, deleteTask, renameTask, setTaskWaiting } = useCRM();
+  const { getSubtasks, toggleTask, deleteTask, renameTask } = useCRM();
   const children = getSubtasks(step.id);
   const [open, setOpen] = useState(children.some((c) => c.status !== "DONE"));
   const [editing, setEditing] = useState(false);
@@ -192,40 +192,6 @@ function StepRow({ step, index, depth }: { step: Task; index: number; depth: num
             </button>
           )}
         </div>
-
-        {step.waiting_since && !isDone && (
-          <span
-            className="hidden sm:inline-flex items-center gap-1 max-w-[180px] px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-violet-50 text-violet-800 border border-violet-200 dark:bg-violet-500/15 dark:text-violet-200 dark:border-violet-400/30 shrink-0"
-            title={`À espera${step.waiting_for ? ` de ${step.waiting_for}` : ""}`}
-          >
-            <Hourglass className="w-3 h-3 shrink-0" />
-            <span className="truncate">{step.waiting_for || "À espera"}</span>
-          </span>
-        )}
-
-        {!isDone && (
-          <button
-            type="button"
-            disabled={isTemp}
-            onClick={() => {
-              if (step.waiting_since) {
-                setTaskWaiting(step, false);
-              } else {
-                const who = window.prompt("De quem / de quê estás à espera? (opcional)", "");
-                if (who !== null) setTaskWaiting(step, who);
-              }
-            }}
-            className={cn(
-              "w-7 h-7 rounded-lg flex items-center justify-center transition-all cursor-pointer shrink-0",
-              step.waiting_since
-                ? "text-violet-600 hover:bg-violet-50"
-                : "text-slate-300 hover:text-violet-600 hover:bg-violet-50 opacity-0 group-hover/step:opacity-100 focus:opacity-100 max-sm:opacity-100"
-            )}
-            title={step.waiting_since ? "Já chegou (deixa de estar à espera)" : "Marcar como à espera de alguém"}
-          >
-            <Hourglass className="w-3.5 h-3.5" />
-          </button>
-        )}
 
         {sub && (
           <span className="glass-chip rounded-full px-2 py-0.5 text-[10px] font-extrabold text-teal-700 tabular-nums shrink-0">

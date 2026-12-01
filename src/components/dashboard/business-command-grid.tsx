@@ -23,7 +23,6 @@ import { useState, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { useCRM } from "@/components/layout/crm-shell";
 import { StepProgressPill } from "@/components/tasks/task-steps";
-import { WaitingBadge } from "@/components/waiting/waiting-panel";
 import { BusinessMark } from "@/components/brand/business-logo";
 import { getBusinessBrand } from "@/lib/business-brands";
 import { getAgendaUpcomingEvents } from "@/lib/event-utils";
@@ -925,7 +924,6 @@ export function BusinessCommandGrid({
                                   </p>
                                 )}
 
-                                <WaitingBadge task={task} className="mt-1.5" />
                                 <StepProgressPill task={task} />
 
                                 <div className="flex items-center gap-1.5 flex-wrap mt-1.5">

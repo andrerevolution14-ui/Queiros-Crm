@@ -179,3 +179,16 @@ export interface StudyItem {
   created_at: string | Date;
   updated_at: string | Date;
 }
+
+/** "À espera de" — coisas pendentes de terceiros (não são tarefas). */
+export interface WaitingItem {
+  id: string;
+  title: string;
+  waiting_for?: string | null;
+  business_id?: string | null;
+  notes?: string | null;
+  since: string | Date;
+  resolved_at?: string | Date | null;
+  created_at: string | Date;
+  updated_at: string | Date;
+}

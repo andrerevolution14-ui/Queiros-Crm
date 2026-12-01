@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Hourglass, PackageCheck, Plus } from "lucide-react";
+import { ChevronDown, Hourglass, PackageCheck, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useCRM } from "@/components/layout/crm-shell";
-import type { Task } from "@/lib/types";
+import type { WaitingItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /** Dias desde que está à espera (0 = hoje). */
@@ -37,132 +37,120 @@ function useNow() {
   return now;
 }
 
-export function isWaiting(t: Task) {
-  return Boolean(t.waiting_since) && t.status !== "DONE";
-}
-
 // ─────────────────────────────────────────────────────────────
-// Etiqueta para as linhas de tarefas
+// Uma linha (com edição ao abrir)
 // ─────────────────────────────────────────────────────────────
-export function WaitingBadge({ task, className }: { task: Task; className?: string }) {
+function WaitingRow({ item, showBusiness }: { item: WaitingItem; showBusiness: boolean }) {
+  const { businesses, saveWaiting, deleteWaiting } = useCRM();
   const now = useNow();
-  if (!isWaiting(task)) return null;
-  const days = daysWaiting(task.waiting_since, now);
-  const late = days !== null && days >= 7;
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState(item.title);
+  const [who, setWho] = useState(item.waiting_for ?? "");
+  const [notes, setNotes] = useState(item.notes ?? "");
+  const [biz, setBiz] = useState(item.business_id ?? "");
+  const resolved = Boolean(item.resolved_at);
+  const business = businesses.find((b) => b.id === item.business_id);
+  const days = daysWaiting(item.since, now);
+  const late = !resolved && days !== null && days >= 7;
+
+  const save = () => {
+    saveWaiting({ id: item.id, title: title.trim() || item.title, waiting_for: who, notes, business_id: biz || null });
+    setOpen(false);
+  };
+
   return (
-    <span
-      suppressHydrationWarning
-      className={cn(
-        "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10.5px] font-semibold border max-w-full",
-        late
-          ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-200 dark:border-rose-400/30"
-          : "bg-violet-50 text-violet-800 border-violet-200 dark:bg-violet-500/15 dark:text-violet-200 dark:border-violet-400/30",
-        className
-      )}
-      title={`À espera${task.waiting_for ? ` de ${task.waiting_for}` : ""} ${ageLabel(days)}`}
+    <div
+      className={cn("rounded-xl border border-slate-200 bg-white", resolved && "opacity-60")}
+      style={{ borderLeft: `3px solid ${business?.color_code || "#64748b"}` }}
     >
-      <Hourglass className="w-3 h-3 shrink-0" />
-      <span className="truncate">
-        À espera{task.waiting_for ? ` · ${task.waiting_for}` : ""}
-        {days !== null ? ` · ${ageLabel(days)}` : ""}
-      </span>
-    </span>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────
-// Lista (dashboard e página de negócio)
-// ─────────────────────────────────────────────────────────────
-export function WaitingList({ businessId, limit }: { businessId?: string; limit?: number }) {
-  const { allTasks, businesses, setTaskWaiting, openEditTaskModal } = useCRM();
-  const now = useNow();
-
-  const items = useMemo(() => {
-    const byId = new Map(allTasks.map((t) => [t.id, t]));
-    return allTasks
-      .filter(isWaiting)
-      .filter((t) => !businessId || t.business_id === businessId)
-      .sort((a, b) => new Date(a.waiting_since!).getTime() - new Date(b.waiting_since!).getTime())
-      .map((t) => ({ task: t, parent: t.parent_id ? byId.get(t.parent_id) : undefined }));
-  }, [allTasks, businessId]);
-
-  if (items.length === 0) {
-    return (
-      <p className="text-xs text-slate-500 text-center py-3">
-        Nada pendente de terceiros{businessId ? " neste negócio" : ""}.
-      </p>
-    );
-  }
-
-  const shown = limit ? items.slice(0, limit) : items;
-
-  return (
-    <div className="space-y-2">
-      {shown.map(({ task, parent }) => {
-        const biz = businesses.find((b) => b.id === task.business_id);
-        const days = daysWaiting(task.waiting_since, now);
-        const late = days !== null && days >= 7;
-        return (
-          <div
-            key={task.id}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 flex items-start gap-2.5"
-            style={{ borderLeft: `3px solid ${biz?.color_code || "#64748b"}` }}
-          >
-            <Hourglass className={cn("w-4 h-4 mt-0.5 shrink-0", late ? "text-rose-600" : "text-violet-600")} />
-            <button
-              type="button"
-              onClick={() => openEditTaskModal(parent ?? task)}
-              className="flex-1 min-w-0 text-left cursor-pointer"
-              title="Abrir tarefa"
-            >
-              <div className="text-[13px] font-semibold text-slate-900 leading-snug line-clamp-2">{task.title}</div>
-              <div suppressHydrationWarning className="text-[11px] text-slate-500 mt-0.5 truncate">
-                {task.waiting_for ? <span className="font-semibold text-slate-700">{task.waiting_for}</span> : "Sem contacto definido"}
-                {" · "}
-                <span className={cn(late && "text-rose-600 font-semibold")}>{ageLabel(days)}</span>
-                {!businessId && biz ? ` · ${biz.name}` : ""}
-                {parent ? ` · passo de "${parent.title}"` : ""}
-              </div>
-            </button>
-            <button
-              type="button"
-              onClick={() => setTaskWaiting(task, false)}
-              className="h-7 px-2 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-emerald-700 flex items-center gap-1 shrink-0 cursor-pointer"
-              title="Já chegou — deixa de estar à espera (a tarefa continua aberta)"
-            >
-              <PackageCheck className="w-3.5 h-3.5" />
-              Chegou
-            </button>
+      <div className="px-3 py-2.5 flex items-start gap-2.5">
+        <Hourglass className={cn("w-4 h-4 mt-0.5 shrink-0", resolved ? "text-slate-400" : late ? "text-rose-600" : "text-violet-600")} />
+        <button
+          type="button"
+          onClick={() => {
+            setTitle(item.title);
+            setWho(item.waiting_for ?? "");
+            setNotes(item.notes ?? "");
+            setBiz(item.business_id ?? "");
+            setOpen((o) => !o);
+          }}
+          className="flex-1 min-w-0 text-left cursor-pointer"
+          title="Ver / editar"
+        >
+          <div className={cn("text-[13px] font-semibold text-slate-900 leading-snug line-clamp-2", resolved && "line-through")}>{item.title}</div>
+          <div suppressHydrationWarning className="text-[11px] text-slate-500 mt-0.5 truncate">
+            {item.waiting_for ? <span className="font-semibold text-slate-700">{item.waiting_for}</span> : "Sem contacto definido"}
+            {" · "}
+            <span className={cn(late && "text-rose-600 font-semibold")}>{resolved ? "recebido" : ageLabel(days)}</span>
+            {showBusiness && business ? ` · ${business.name}` : ""}
           </div>
-        );
-      })}
-      {limit && items.length > limit && (
-        <p className="text-[11px] text-slate-500 text-center">+ {items.length - limit} à espera</p>
+        </button>
+        {resolved ? (
+          <button
+            type="button"
+            onClick={() => saveWaiting({ id: item.id, resolved_at: null })}
+            className="h-7 px-2 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 flex items-center gap-1 shrink-0 cursor-pointer"
+            title="Voltar a pôr à espera"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Reabrir
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => saveWaiting({ id: item.id, resolved_at: new Date().toISOString() })}
+            className="h-7 px-2 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-emerald-700 flex items-center gap-1 shrink-0 cursor-pointer"
+            title="Já chegou"
+          >
+            <PackageCheck className="w-3.5 h-3.5" /> Chegou
+          </button>
+        )}
+      </div>
+
+      {open && (
+        <div className="px-3 pb-3 space-y-2">
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="O quê?" className="w-full h-9 px-3 rounded-lg text-sm border border-slate-200 bg-white focus:outline-none" />
+          <div className="flex gap-2">
+            <input value={who} onChange={(e) => setWho(e.target.value)} placeholder="De quem?" className="flex-1 min-w-0 h-9 px-3 rounded-lg text-sm border border-slate-200 bg-white focus:outline-none" />
+            <select value={biz} onChange={(e) => setBiz(e.target.value)} className="w-36 h-9 px-2 rounded-lg text-xs border border-slate-200 bg-white focus:outline-none">
+              <option value="">Geral</option>
+              {businesses.map((b) => (
+                <option key={b.id} value={b.id}>{b.name}</option>
+              ))}
+            </select>
+          </div>
+          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Notas (contacto, valor, o que foi pedido…)" className="w-full p-2.5 rounded-lg text-sm border border-slate-200 bg-white focus:outline-none resize-y" />
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => confirm(`Eliminar "${item.title}"?`) && deleteWaiting(item.id)}
+              className="h-8 px-2.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-1 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" /> Eliminar
+            </button>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setOpen(false)} className="h-8 px-3 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Cancelar</button>
+              <button type="button" onClick={save} className="h-8 px-3 rounded-lg bg-slate-900 text-white text-xs font-semibold cursor-pointer">Guardar</button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
 }
 
 // ─────────────────────────────────────────────────────────────
-// Adicionar rapidamente algo de que estou à espera
+// Adicionar rapidamente
 // ─────────────────────────────────────────────────────────────
 function QuickAddWaiting({ fixedBusinessId }: { fixedBusinessId?: string }) {
-  const { businesses, saveTask } = useCRM();
+  const { businesses, saveWaiting } = useCRM();
   const [title, setTitle] = useState("");
   const [who, setWho] = useState("");
   const [biz, setBiz] = useState(fixedBusinessId ?? "");
   const [open, setOpen] = useState(false);
 
-  const submit = async () => {
+  const submit = () => {
     if (!title.trim()) return;
-    await saveTask({
-      title: title.trim(),
-      priority: "MEDIUM",
-      status: "TODO",
-      business_id: (fixedBusinessId ?? biz) || null,
-      waiting_for: who.trim() || null,
-      waiting_since: new Date().toISOString(),
-    });
+    saveWaiting({ title: title.trim(), waiting_for: who.trim() || null, business_id: (fixedBusinessId ?? biz) || null });
     setTitle("");
     setWho("");
     setOpen(false);
@@ -188,53 +176,43 @@ function QuickAddWaiting({ fixedBusinessId }: { fixedBusinessId?: string }) {
       }}
       className="space-y-2 rounded-xl border border-slate-200 bg-white p-2.5"
     >
-      <input
-        autoFocus
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="O quê? (ex: Orçamento de caixilharia)"
-        className="w-full h-9 px-3 rounded-lg text-sm border border-slate-200 bg-white focus:outline-none"
-      />
+      <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="O quê? (ex: Orçamento de caixilharia)" className="w-full h-9 px-3 rounded-lg text-sm border border-slate-200 bg-white focus:outline-none" />
       <div className="flex gap-2">
-        <input
-          value={who}
-          onChange={(e) => setWho(e.target.value)}
-          placeholder="De quem? (ex: Personosa)"
-          className="flex-1 min-w-0 h-9 px-3 rounded-lg text-sm border border-slate-200 bg-white focus:outline-none"
-        />
+        <input value={who} onChange={(e) => setWho(e.target.value)} placeholder="De quem? (ex: Personosa)" className="flex-1 min-w-0 h-9 px-3 rounded-lg text-sm border border-slate-200 bg-white focus:outline-none" />
         {!fixedBusinessId && (
-          <select
-            value={biz}
-            onChange={(e) => setBiz(e.target.value)}
-            className="w-36 h-9 px-2 rounded-lg text-xs border border-slate-200 bg-white focus:outline-none"
-          >
+          <select value={biz} onChange={(e) => setBiz(e.target.value)} className="w-36 h-9 px-2 rounded-lg text-xs border border-slate-200 bg-white focus:outline-none">
             <option value="">Geral</option>
             {businesses.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
+              <option key={b.id} value={b.id}>{b.name}</option>
             ))}
           </select>
         )}
       </div>
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={() => setOpen(false)} className="h-8 px-3 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">
-          Cancelar
-        </button>
-        <button type="submit" disabled={!title.trim()} className="h-8 px-3 rounded-lg bg-slate-900 text-white text-xs font-semibold disabled:opacity-40 cursor-pointer">
-          Adicionar
-        </button>
+        <button type="button" onClick={() => setOpen(false)} className="h-8 px-3 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Cancelar</button>
+        <button type="submit" disabled={!title.trim()} className="h-8 px-3 rounded-lg bg-slate-900 text-white text-xs font-semibold disabled:opacity-40 cursor-pointer">Adicionar</button>
       </div>
     </form>
   );
 }
 
 // ─────────────────────────────────────────────────────────────
-// Painel do dashboard
+// Painel (dashboard e página de cada negócio)
 // ─────────────────────────────────────────────────────────────
 export function WaitingPanel({ businessId }: { businessId?: string }) {
-  const { allTasks } = useCRM();
-  const count = allTasks.filter(isWaiting).filter((t) => !businessId || t.business_id === businessId).length;
+  const { waitingItems } = useCRM();
+  const [showResolved, setShowResolved] = useState(false);
+
+  const { open, resolved } = useMemo(() => {
+    const mine = waitingItems.filter((w) => !businessId || w.business_id === businessId);
+    const byOldest = (a: WaitingItem, b: WaitingItem) => new Date(a.since).getTime() - new Date(b.since).getTime();
+    return {
+      open: mine.filter((w) => !w.resolved_at).sort(byOldest),
+      resolved: mine
+        .filter((w) => w.resolved_at)
+        .sort((a, b) => new Date(b.resolved_at!).getTime() - new Date(a.resolved_at!).getTime()),
+    };
+  }, [waitingItems, businessId]);
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
@@ -248,15 +226,32 @@ export function WaitingPanel({ businessId }: { businessId?: string }) {
             <p className="text-[11px] text-slate-500">Pendente de terceiros · mais antigo primeiro</p>
           </div>
         </div>
-        {count > 0 && (
+        {open.length > 0 && (
           <span className="min-w-6 h-6 px-2 rounded-full bg-violet-600 text-white text-[11px] font-bold flex items-center justify-center tabular-nums">
-            {count}
+            {open.length}
           </span>
         )}
       </div>
       <div className="p-3 space-y-2">
-        <WaitingList businessId={businessId} limit={businessId ? undefined : 6} />
+        {open.length === 0 ? (
+          <p className="text-xs text-slate-500 text-center py-2">Nada pendente de terceiros{businessId ? " neste negócio" : ""}.</p>
+        ) : (
+          open.map((w) => <WaitingRow key={w.id} item={w} showBusiness={!businessId} />)
+        )}
         <QuickAddWaiting fixedBusinessId={businessId} />
+        {resolved.length > 0 && (
+          <>
+            <button
+              type="button"
+              onClick={() => setShowResolved((v) => !v)}
+              className="text-[11px] font-semibold text-slate-500 hover:text-slate-900 flex items-center gap-1 pt-1 cursor-pointer"
+            >
+              <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", showResolved && "rotate-180")} />
+              {showResolved ? "Esconder o que já chegou" : "Ver o que já chegou"}
+            </button>
+            {showResolved && resolved.map((w) => <WaitingRow key={w.id} item={w} showBusiness={!businessId} />)}
+          </>
+        )}
       </div>
     </div>
   );

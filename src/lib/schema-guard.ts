@@ -27,6 +27,29 @@ const STATEMENTS = [
     CONSTRAINT "study_items_pkey" PRIMARY KEY ("id")
   )`,
   `CREATE INDEX IF NOT EXISTS "study_items_status_idx" ON "study_items"("status")`,
+  // "À espera de" — lista própria (não são tarefas).
+  `CREATE TABLE IF NOT EXISTS "waiting_items" (
+    "id" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "waiting_for" TEXT,
+    "business_id" TEXT,
+    "notes" TEXT,
+    "since" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "resolved_at" TIMESTAMP(3),
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "waiting_items_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "waiting_items_resolved_at_idx" ON "waiting_items"("resolved_at")`,
+  `CREATE INDEX IF NOT EXISTS "waiting_items_business_id_idx" ON "waiting_items"("business_id")`,
+  // Passa para a nova lista o que tenha sido marcado "à espera" nas tarefas (versão anterior).
+  // As tarefas NÃO são apagadas — só deixam de ter a marca de espera, que fica na lista própria.
+  `INSERT INTO "waiting_items" ("id", "title", "waiting_for", "business_id", "since", "updated_at")
+     SELECT 'wt_' || t."id", t."title", t."waiting_for", t."business_id", t."waiting_since", CURRENT_TIMESTAMP
+     FROM "tasks" t
+     WHERE t."waiting_since" IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM "waiting_items" w WHERE w."id" = 'wt_' || t."id")`,
+  `UPDATE "tasks" SET "waiting_for" = NULL, "waiting_since" = NULL WHERE "waiting_since" IS NOT NULL`,
 ];
 
 const guards = new WeakMap<object, Promise<void>>();

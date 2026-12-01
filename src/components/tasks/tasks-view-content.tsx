@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Header } from "@/components/layout/header";
 import { StepProgressPill } from "./task-steps";
-import { WaitingBadge } from "@/components/waiting/waiting-panel";
 import { useCRM } from "@/components/layout/crm-shell";
 import { Task } from "@/lib/types";
 import { PRIORITY_STYLES } from "@/lib/constants";
@@ -367,7 +366,6 @@ export function TasksViewContent() {
                           {task.description}
                         </p>
                       )}
-                      {!isDone && <WaitingBadge task={task} className="mt-1" />}
                       {!isDone && <StepProgressPill task={task} className="max-w-md" />}
                     </div>
 

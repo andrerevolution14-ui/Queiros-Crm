@@ -1,7 +1,7 @@
 import { prisma, withRetry } from "./prisma";
 import { ensureSchema } from "./schema-guard";
 import { PRECONFIGURED_BUSINESSES, HIDDEN_BUSINESS_IDS, displayColor } from "./constants";
-import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, TaskStatus, Priority, StudyItem } from "./types";
+import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, TaskStatus, Priority, StudyItem, WaitingItem } from "./types";
 import { sortTasksByPriorityAndDueDate } from "./task-utils";
 import { stripHtml } from "./note-utils";
 import { generateRecurrenceDates } from "./event-utils";
@@ -1101,6 +1101,68 @@ export async function updateStudyItem(id: string, data: Record<string, unknown>)
 export async function deleteStudyItem(id: string): Promise<boolean> {
   try {
     await withRetry(() => prisma.studyItem.delete({ where: { id } }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ─── À ESPERA DE (lista própria, não são tarefas) ─────────────
+function mapWaiting(w: {
+  id: string; title: string; waiting_for: string | null; business_id: string | null; notes: string | null;
+  since: Date; resolved_at: Date | null; created_at: Date; updated_at: Date;
+}): WaitingItem {
+  return {
+    id: w.id,
+    title: w.title,
+    waiting_for: w.waiting_for ?? null,
+    business_id: w.business_id ?? null,
+    notes: w.notes ?? null,
+    since: w.since.toISOString(),
+    resolved_at: w.resolved_at ? w.resolved_at.toISOString() : null,
+    created_at: w.created_at.toISOString(),
+    updated_at: w.updated_at.toISOString(),
+  };
+}
+
+function cleanWaitingInput(data: Record<string, unknown>) {
+  const out: Record<string, unknown> = {};
+  if (typeof data.title === "string" && data.title.trim()) out.title = data.title.trim();
+  for (const k of ["waiting_for", "business_id", "notes"] as const) {
+    if (data[k] !== undefined) out[k] = typeof data[k] === "string" && (data[k] as string).trim() ? (data[k] as string).trim() : null;
+  }
+  if (data.resolved_at !== undefined) out.resolved_at = data.resolved_at ? new Date(String(data.resolved_at)) : null;
+  if (data.since !== undefined && data.since) out.since = new Date(String(data.since));
+  return out;
+}
+
+export async function getWaitingItems(): Promise<WaitingItem[]> {
+  await withRetry(() => ensureSchema(prisma));
+  const rows = await withRetry(() => prisma.waitingItem.findMany({ orderBy: { since: "asc" } }));
+  return rows.filter((r) => !r.business_id || !HIDDEN_BUSINESS_IDS.includes(r.business_id)).map(mapWaiting);
+}
+
+export async function createWaitingItem(data: Record<string, unknown>): Promise<WaitingItem> {
+  await withRetry(() => ensureSchema(prisma));
+  const clean = cleanWaitingInput(data);
+  if (!clean.title) throw new Error("O título é obrigatório.");
+  const created = await withRetry(() => prisma.waitingItem.create({ data: clean as { title: string } }));
+  return mapWaiting(created);
+}
+
+export async function updateWaitingItem(id: string, data: Record<string, unknown>): Promise<WaitingItem | null> {
+  try {
+    await withRetry(() => ensureSchema(prisma));
+    const updated = await withRetry(() => prisma.waitingItem.update({ where: { id }, data: cleanWaitingInput(data) }));
+    return mapWaiting(updated);
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteWaitingItem(id: string): Promise<boolean> {
+  try {
+    await withRetry(() => prisma.waitingItem.delete({ where: { id } }));
     return true;
   } catch {
     return false;

@@ -6,7 +6,7 @@ import { Sidebar } from "./sidebar";
 import { TaskModal } from "../tasks/task-modal";
 import { EventModal } from "../events/event-modal";
 import { CommandBar } from "../search/command-bar";
-import { Business, Task, Priority, TaskStatus, Event, Note, Goal, Deal, FutureDeal, Website, StudyItem } from "@/lib/types";
+import { Business, Task, Priority, TaskStatus, Event, Note, Goal, Deal, FutureDeal, Website, StudyItem, WaitingItem } from "@/lib/types";
 import { api } from "@/lib/api-client";
 import { PRECONFIGURED_BUSINESSES } from "@/lib/constants";
 import { MobileTabBar } from "./mobile-tab-bar";
@@ -23,8 +23,10 @@ interface CRMContextType {
   /** Passos diretos de uma tarefa, por ordem de criação. */
   getSubtasks: (parentId: string) => Task[];
   addSubtask: (parent: Task, title: string) => Promise<void>;
-  /** Marca/atualiza "à espera de" (texto) ou limpa com `false` ("Chegou"). */
-  setTaskWaiting: (task: Task, waitingFor: string | null | false) => Promise<void>;
+  /** "À espera de" — lista própria (não são tarefas). */
+  waitingItems: WaitingItem[];
+  saveWaiting: (data: Partial<WaitingItem> & { title?: string }) => Promise<void>;
+  deleteWaiting: (id: string) => Promise<void>;
   renameTask: (task: Task, title: string) => Promise<void>;
   events: Event[];
   notes: Note[];
@@ -212,6 +214,7 @@ export function CRMShell({
   const [futureDeals, setFutureDeals] = useState<FutureDeal[]>(initialFutureDeals);
   const [websites, setWebsites] = useState<Website[]>(initialWebsites);
   const [studies, setStudies] = useState<StudyItem[]>([]);
+  const [waitingItems, setWaitingItems] = useState<WaitingItem[]>([]);
   const [isLoading, setIsLoading] = useState(initialTasks.length === 0);
   const [currentDateStr, setCurrentDateStr] = useState<string>(initialCurrentDateStr);
 
@@ -378,6 +381,12 @@ export function CRMShell({
           const pending = prev.filter((d) => d.id.startsWith("temp-"));
           if (pending.length === 0) return data.futureDeals;
           return [...pending, ...data.futureDeals];
+        });
+      }
+      if (Array.isArray(data.waiting)) {
+        setWaitingItems((prev) => {
+          const pending = prev.filter((x) => x.id.startsWith("temp-"));
+          return pending.length === 0 ? data.waiting : [...data.waiting, ...pending];
         });
       }
       if (Array.isArray(data.studies)) {
@@ -626,19 +635,45 @@ export function CRMShell({
     }
   };
 
-  // ── "À espera de" ───────────────────────────────────────────
-  const setTaskWaiting = async (task: Task, waitingFor: string | null | false) => {
-    if (task.id.startsWith("temp-")) return;
-    const patch =
-      waitingFor === false
-        ? { waiting_for: null, waiting_since: null }
-        : { waiting_for: waitingFor?.trim() || null, waiting_since: (task.waiting_since as string) || new Date().toISOString() };
-    setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, ...patch } : t)));
+  // ── "À espera de" (lista própria, não são tarefas) ──────────
+  const saveWaiting = async (data: Partial<WaitingItem> & { title?: string }) => {
+    if (data.id) {
+      const id = data.id;
+      setWaitingItems((prev) => prev.map((x) => (x.id === id ? { ...x, ...data } : x)));
+      if (id.startsWith("temp-")) return;
+      try {
+        const updated = await api.updateWaiting(id, data);
+        setWaitingItems((prev) => prev.map((x) => (x.id === id ? updated : x)));
+      } catch (e) {
+        console.error("Erro ao atualizar 'à espera':", e);
+        await loadData();
+      }
+      return;
+    }
+    const title = (data.title || "").trim();
+    if (!title) return;
+    const tempId = `temp-wait-${Date.now()}`;
+    const now = new Date().toISOString();
+    setWaitingItems((prev) => [
+      ...prev,
+      { id: tempId, title, waiting_for: data.waiting_for ?? null, business_id: data.business_id ?? null, notes: null, since: now, resolved_at: null, created_at: now, updated_at: now },
+    ]);
     try {
-      const updated = await api.updateTask(task.id, patch);
-      setTasks((prev) => prev.map((t) => (t.id === task.id ? updated : t)));
+      const created = await api.createWaiting({ ...data, title });
+      setWaitingItems((prev) => prev.map((x) => (x.id === tempId ? created : x)));
     } catch (e) {
-      console.error("Erro ao atualizar 'à espera':", e);
+      console.error("Erro ao criar 'à espera':", e);
+      setWaitingItems((prev) => prev.filter((x) => x.id !== tempId));
+    }
+  };
+
+  const deleteWaiting = async (id: string) => {
+    setWaitingItems((prev) => prev.filter((x) => x.id !== id));
+    if (id.startsWith("temp-")) return;
+    try {
+      await api.deleteWaiting(id);
+    } catch (e) {
+      console.error("Erro ao eliminar 'à espera':", e);
       await loadData();
     }
   };
@@ -1221,7 +1256,9 @@ export function CRMShell({
         deleteStudy,
         getSubtasks,
         addSubtask,
-        setTaskWaiting,
+        waitingItems,
+        saveWaiting,
+        deleteWaiting,
         renameTask,
         events,
         notes,
