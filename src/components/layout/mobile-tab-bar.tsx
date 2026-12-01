@@ -16,13 +16,13 @@ interface NavItem {
 const navItems: NavItem[] = [
   { tab: "dashboard", href: "/", label: "Início", icon: LayoutDashboard },
   { tab: "tasks", href: "/tasks", label: "Tarefas", icon: CheckSquare },
+  { tab: "estudar", href: "/estudar", label: "Estudar", icon: GraduationCap },
   { tab: "websites", href: "/websites", label: "Sites", icon: Globe },
   { tab: "calendar", href: "/calendar", label: "Agenda", icon: Calendar },
   { tab: "goals", href: "/goals", label: "Metas", icon: Target },
   { tab: "finances", href: "/finances", label: "Lucro", icon: TrendingUp },
   { tab: "vindouros", href: "/vindouros", label: "Vindouros", icon: Sparkles },
   { tab: "notes", href: "/notes", label: "Notas", icon: FileText },
-  { tab: "estudar", href: "/estudar", label: "Estudar", icon: GraduationCap },
   { tab: "documents", href: "/documents", label: "Docs", icon: FolderLock },
 ];
 

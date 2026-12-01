@@ -1014,3 +1014,169 @@ html:not(.dark) ::-webkit-scrollbar-thumb:hover { background: #9aa8ba; }
 /* cores de destaque menos agressivas no escuro */
 .dark .bg-rose-600 { background-color: #b4344f !important; }
 .dark .bg-amber-500 { background-color: #b7832b !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ═══ LIQUID GLASS (iOS) · VERSÃO SÓBRIA ═════════════════════════════════
+   Fundo com profundidade (menos branco) + vidro translúcido real com
+   reflexo especular nas arestas. Textos mais escuros e nítidos.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --lg-fill: rgba(255, 255, 255, 0.46);
+  --lg-fill-strong: rgba(255, 255, 255, 0.62);
+  --lg-edge: rgba(255, 255, 255, 0.55);
+  --lg-blur: blur(22px) saturate(175%);
+  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.18),
+    inset 1px 0 0 rgba(255, 255, 255, 0.25), inset -1px 0 0 rgba(255, 255, 255, 0.25);
+  --lg-shadow: 0 12px 32px -14px rgba(10, 25, 47, 0.38), 0 2px 6px -2px rgba(10, 25, 47, 0.12);
+}
+
+/* Fundo: malha de cor profunda e serena (navy, ardósia, bronze) */
+html:not(.dark) .aero-bg {
+  background:
+    radial-gradient(ellipse 55% 45% at 8% 6%, rgba(31, 78, 140, 0.42), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 92% 14%, rgba(15, 39, 68, 0.38), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 78% 92%, rgba(154, 107, 47, 0.22), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 14% 88%, rgba(61, 107, 85, 0.18), transparent 70%),
+    linear-gradient(160deg, #cfd8e3 0%, #bac7d6 50%, #aebdcf 100%);
+  background-attachment: fixed;
+}
+
+/* Janela principal: vidro claro sobre o fundo */
+html:not(.dark) .crm-content {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.14));
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  backdrop-filter: blur(30px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 30px 70px -30px rgba(10, 25, 47, 0.5) !important;
+}
+html:not(.dark) .crm-content header.sticky {
+  background: rgba(255, 255, 255, 0.38) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  border-bottom-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Cartões: vidro com reflexo nas arestas */
+html:not(.dark) .crm-content .bg-white,
+html:not(.dark) .crm-content .bg-white\/95,
+html:not(.dark) .crm-content .bg-white\/90,
+html:not(.dark) .crm-content .bg-white\/80,
+html:not(.dark) .crm-content .exec-card,
+html:not(.dark) .crm-content .luxury-card {
+  background: var(--lg-fill) !important;
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  border-color: var(--lg-edge) !important;
+  box-shadow: var(--lg-specular), var(--lg-shadow);
+}
+/* vidro dentro de vidro: mais opaco, sem blur duplo */
+html:not(.dark) .crm-content .bg-white .bg-white,
+html:not(.dark) .crm-content .bg-white .bg-white\/95,
+html:not(.dark) .crm-content .bg-white .bg-white\/90,
+html:not(.dark) .crm-content .bg-white .bg-white\/80 {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.58) !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(10, 25, 47, 0.08);
+}
+html:not(.dark) .crm-content .bg-slate-50,
+html:not(.dark) .crm-content .bg-slate-50\/50,
+html:not(.dark) .crm-content .bg-slate-50\/70,
+html:not(.dark) .crm-content .bg-slate-50\/80 {
+  background-color: rgba(255, 255, 255, 0.32) !important;
+}
+html:not(.dark) .crm-content .border-slate-100,
+html:not(.dark) .crm-content .border-slate-200,
+html:not(.dark) .crm-content .border-slate-200\/80,
+html:not(.dark) .crm-content .border-slate-200\/90,
+html:not(.dark) .crm-content .border-slate-200\/60,
+html:not(.dark) .crm-content .border-\[\#e2e8f0\] {
+  border-color: rgba(255, 255, 255, 0.55) !important;
+}
+html:not(.dark) .crm-content .divide-slate-100 > :not(:last-child),
+html:not(.dark) .crm-content .divide-slate-200 > :not(:last-child) {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Barra de navegação e rail em vidro */
+html:not(.dark) .glass-nav {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.34));
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: var(--lg-specular), 0 10px 30px -14px rgba(10, 25, 47, 0.45);
+}
+.glass-nav-active {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px -4px rgba(10, 25, 47, 0.5);
+}
+
+/* Botões secundários em vidro */
+html:not(.dark) .glass-btn {
+  background: rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 6px -2px rgba(10, 25, 47, 0.18);
+  color: #0f172a;
+}
+html:not(.dark) .glass-btn:hover {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(255, 255, 255, 0.85);
+}
+html:not(.dark) .glass-ui button.bg-white:not(:disabled):hover,
+html:not(.dark) .glass-ui a.bg-white:hover {
+  background: rgba(255, 255, 255, 0.78) !important;
+}
+
+/* Inputs */
+html:not(.dark) .crm-content input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent),
+html:not(.dark) .crm-content select,
+html:not(.dark) .crm-content textarea:not(.bg-transparent),
+html:not(.dark) .glass-input {
+  background-color: rgba(255, 255, 255, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  box-shadow: inset 0 1px 2px rgba(10, 25, 47, 0.1);
+}
+
+/* Modal: vidro espesso */
+html:not(.dark) .glass-modal {
+  background: rgba(244, 247, 251, 0.78);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  backdrop-filter: blur(36px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: var(--lg-specular), 0 40px 90px -30px rgba(10, 25, 47, 0.6);
+}
+html:not(.dark) .glass-inset {
+  background: rgba(255, 255, 255, 0.45);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+html:not(.dark) .glass-row,
+html:not(.dark) .glass-chip {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(255, 255, 255, 0.85);
+}
+html:not(.dark) .glass-track { background: rgba(15, 39, 68, 0.12); }
+html:not(.dark) .glass-orb {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 1px 0 #fff;
+  color: var(--navy-900);
+}
+.brand-tile {
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 8px -2px rgba(10, 25, 47, 0.25);
+}
+
+/* ═══ Texto mais forte e nítido (tema claro) ═══ */
+html:not(.dark) .crm-content .text-slate-900,
+html:not(.dark) .crm-content .text-\[\#0f172a\] { color: #0b0f17 !important; }
+html:not(.dark) .crm-content .text-slate-800 { color: #111827 !important; }
+html:not(.dark) .crm-content .text-slate-700 { color: #1f2937 !important; }
+html:not(.dark) .crm-content .text-slate-600 { color: #273445 !important; }
+html:not(.dark) .crm-content .text-slate-500 { color: #3b4859 !important; }
+html:not(.dark) .crm-content .text-slate-400 { color: #556274 !important; }
+html:not(.dark) .glass-nav .text-slate-600,
+html:not(.dark) .glass-nav .text-slate-500 { color: #1f2937 !important; }

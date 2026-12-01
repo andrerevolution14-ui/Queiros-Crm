@@ -1,5 +1,6 @@
 "use client";
 
+import { CentenarioLogo } from "@/components/brand/centenario-logo";
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Lock, User, Loader2, ShieldCheck, AlertCircle, Eye, EyeOff } from "lucide-react";
@@ -49,10 +50,7 @@ function LoginForm() {
       <div className="glass-modal relative z-10 w-full max-w-md rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-col items-center text-center space-y-2">
           <div className="glass-chip px-5 py-3 rounded-xl mb-1">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brands/centenario-pe-dark.png" alt="Centenario" className="brand-logo h-8 w-auto dark:hidden" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brands/centenario-pe-light.png" alt="" aria-hidden className="brand-logo h-8 w-auto hidden dark:block" />
+              <CentenarioLogo heightClass="h-10" />
           </div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">Acesso Reservado</h1>
           <p className="text-xs text-slate-500 dark:text-sky-100/80 font-medium">

@@ -17,6 +17,7 @@ export const BUSINESS_BRANDS: Record<string, BusinessBrand> = {
   "biz-construcao": FREITAS,
   "biz-promocao": CENTENARIO,
   "biz-predios": CENTENARIO,
+  "biz-fixflip": CENTENARIO,
   "biz-wholetailing": QAMAR,
 };
 

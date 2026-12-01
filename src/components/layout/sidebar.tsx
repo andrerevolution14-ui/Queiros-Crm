@@ -27,13 +27,13 @@ interface SidebarProps {
 const navItems: { label: string; tab: ActiveTab; href: string; icon: LucideIcon }[] = [
   { label: "Dashboard", tab: "dashboard", href: "/", icon: LayoutDashboard },
   { label: "Tarefas", tab: "tasks", href: "/tasks", icon: CheckSquare },
+  { label: "Estudar", tab: "estudar", href: "/estudar", icon: GraduationCap },
   { label: "Calendário", tab: "calendar", href: "/calendar", icon: Calendar },
   { label: "Websites & Portais", tab: "websites", href: "/websites", icon: Globe },
   { label: "Objetivos Trimestrais", tab: "goals", href: "/goals", icon: Target },
   { label: "Lucro & Deals", tab: "finances", href: "/finances", icon: TrendingUp },
   { label: "Lucros Vindouros", tab: "vindouros", href: "/vindouros", icon: Sparkles },
   { label: "Notas & Guiões", tab: "notes", href: "/notes", icon: FileText },
-  { label: "Estudar", tab: "estudar", href: "/estudar", icon: GraduationCap },
   { label: "Documentos", tab: "documents", href: "/documents", icon: FolderLock },
 ];
 
@@ -112,12 +112,9 @@ export function Sidebar({
               href="/"
               onClick={() => previewTab("dashboard")}
               className={cn("hidden sm:flex items-center rounded-2xl px-4 h-11 overflow-hidden cursor-pointer", glass)}
-              title="Centenario — Private Equity & Real Estate"
+              title="Centenário"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brands/centenario-pe-dark.png" alt="Centenario" className="brand-logo h-6 w-auto dark:hidden" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brands/centenario-pe-light.png" alt="" aria-hidden className="brand-logo h-6 w-auto hidden dark:block" />
+              <CentenarioLogo heightClass="h-7" />
             </Link>
           </div>
 
@@ -260,7 +257,7 @@ export function Sidebar({
               onClick={() => { onCloseMobile(); previewTab("dashboard"); }}
               className="flex-1 flex items-center overflow-hidden cursor-pointer touch-manipulation"
             >
-              <CentenarioLogo size="lg" />
+              <CentenarioLogo heightClass="h-9" />
             </Link>
             <button
               type="button"
