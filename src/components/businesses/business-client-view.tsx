@@ -227,7 +227,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
             <div className="flex items-start sm:items-center gap-3.5">
               {getBusinessBrand(id) ? (
                 <span className="brand-tile w-14 h-14 rounded-2xl shrink-0 flex items-center justify-center">
-                  <BusinessMark bizId={id} className="p-2" />
+                  <BusinessMark bizId={id} />
                 </span>
               ) : (
                 <span

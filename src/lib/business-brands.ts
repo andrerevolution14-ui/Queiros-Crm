@@ -5,13 +5,15 @@
  */
 export interface BusinessBrand {
   name: string;
-  /** símbolo quadrado (azul-marinho sobre transparente) */
+  /** símbolo quadrado escuro, sem fundo (tema claro) */
   mark: string;
+  /** símbolo quadrado branco, sem fundo (modo noite) */
+  markLight: string;
 }
 
-const FREITAS: BusinessBrand = { name: "Freitas Renovações", mark: "/brands/freitas-mark.svg" };
-const CENTENARIO: BusinessBrand = { name: "Centenário — Construção Nova", mark: "/brands/centenario-mark.png" };
-const QAMAR: BusinessBrand = { name: "Qamar Properties", mark: "/brands/qamar-mark.png" };
+const FREITAS: BusinessBrand = { name: "Freitas Renovações", mark: "/brands/freitas-mark.svg", markLight: "/brands/freitas-mark-light.svg" };
+const CENTENARIO: BusinessBrand = { name: "Centenário — Construção Nova", mark: "/brands/centenario-mark.png", markLight: "/brands/centenario-mark-light.png" };
+const QAMAR: BusinessBrand = { name: "Qamar Properties", mark: "/brands/qamar-mark.png", markLight: "/brands/qamar-mark-light.png" };
 
 export const BUSINESS_BRANDS: Record<string, BusinessBrand> = {
   "biz-construcao": FREITAS,

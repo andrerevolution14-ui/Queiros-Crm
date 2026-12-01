@@ -181,7 +181,7 @@ export function Sidebar({
                     active ? "ring-2 ring-offset-2 ring-offset-white dark:ring-offset-slate-800 ring-slate-400" : "opacity-85 group-hover:opacity-100"
                   )}
                   style={{
-                    backgroundColor: biz.color_code,
+                    backgroundColor: getBusinessBrand(biz.id) ? undefined : biz.color_code,
                     ...(active ? { boxShadow: `0 0 0 2px ${biz.color_code}` } : {}),
                   }}
                 >
