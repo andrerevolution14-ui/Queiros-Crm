@@ -28,6 +28,8 @@ export interface Task {
   status: TaskStatus;
   due_date?: string | Date | null;
   business_id?: string | null;
+  /** Tarefa-mãe (passo de uma tarefa maior). null/undefined = tarefa principal. */
+  parent_id?: string | null;
   business?: Business | null;
   created_at: string | Date;
   updated_at: string | Date;

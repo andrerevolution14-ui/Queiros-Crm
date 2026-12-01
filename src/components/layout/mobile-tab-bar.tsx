@@ -31,7 +31,7 @@ export function MobileTabBar() {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-2 flex items-center justify-around pointer-events-auto"
+      className="mobile-glass-bar lg:hidden fixed bottom-0 left-0 right-0 z-40 px-2 flex items-center justify-around pointer-events-auto"
       style={{
         background: "rgba(255, 255, 255, 0.97)",
         backdropFilter: "blur(20px) saturate(180%)",

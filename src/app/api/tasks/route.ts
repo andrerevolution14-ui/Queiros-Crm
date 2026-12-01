@@ -48,6 +48,7 @@ export async function POST(request: NextRequest) {
       status,
       due_date: body.due_date || null,
       business_id: body.business_id || null,
+      parent_id: typeof body.parent_id === "string" && body.parent_id ? body.parent_id : null,
     });
 
     return NextResponse.json({ success: true, data: task }, { status: 201 });

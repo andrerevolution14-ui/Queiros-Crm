@@ -40,7 +40,7 @@ export function CentenarioLogo({ size = "md", showSubtitle = true }: CentenarioL
       <span
         className="font-black text-3xl tracking-wider leading-none"
         style={{
-          background: "linear-gradient(135deg, #0d9488, #0284c7)",
+          background: "linear-gradient(135deg, #0a84ff, #0284c7)",
           WebkitBackgroundClip: "text",
           WebkitTextFillColor: "transparent",
           backgroundClip: "text",
@@ -53,7 +53,7 @@ export function CentenarioLogo({ size = "md", showSubtitle = true }: CentenarioL
           CENTENARIO
         </span>
         {showSubtitle && (
-          <span className="text-[10px] font-bold text-[#0d9488] tracking-widest uppercase block mt-1">
+          <span className="text-[10px] font-bold text-[#0a84ff] tracking-widest uppercase block mt-1">
             Life & Business CRM
           </span>
         )}

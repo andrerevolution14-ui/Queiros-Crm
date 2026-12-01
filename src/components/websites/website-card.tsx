@@ -117,7 +117,7 @@ export function WebsiteCard({
     setTimeout(() => setCopied(false), 1500);
   };
 
-  const bizColor = business?.color_code || "#0d9488";
+  const bizColor = business?.color_code || "#0a84ff";
 
   return (
     <div
@@ -353,7 +353,7 @@ export function WebsiteRow({
     setTimeout(() => setCopied(false), 1500);
   };
 
-  const bizColor = business?.color_code || "#0d9488";
+  const bizColor = business?.color_code || "#0a84ff";
 
   return (
     <div

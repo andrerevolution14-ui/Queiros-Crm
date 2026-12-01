@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, createContext, useContext, ReactNode } from "react";
+import { useState, useEffect, useCallback, useMemo, createContext, useContext, ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Sidebar } from "./sidebar";
 import { TaskModal } from "../tasks/task-modal";
@@ -16,7 +16,14 @@ export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "goals" |
 interface CRMContextType {
   businesses: Business[];
   isDatabaseLive: boolean;
+  /** Só tarefas principais (os passos/subtarefas ficam dentro da tarefa-mãe). */
   tasks: Task[];
+  /** Todas as tarefas, incluindo passos/subtarefas. */
+  allTasks: Task[];
+  /** Passos diretos de uma tarefa, por ordem de criação. */
+  getSubtasks: (parentId: string) => Task[];
+  addSubtask: (parent: Task, title: string) => Promise<void>;
+  renameTask: (task: Task, title: string) => Promise<void>;
   events: Event[];
   notes: Note[];
   goals: Goal[];
@@ -42,7 +49,7 @@ interface CRMContextType {
     status?: TaskStatus;
     due_date?: string | null;
     business_id?: string | null;
-  }) => Promise<void>;
+  }) => Promise<Task | void>;
   toggleTask: (task: Task) => Promise<void>;
   deleteTask: (taskId: string) => Promise<void>;
   saveNote: (data: {
@@ -479,12 +486,14 @@ export function CRMShell({
     status?: TaskStatus;
     due_date?: string | null;
     business_id?: string | null;
-  }) => {
+  }): Promise<Task | void> => {
     const priority = data.priority || "MEDIUM";
     const status = data.status || "TODO";
     const bizId = data.business_id && data.business_id !== "general" && data.business_id !== "ALL" ? data.business_id : null;
 
     if (data.id) {
+      const previous = tasks.find((t) => t.id === data.id);
+      const businessChanged = (previous?.business_id ?? null) !== bizId;
       setTasks((prev) =>
         prev.map((t) =>
           t.id === data.id
@@ -495,6 +504,9 @@ export function CRMShell({
       try {
         const updated = await api.updateTask(data.id, { ...data, business_id: bizId, priority, status });
         setTasks((prev) => prev.map((t) => (t.id === data.id ? updated : t)));
+        // os passos acompanham o negócio da tarefa-mãe (feito no servidor) → refrescar
+        if (businessChanged) loadData();
+        return updated;
       } catch (e) {
         console.error("Erro ao actualizar tarefa:", e);
         await loadData();
@@ -547,6 +559,7 @@ export function CRMShell({
           }
           return prev;
         });
+        return created;
       } catch (e) {
         console.error("Erro ao criar tarefa:", e);
         setTasks((prev) => prev.filter((t) => t.id !== tempId));
@@ -567,11 +580,93 @@ export function CRMShell({
   };
 
   const deleteTask = async (taskId: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== taskId));
+    setTasks((prev) => {
+      // remove a tarefa e todos os seus passos (o servidor faz o mesmo)
+      const gone = new Set([taskId]);
+      let grew = true;
+      while (grew) {
+        grew = false;
+        for (const t of prev) {
+          if (t.parent_id && gone.has(t.parent_id) && !gone.has(t.id)) {
+            gone.add(t.id);
+            grew = true;
+          }
+        }
+      }
+      return prev.filter((t) => !gone.has(t.id));
+    });
     try {
       await api.deleteTask(taskId);
     } catch (e) {
       console.error("Erro ao eliminar tarefa:", e);
+      await loadData();
+    }
+  };
+
+  // ── Subtarefas / passos ─────────────────────────────────────
+  const topLevelTasks = useMemo(() => tasks.filter((t) => !t.parent_id), [tasks]);
+
+  const subtasksByParent = useMemo(() => {
+    const map = new Map<string, Task[]>();
+    for (const t of tasks) {
+      if (!t.parent_id) continue;
+      const list = map.get(t.parent_id) ?? [];
+      list.push(t);
+      map.set(t.parent_id, list);
+    }
+    for (const list of map.values()) {
+      list.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+    }
+    return map;
+  }, [tasks]);
+
+  const getSubtasks = useCallback(
+    (parentId: string) => subtasksByParent.get(parentId) ?? [],
+    [subtasksByParent]
+  );
+
+  const addSubtask = async (parent: Task, title: string) => {
+    const clean = title.trim();
+    if (!clean || parent.id.startsWith("temp-")) return;
+    const tempId = `temp-step-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    const now = new Date().toISOString();
+    const optimistic: Task = {
+      id: tempId,
+      title: clean,
+      description: null,
+      priority: parent.priority,
+      status: "TODO",
+      due_date: null,
+      business_id: parent.business_id ?? null,
+      business: parent.business ?? null,
+      parent_id: parent.id,
+      created_at: now,
+      updated_at: now,
+    };
+    setTasks((prev) => [...prev, optimistic]);
+    try {
+      const created = await api.createTask({
+        title: clean,
+        priority: parent.priority,
+        status: "TODO",
+        business_id: parent.business_id ?? null,
+        parent_id: parent.id,
+      });
+      setTasks((prev) => prev.map((t) => (t.id === tempId ? created : t)));
+    } catch (e) {
+      console.error("Erro ao criar passo:", e);
+      setTasks((prev) => prev.filter((t) => t.id !== tempId));
+    }
+  };
+
+  const renameTask = async (task: Task, title: string) => {
+    const clean = title.trim();
+    if (!clean || clean === task.title || task.id.startsWith("temp-")) return;
+    setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, title: clean } : t)));
+    try {
+      await api.updateTask(task.id, { title: clean });
+    } catch (e) {
+      console.error("Erro ao renomear tarefa:", e);
       await loadData();
     }
   };
@@ -1039,7 +1134,11 @@ export function CRMShell({
       value={{
         businesses,
         isDatabaseLive,
-        tasks,
+        tasks: topLevelTasks,
+        allTasks: tasks,
+        getSubtasks,
+        addSubtask,
+        renameTask,
         events,
         notes,
         goals,
@@ -1080,7 +1179,11 @@ export function CRMShell({
         onOpenCommandBar: () => setIsCommandBarOpen(true),
       }}
     >
-      <div className="aero-bg relative flex flex-col min-h-screen text-[#0f172a] dark:text-[#f8fafc] transition-colors duration-200">
+      <div className="aero-bg glass-ui relative flex flex-col min-h-screen text-[#0f172a] dark:text-[#f8fafc] transition-colors duration-200">
+        {/* bolhas de luz decorativas (Liquid Glass / Aero) */}
+        <span aria-hidden className="glass-bubble hidden sm:block w-40 h-40 top-[18%] left-[6%]" />
+        <span aria-hidden className="glass-bubble hidden md:block w-24 h-24 top-[58%] right-[4%] [animation-delay:-6s]" />
+        <span aria-hidden className="glass-bubble w-16 h-16 bottom-[10%] left-[42%] [animation-delay:-11s]" />
         <Sidebar
           businesses={businesses}
           isDatabaseLive={isDatabaseLive}
@@ -1089,7 +1192,7 @@ export function CRMShell({
           onOpenNewTaskModal={() => openNewTaskModal()}
           onOpenCommandBar={() => setIsCommandBarOpen(true)}
         />
-        <div className="flex-1 flex flex-col min-w-0 mx-2 sm:mx-4 lg:ml-24 lg:mr-4 mt-3 mb-20 lg:mb-4 rounded-3xl overflow-clip border border-white/30 shadow-[0_20px_60px_rgba(0,20,40,0.5)] transition-colors duration-200">
+        <div className="flex-1 flex flex-col min-w-0 mx-2 sm:mx-4 lg:ml-24 lg:mr-4 mt-3 mb-20 lg:mb-4 rounded-[30px] overflow-clip crm-content transition-colors duration-200">
           {children}
         </div>
         <MobileTabBar />

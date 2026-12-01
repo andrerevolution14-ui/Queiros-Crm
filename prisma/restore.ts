@@ -1,3 +1,4 @@
+import { ensureSchema } from "../src/lib/schema-guard";
 import { Prisma, PrismaClient } from "@prisma/client";
 import fs from "node:fs";
 import path from "node:path";
@@ -34,6 +35,8 @@ function resolveBackupPath(arg: string): string {
 }
 
 async function main() {
+  // Garante colunas novas (aditivas) antes de ler/escrever tarefas
+  await withRetry(() => ensureSchema(prisma));
   const arg = process.argv[2];
 
   if (!arg) {

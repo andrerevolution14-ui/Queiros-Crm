@@ -70,7 +70,7 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body suppressHydrationWarning className="min-h-full bg-[#f8fafc] text-[#0f172a] flex flex-col font-sans selection:bg-[#0d9488]/20 selection:text-[#0d9488]">
+      <body suppressHydrationWarning className="min-h-full bg-[#f8fafc] text-[#0f172a] flex flex-col font-sans selection:bg-[#0a84ff]/20 selection:text-[#0a84ff]">
         <CRMShell
           initialBusinesses={businesses}
           initialTasks={tasks}

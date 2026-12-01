@@ -48,10 +48,14 @@ model Task {
   due_date    DateTime?
   business_id String?
   business    Business?  @relation(fields: [business_id], references: [id], onDelete: Cascade)
+  // Subtarefas / passos: tarefa-mãe (null = tarefa principal). Coluna opcional e aditiva —
+  // é criada automaticamente em produção por src/lib/schema-guard.ts (nenhum dado é alterado).
+  parent_id   String?
   created_at  DateTime   @default(now())
   updated_at  DateTime   @updatedAt
 
   @@index([business_id])
+  @@index([parent_id])
   @@index([status])
   @@index([priority])
   @@index([due_date])

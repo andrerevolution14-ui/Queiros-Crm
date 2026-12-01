@@ -1,5 +1,6 @@
 "use client";
 
+import { StepProgressPill } from "@/components/tasks/task-steps";
 import { useState } from "react";
 import { Task, Business } from "@/lib/types";
 import { PRIORITY_STYLES, STATUS_LABELS } from "@/lib/constants";
@@ -152,7 +153,7 @@ export function GlobalTaskList({
       <div className="divide-y divide-slate-100">
         {filteredTasks.length === 0 ? (
           <div className="p-12 text-center">
-            <CheckCircle2 className="w-9 h-9 mx-auto mb-2 text-[#0d9488] opacity-40" />
+            <CheckCircle2 className="w-9 h-9 mx-auto mb-2 text-[#0a84ff] opacity-40" />
             <p className="text-sm font-bold text-slate-700">
               Nenhuma tarefa pendente encontrada.
             </p>
@@ -186,15 +187,16 @@ export function GlobalTaskList({
                     title={isDone ? "Marcar como a fazer" : "Marcar como concluída"}
                   >
                     {isDone ? (
-                      <CheckCircle2 className="w-5 h-5 text-[#0d9488]" />
+                      <CheckCircle2 className="w-5 h-5 text-[#0a84ff]" />
                     ) : (
-                      <Circle className="w-5 h-5 text-slate-400 hover:text-[#0d9488] transition-colors" />
+                      <Circle className="w-5 h-5 text-slate-400 hover:text-[#0a84ff] transition-colors" />
                     )}
                   </button>
 
                   <div
                     className="min-w-0 flex-1 cursor-pointer select-none"
-                    onClick={() => onToggleStatus(task)}
+                    onClick={() => onEditTask(task)}
+                    title="Abrir tarefa e passos"
                   >
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
@@ -223,6 +225,7 @@ export function GlobalTaskList({
                         {task.description}
                       </p>
                     )}
+                    {!isDone && <StepProgressPill task={task} className="max-w-md" />}
                   </div>
                 </div>
 

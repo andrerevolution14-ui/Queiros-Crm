@@ -1,4 +1,5 @@
 import { prisma, withRetry } from "./prisma";
+import { ensureSchema } from "./schema-guard";
 import { PRECONFIGURED_BUSINESSES } from "./constants";
 import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, TaskStatus, Priority } from "./types";
 import { sortTasksByPriorityAndDueDate } from "./task-utils";
@@ -15,6 +16,7 @@ function mapTask(t: any): Task {
     status: t.status as TaskStatus,
     due_date: t.due_date ? t.due_date.toISOString() : null,
     business_id: t.business_id ?? null,
+    parent_id: t.parent_id ?? null,
     business: t.business
       ? { id: t.business.id, name: t.business.name, color_code: t.business.color_code, description: t.business.description }
       : null,
@@ -147,9 +149,10 @@ export async function checkDatabaseConnection(): Promise<boolean> {
 // ─── BUSINESSES ──────────────────────────────────────────────
 export async function getBusinesses(): Promise<Business[]> {
   try {
+    await withRetry(() => ensureSchema(prisma));
     let rows = await withRetry(() =>
       prisma.business.findMany({
-        include: { _count: { select: { tasks: true, events: true, notes: true } } },
+        include: { _count: { select: { tasks: { where: { parent_id: null } }, events: true, notes: true } } },
         orderBy: { created_at: "asc" },
       })
     );
@@ -169,7 +172,7 @@ export async function getBusinesses(): Promise<Business[]> {
       // Re-fetch after upsert
       rows = await withRetry(() =>
         prisma.business.findMany({
-          include: { _count: { select: { tasks: true, events: true, notes: true } } },
+          include: { _count: { select: { tasks: { where: { parent_id: null } }, events: true, notes: true } } },
           orderBy: { created_at: "asc" },
         })
       );
@@ -217,6 +220,7 @@ export async function getTasks(options?: {
   if (options?.business_id) where.business_id = options.business_id;
   if (options?.status) where.status = options.status;
 
+  await withRetry(() => ensureSchema(prisma));
   const tasks = await withRetry(() =>
     prisma.task.findMany({
       where,
@@ -234,7 +238,18 @@ export async function createTask(data: {
   status?: TaskStatus;
   due_date?: string | null;
   business_id?: string | null;
+  parent_id?: string | null;
 }): Promise<Task> {
+  await withRetry(() => ensureSchema(prisma));
+  let businessId = data.business_id ?? null;
+  if (data.parent_id) {
+    // Um passo herda sempre o negócio da tarefa-mãe
+    const parent = await withRetry(() =>
+      prisma.task.findUnique({ where: { id: data.parent_id! }, select: { business_id: true } })
+    );
+    if (!parent) throw new Error("Tarefa-mãe não encontrada.");
+    businessId = parent.business_id ?? null;
+  }
   const created = await withRetry(() =>
     prisma.task.create({
       data: {
@@ -243,7 +258,8 @@ export async function createTask(data: {
         priority: data.priority,
         status: data.status ?? "TODO",
         due_date: data.due_date ? new Date(data.due_date) : null,
-        business_id: data.business_id ?? null,
+        business_id: businessId,
+        parent_id: data.parent_id ?? null,
       },
       include: { business: true },
     })
@@ -262,22 +278,55 @@ export async function updateTask(
     business_id: string | null;
   }>
 ): Promise<Task | null> {
-  const payload: Record<string, unknown> = { ...data };
+  const ALLOWED = ["title", "description", "priority", "status", "due_date", "business_id"] as const;
+  const payload: Record<string, unknown> = {};
+  for (const k of ALLOWED) {
+    if ((data as Record<string, unknown>)[k] !== undefined) payload[k] = (data as Record<string, unknown>)[k];
+  }
   if (data.due_date !== undefined) {
     payload.due_date = data.due_date ? new Date(data.due_date) : null;
   }
   try {
+    await withRetry(() => ensureSchema(prisma));
     const updated = await withRetry(() =>
       prisma.task.update({ where: { id }, data: payload, include: { business: true } })
     );
+    // Mudar o negócio de uma tarefa leva os seus passos consigo
+    if (payload.business_id !== undefined) {
+      const ids = await collectDescendantIds(id);
+      if (ids.length > 0) {
+        await withRetry(() =>
+          prisma.task.updateMany({ where: { id: { in: ids } }, data: { business_id: payload.business_id as string | null } })
+        );
+      }
+    }
     return mapTask(updated);
   } catch {
     return null;
   }
 }
 
+/** IDs de todos os passos (e sub-passos) de uma tarefa. */
+async function collectDescendantIds(rootId: string): Promise<string[]> {
+  const result: string[] = [];
+  let frontier = [rootId];
+  while (frontier.length > 0) {
+    const children = await withRetry(() =>
+      prisma.task.findMany({ where: { parent_id: { in: frontier } }, select: { id: true } })
+    );
+    frontier = children.map((c) => c.id).filter((cid) => !result.includes(cid) && cid !== rootId);
+    result.push(...frontier);
+  }
+  return result;
+}
+
 export async function deleteTask(id: string): Promise<boolean> {
   try {
+    await withRetry(() => ensureSchema(prisma));
+    const descendants = await collectDescendantIds(id);
+    if (descendants.length > 0) {
+      await withRetry(() => prisma.task.deleteMany({ where: { id: { in: descendants } } }));
+    }
     await withRetry(() => prisma.task.delete({ where: { id } }));
     return true;
   } catch {

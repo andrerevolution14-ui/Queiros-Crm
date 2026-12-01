@@ -3,8 +3,10 @@
 import { useState, useEffect, useRef } from "react";
 import { Task, Business, Priority, TaskStatus } from "@/lib/types";
 import { PRIORITY_LABELS } from "@/lib/constants";
-import { X, AlertCircle } from "lucide-react";
+import { X, AlertCircle, ListTree } from "lucide-react";
 import { format } from "date-fns";
+import { useCRM } from "@/components/layout/crm-shell";
+import { TaskStepsPanel } from "./task-steps";
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -12,7 +14,7 @@ interface TaskModalProps {
   onSave: (data: {
     id?: string; title: string; description?: string;
     priority: Priority; status: TaskStatus; due_date?: string | null; business_id?: string | null;
-  }) => Promise<void>;
+  }) => Promise<Task | void>;
   businesses: Business[];
   initialTask?: Task | null;
   defaultBusinessId?: string;
@@ -27,6 +29,10 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
   const [dueDate, setDueDate] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [stepsDraft, setStepsDraft] = useState("");
+  const { allTasks, addSubtask } = useCRM();
+  // versão "viva" da tarefa (para ver os passos atualizados)
+  const liveTask = initialTask ? allTasks.find((t) => t.id === initialTask.id) ?? initialTask : null;
 
   const prevOpenRef = useRef(false);
   const prevInitialTaskIdRef = useRef<string | undefined>(undefined);
@@ -60,6 +66,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
         setDueDate("");
         setBusinessId(defaultBusinessId || "");
       }
+      setStepsDraft("");
       setError(null);
     }
 
@@ -74,7 +81,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
     if (!title.trim()) { setError("O título da tarefa é obrigatório."); return; }
     setIsSubmitting(true);
     try {
-      await onSave({
+      const saved = await onSave({
         id: initialTask?.id,
         title: title.trim(),
         description: description.trim() || undefined,
@@ -83,21 +90,23 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
         due_date: dueDate || null,
         business_id: businessId || null,
       });
+      // Passos escritos na criação: um por linha
+      const lines = stepsDraft.split("\n").map((l) => l.replace(/^[-*•\d.)\s]+/, "").trim()).filter(Boolean);
+      if (!initialTask && saved && lines.length > 0) {
+        for (const line of lines) await addSubtask(saved, line);
+      }
       onClose();
     } catch { setError("Erro ao guardar. Tente novamente."); }
     finally { setIsSubmitting(false); }
   };
 
   const inputStyle = {
-    background: "#f8fafc",
-    border: "1px solid #cbd5e1",
-    color: "#0f172a",
-    borderRadius: "8px",
+    borderRadius: "12px",
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs animate-in overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 glass-overlay animate-in overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -105,19 +114,17 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
       aria-modal="true"
     >
       <div
-        className="w-full max-w-lg rounded-xl p-5 sm:p-6 bg-white border border-[#e2e8f0] shadow-2xl relative text-slate-900 max-h-[92vh] overflow-y-auto my-auto"
+        className={`glass-modal w-full ${initialTask ? "max-w-2xl" : "max-w-lg"} rounded-[28px] p-5 sm:p-7 relative text-slate-900 max-h-[92vh] overflow-y-auto my-auto`}
       >
-        {/* Straight accent header line combining sharp and rounded design */}
-        <div className="h-1.5 w-full bg-[#0d9488] absolute top-0 left-0" />
 
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-[#e2e8f0] pt-1">
+        <div className="flex items-center justify-between pb-4 border-b border-white/60 pt-1">
           <div>
             <h2 className="text-[17px] font-extrabold text-[#0f172a]">
               {initialTask ? "Editar Tarefa" : "Nova Tarefa"}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Associa a um negócio para controlo diário
+              {initialTask ? "Detalhes, passos e progresso" : "Associa a um negócio e divide em passos"}
             </p>
           </div>
           <button
@@ -130,8 +137,8 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
         </div>
 
         {error && (
-          <div className="mt-4 p-3 rounded-lg text-xs font-semibold flex items-center gap-2 bg-[#f0fdfa] border border-[#99f6e4] text-[#0d9488]">
-            <AlertCircle className="w-4 h-4 shrink-0 text-[#0d9488]" />
+          <div className="mt-4 p-3 rounded-lg text-xs font-semibold flex items-center gap-2 bg-rose-50/80 border border-rose-200 text-rose-700">
+            <AlertCircle className="w-4 h-4 shrink-0" />
             {error}
           </div>
         )}
@@ -140,12 +147,12 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
           {/* Title */}
           <div>
             <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
-              Título <span className="text-[#0d9488]">*</span>
+              Título <span className="text-sky-600">*</span>
             </label>
             <input
               type="text" required placeholder="Ex: Análise de contrato-promessa..."
               value={title} onChange={(e) => setTitle(e.target.value)}
-              className="w-full h-10 px-3.5 text-sm font-medium focus:outline-none focus:border-[#0d9488] focus:bg-white transition-colors placeholder:text-slate-400"
+              className="w-full h-10 px-3.5 text-sm font-medium focus:outline-none glass-input transition-colors placeholder:text-slate-400"
               style={inputStyle}
             />
           </div>
@@ -156,7 +163,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
             <textarea
               rows={2} placeholder="Detalhes, prazos, contactos..."
               value={description} onChange={(e) => setDescription(e.target.value)}
-              className="w-full p-3 text-sm font-medium focus:outline-none focus:border-[#0d9488] focus:bg-white resize-none transition-colors placeholder:text-slate-400"
+              className="w-full p-3 text-sm font-medium focus:outline-none glass-input resize-none transition-colors placeholder:text-slate-400"
               style={{ ...inputStyle, lineHeight: "1.5" }}
             />
           </div>
@@ -168,7 +175,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
                 Negócio / Frente
               </label>
               <select value={businessId} onChange={(e) => setBusinessId(e.target.value)}
-                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer focus:border-[#0d9488] focus:bg-white"
+                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer glass-input"
                 style={inputStyle}
               >
                 <option value="" className="bg-white text-slate-900 font-bold">📋 Geral (Sem negócio específico)</option>
@@ -178,7 +185,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">Prioridade</label>
               <select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}
-                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer focus:border-[#0d9488] focus:bg-white"
+                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer glass-input"
                 style={inputStyle}
               >
                 {(Object.keys(PRIORITY_LABELS) as Priority[]).map((p) => (
@@ -193,14 +200,14 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">Data Limite</label>
               <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)}
-                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer focus:border-[#0d9488] focus:bg-white"
+                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer glass-input"
                 style={inputStyle}
               />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">Estado</label>
               <select value={status} onChange={(e) => setStatus(e.target.value as TaskStatus)}
-                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer focus:border-[#0d9488] focus:bg-white"
+                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer glass-input"
                 style={inputStyle}
               >
                 <option value="TODO" className="bg-white text-slate-900">Não Feita</option>
@@ -209,19 +216,38 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
             </div>
           </div>
 
+          {/* Passos */}
+          {liveTask ? (
+            <TaskStepsPanel task={liveTask} />
+          ) : (
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
+                <ListTree className="w-3.5 h-3.5 text-sky-600" /> Passos <span className="normal-case font-semibold text-slate-400 tracking-normal">(opcional · um por linha)</span>
+              </label>
+              <textarea
+                rows={3}
+                placeholder={"Comprar o domínio\nComprar o logo\nFazer os VSLs"}
+                value={stepsDraft}
+                onChange={(e) => setStepsDraft(e.target.value)}
+                className="w-full p-3 text-sm font-medium focus:outline-none glass-input resize-none transition-colors placeholder:text-slate-400"
+                style={{ ...inputStyle, lineHeight: "1.5" }}
+              />
+            </div>
+          )}
+
           {/* Footer buttons */}
-          <div className="pt-4 flex items-center justify-end gap-2.5 border-t border-[#e2e8f0]">
+          <div className="pt-4 flex items-center justify-end gap-2.5 border-t border-white/60">
             <button
               type="button"
               onClick={onClose}
-              className="h-10 px-4 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-[#cbd5e1] transition-colors cursor-pointer touch-manipulation"
+              className="glass-btn h-10 px-4 rounded-full text-xs font-bold text-slate-700 cursor-pointer touch-manipulation"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-10 px-5 rounded-lg text-xs font-extrabold bg-[#0d9488] hover:bg-[#0f766e] text-white shadow-xs disabled:opacity-50 active:opacity-85 transition-all border border-[#0d9488] cursor-pointer touch-manipulation"
+              className="glass-btn-primary h-10 px-6 rounded-full text-xs font-extrabold text-white disabled:opacity-50 cursor-pointer touch-manipulation"
             >
               {isSubmitting ? "A guardar..." : initialTask ? "Atualizar" : "Criar Tarefa"}
             </button>

@@ -137,6 +137,7 @@ export const api = {
     status?: TaskStatus;
     due_date?: string | null;
     business_id?: string | null;
+    parent_id?: string | null;
   }): Promise<Task> {
     return apiFetch<Task>("/api/tasks", {
       method: "POST",

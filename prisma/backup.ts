@@ -1,3 +1,4 @@
+import { ensureSchema } from "../src/lib/schema-guard";
 import { PrismaClient } from "@prisma/client";
 import path from "node:path";
 import { BACKUP_DIR, BACKUP_IN_CLOUD, MAX_BACKUPS, runBackup, withRetry } from "./backup-lib";
@@ -6,6 +7,8 @@ import { resolveDocumentsDir, syncDocumentsToDrive } from "../src/lib/document-s
 const prisma = new PrismaClient();
 
 async function main() {
+  // Garante colunas novas (aditivas) antes de ler/escrever tarefas
+  await withRetry(() => ensureSchema(prisma));
   const accept = process.argv.includes("--aceitar");
 
   console.log(`[${new Date().toISOString()}] A criar backup em ${BACKUP_DIR} ...`);

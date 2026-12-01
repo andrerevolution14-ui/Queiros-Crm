@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Header } from "@/components/layout/header";
+import { StepProgressPill } from "./task-steps";
 import { useCRM } from "@/components/layout/crm-shell";
 import { Task } from "@/lib/types";
 import { PRIORITY_STYLES } from "@/lib/constants";
@@ -65,6 +66,10 @@ export function TasksViewContent() {
   const [activeListTab, setActiveListTab] = useState<"PENDING" | "DONE">("PENDING");
 
   const handleToggle = (task: Task) => toggleTask(task);
+
+  // As concluídas só se veem dentro de cada negócio. "Geral" não tem página própria,
+  // por isso é o único filtro onde aparece o acesso discreto às concluídas.
+  const listTab: "PENDING" | "DONE" = filterBizId === "GENERAL" ? activeListTab : "PENDING";
   const handleDelete = (id: string) => deleteTask(id);
 
   // Ordenação estrita: prioridade mais alta primeiro (Urgente -> Alta -> Média -> Baixa)
@@ -80,12 +85,18 @@ export function TasksViewContent() {
 
   const pending = filtered.filter((t) => t.status !== "DONE");
   const done = filtered.filter((t) => t.status === "DONE");
-  const displayed = activeListTab === "DONE" ? done : pending;
+  const displayed = listTab === "DONE" ? done : pending;
 
   // Global KPIs
   const allPending = tasks.filter((t) => t.status !== "DONE");
   const allUrgent = tasks.filter((t) => t.status !== "DONE" && (t.priority === "URGENT" || t.priority === "HIGH"));
-  const allDone = tasks.filter((t) => t.status === "DONE");
+  const allToday = tasks.filter((t) => {
+    if (t.status === "DONE" || !t.due_date) return false;
+    const d = new Date(t.due_date);
+    const end = new Date();
+    end.setHours(23, 59, 59, 999);
+    return d.getTime() <= end.getTime();
+  });
 
   return (
     <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] text-[#0f172a] min-h-screen">
@@ -132,19 +143,19 @@ export function TasksViewContent() {
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-emerald-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
-            <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-teal-600 absolute top-0 left-0" />
+          <div className="p-4 rounded-2xl bg-white border border-sky-200/80 shadow-xs relative overflow-hidden flex flex-col justify-between">
+            <div className="h-1 w-full bg-gradient-to-r from-sky-400 to-blue-600 absolute top-0 left-0" />
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider">Concluídas</span>
-              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                <CheckCircle2 className="w-4 h-4" />
+              <span className="text-xs font-bold text-sky-800 uppercase tracking-wider">Para Hoje</span>
+              <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
+                <Calendar className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-emerald-900">
-                {isLoading ? "..." : allDone.length}
+              <span className="text-2xl sm:text-3xl font-black text-sky-900">
+                {isLoading ? "..." : allToday.length}
               </span>
-              <span className="text-xs font-semibold text-emerald-700">finalizadas</span>
+              <span className="text-xs font-semibold text-sky-700">hoje ou em atraso</span>
             </div>
           </div>
         </div>
@@ -190,7 +201,7 @@ export function TasksViewContent() {
                   filterBizId === "ALL" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                 )}
               >
-                {tasks.length}
+                {allPending.length}
               </span>
             </button>
 
@@ -210,12 +221,12 @@ export function TasksViewContent() {
                   filterBizId === "GENERAL" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                 )}
               >
-                {tasks.filter((t) => !t.business_id).length}
+                {allPending.filter((t) => !t.business_id).length}
               </span>
             </button>
 
             {businesses.map((b) => {
-              const count = tasks.filter((t) => t.business_id === b.id).length;
+              const count = allPending.filter((t) => t.business_id === b.id).length;
               const isActive = filterBizId === b.id;
               return (
                 <button
@@ -258,54 +269,25 @@ export function TasksViewContent() {
           {/* Table Header & Segmented Tabs */}
           <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 bg-white pt-5">
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setActiveListTab("PENDING")}
-                className={cn(
-                  "px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer touch-manipulation flex items-center gap-1.5",
-                  activeListTab === "PENDING"
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-                )}
-              >
-                <span>Ações Pendentes ({pending.length})</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveListTab("DONE")}
-                className={cn(
-                  "px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer touch-manipulation flex items-center gap-1.5",
-                  activeListTab === "DONE"
-                    ? "bg-emerald-600 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-                )}
-              >
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Concluídas ({done.length})</span>
-              </button>
+              <span className="px-3.5 py-1.5 rounded-xl text-xs font-black bg-slate-900 text-white shadow-xs">
+                {listTab === "DONE" ? "Concluídas · Geral" : `Ações Pendentes (${pending.length})`}
+              </span>
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
-              {activeListTab === "DONE" && done.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    done.forEach((t) => deleteTask(t.id));
-                  }}
-                  className="px-2.5 py-1 rounded-xl text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer touch-manipulation flex items-center gap-1"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Limpar Concluídas ({done.length})</span>
-                </button>
-              )}
-
+            {filterBizId === "GENERAL" ? (
+              <button
+                type="button"
+                onClick={() => setActiveListTab(listTab === "DONE" ? "PENDING" : "DONE")}
+                className="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer touch-manipulation flex items-center gap-1.5"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                <span>{listTab === "DONE" ? "Voltar às pendentes" : "Ver concluídas"}</span>
+              </button>
+            ) : (
               <div className="text-xs font-semibold text-slate-500">
-                {activeListTab === "PENDING"
-                  ? `${pending.length} tarefas a aguardar resolução`
-                  : `${done.length} tarefas finalizadas`}
+                As concluídas ficam guardadas dentro de cada negócio
               </div>
-            </div>
+            )}
           </div>
 
           {/* Task rows */}
@@ -329,14 +311,7 @@ export function TasksViewContent() {
                   ? "Tudo em dia! Sem pendências nesta frente."
                   : "Nenhuma tarefa encontrada para este filtro."}
               </p>
-              {pending.length === 0 && done.length > 0 && (
-                <button
-                  onClick={() => setActiveListTab("DONE")}
-                  className="text-xs font-bold text-teal-600 hover:underline"
-                >
-                  Rever tarefas concluídas ({done.length})
-                </button>
-              )}
+
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
@@ -378,7 +353,8 @@ export function TasksViewContent() {
                     {/* Content Clickable */}
                     <div
                       className="min-w-0 flex-1 cursor-pointer select-none"
-                      onClick={() => handleToggle(task)}
+                      onClick={() => openEditTaskModal(task)}
+                      title="Abrir tarefa e passos"
                     >
                       <span
                         className={cn(
@@ -393,6 +369,7 @@ export function TasksViewContent() {
                           {task.description}
                         </p>
                       )}
+                      {!isDone && <StepProgressPill task={task} className="max-w-md" />}
                     </div>
 
                     {/* Badges */}

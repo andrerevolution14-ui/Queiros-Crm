@@ -34,8 +34,7 @@ const navItems: { label: string; tab: ActiveTab; href: string; icon: LucideIcon 
   { label: "Documentos", tab: "documents", href: "/documents", icon: FolderLock },
 ];
 
-const glass =
-  "bg-gradient-to-b from-white/25 to-white/5 backdrop-blur-xl border border-white/30 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_30px_rgba(0,20,40,0.45)]";
+const glass = "glass-nav";
 
 function LiveDate() {
   const [now, setNow] = useState<Date | null>(null);
@@ -56,14 +55,14 @@ function LiveDate() {
 
   return (
     <div className={cn("flex items-center gap-3 h-11 pl-3 pr-4 rounded-full", glass)} suppressHydrationWarning>
-      <span className="w-7 h-7 rounded-full bg-gradient-to-b from-cyan-200 to-teal-500 flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
-        <Clock className="w-3.5 h-3.5 text-slate-900" />
+      <span className="w-7 h-7 rounded-full glass-nav-active flex items-center justify-center">
+        <Clock className="w-3.5 h-3.5 text-white" />
       </span>
       <div className="leading-tight text-right sm:text-left" suppressHydrationWarning>
-        <div className="hidden sm:block text-[11px] font-bold capitalize text-white" suppressHydrationWarning>
+        <div className="hidden sm:block text-[11px] font-bold capitalize text-slate-800 dark:text-sky-50" suppressHydrationWarning>
           {weekday}, {date}
         </div>
-        <div className="text-[11px] font-mono font-semibold text-cyan-200 tabular-nums" suppressHydrationWarning>
+        <div className="text-[11px] font-mono font-semibold text-sky-600 dark:text-sky-300 tabular-nums" suppressHydrationWarning>
           {time}
         </div>
       </div>
@@ -102,16 +101,20 @@ export function Sidebar({
               type="button"
               onClick={openMobileMenu}
               aria-label="Abrir menu"
-              className={cn("lg:hidden w-10 h-10 rounded-full flex items-center justify-center text-white cursor-pointer touch-manipulation", glass)}
+              className={cn("lg:hidden w-10 h-10 rounded-full flex items-center justify-center text-sky-800 dark:text-sky-100 cursor-pointer touch-manipulation", glass)}
             >
               <Menu className="w-5 h-5" />
             </button>
             <Link
               href="/"
               onClick={() => setActiveTab("dashboard")}
-              className={cn("hidden sm:flex items-center rounded-full px-3 h-11 overflow-hidden cursor-pointer", glass)}
+              className={cn("hidden sm:flex items-center rounded-full px-4 h-11 overflow-hidden cursor-pointer", glass)}
+              title="Centenario — Private Equity & Real Estate"
             >
-              <CentenarioLogo size="sm" showSubtitle={false} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brands/centenario-pe-dark.png" alt="Centenario" className="brand-logo h-6 w-auto dark:hidden" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brands/centenario-pe-light.png" alt="" aria-hidden className="brand-logo h-6 w-auto hidden dark:block" />
             </Link>
           </div>
 
@@ -132,11 +135,11 @@ export function Sidebar({
                   className={cn(
                     "flex items-center gap-2 h-9 px-3 rounded-full text-[12.5px] transition-all cursor-pointer touch-manipulation",
                     isActive
-                      ? "bg-gradient-to-b from-cyan-200 via-cyan-400 to-teal-500 text-slate-900 font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_4px_14px_rgba(0,220,255,0.45)]"
-                      : "text-white/80 hover:text-white hover:bg-white/15 font-medium"
+                      ? "glass-nav-active font-bold"
+                      : "text-slate-600 dark:text-sky-100/80 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10 font-medium"
                   )}
                 >
-                  <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-slate-900" : "text-cyan-200")} />
+                  <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-white" : "text-sky-600 dark:text-sky-300")} />
                   <span className={cn(isActive ? "inline" : "hidden 2xl:inline")}>
                     {item.label.split(" ")[0]}
                   </span>
@@ -175,10 +178,10 @@ export function Sidebar({
                 <span
                   className={cn(
                     "w-10 h-10 rounded-full flex items-center justify-center text-[13px] font-black text-white transition-all group-hover:scale-110",
-                    active ? "ring-2 ring-white/80 shadow-[0_0_16px_rgba(120,240,255,0.6)]" : "opacity-85 group-hover:opacity-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]"
+                    active ? "ring-2 ring-white shadow-[0_0_18px_rgba(52,170,255,0.6)]" : "opacity-90 group-hover:opacity-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-3px_6px_rgba(0,0,0,0.15)]"
                   )}
                   style={{
-                    backgroundColor: biz.color_code,
+                    background: `radial-gradient(circle at 32% 25%, rgba(255,255,255,0.65), transparent 55%), ${biz.color_code}`,
                     ...(active ? { boxShadow: `0 0 0 2px ${biz.color_code}` } : {}),
                   }}
                 >
@@ -192,13 +195,13 @@ export function Sidebar({
           })}
         </div>
 
-        <div className="w-6 h-px bg-white/30 my-1" />
+        <div className="w-6 h-px bg-sky-300/50 my-1" />
 
         <button
           type="button"
           onClick={toggleTheme}
           aria-label={theme === "dark" ? "Ativar Modo Claro" : "Ativar Modo Noite"}
-          className="group relative w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-colors cursor-pointer"
+          className="group relative w-10 h-10 rounded-full flex items-center justify-center text-slate-600 dark:text-sky-100 hover:bg-white/60 dark:hover:bg-white/10 transition-colors cursor-pointer"
         >
           {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
           <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap rounded-lg bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 opacity-0 group-hover:opacity-100 transition-all shadow-lg">
@@ -207,7 +210,7 @@ export function Sidebar({
         </button>
 
         <div
-          className="group relative w-10 h-10 rounded-full flex items-center justify-center text-cyan-100"
+          className="group relative w-10 h-10 rounded-full flex items-center justify-center text-sky-600 dark:text-sky-200"
           aria-label={isDatabaseLive ? "Base de Dados: Neon Cloud" : "Base de Dados: Local"}
         >
           <Database className="w-4 h-4" />
@@ -221,7 +224,7 @@ export function Sidebar({
           type="button"
           onClick={handleLogout}
           aria-label="Terminar sessão"
-          className="group relative w-10 h-10 rounded-full flex items-center justify-center text-rose-200 hover:bg-rose-500/25 hover:text-white transition-colors cursor-pointer"
+          className="group relative w-10 h-10 rounded-full flex items-center justify-center text-rose-500 dark:text-rose-300 hover:bg-rose-500/15 transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap rounded-lg bg-slate-900 text-white text-xs font-semibold px-2.5 py-1.5 opacity-0 group-hover:opacity-100 transition-all shadow-lg">
@@ -253,7 +256,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onCloseMobile}
-              className="p-1.5 rounded-lg text-slate-500 hover:bg-[#f1f5f9] hover:text-[#0d9488] cursor-pointer touch-manipulation"
+              className="p-1.5 rounded-lg text-slate-500 hover:bg-[#f1f5f9] hover:text-[#0a84ff] cursor-pointer touch-manipulation"
             >
               <X className="w-5 h-5" />
             </button>

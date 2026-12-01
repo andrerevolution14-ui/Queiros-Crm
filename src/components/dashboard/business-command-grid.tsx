@@ -22,6 +22,9 @@ import Link from "next/link";
 import { useState, useEffect, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { useCRM } from "@/components/layout/crm-shell";
+import { StepProgressPill } from "@/components/tasks/task-steps";
+import { BusinessLogo } from "@/components/brand/business-logo";
+import { getBusinessBrand } from "@/lib/business-brands";
 import { getAgendaUpcomingEvents } from "@/lib/event-utils";
 import { markdownOrTextToHtml } from "@/lib/note-utils";
 
@@ -54,7 +57,7 @@ export const BIZ_VISUAL_THEMES: Record<string, {
   tag: string;
 }> = {
   "biz-wholetailing": {
-    color: "#0d9488",
+    color: "#0a84ff",
     gradientBar: "from-teal-500 via-emerald-500 to-teal-600",
     iconBg: "bg-teal-50",
     iconText: "text-teal-700",
@@ -132,7 +135,7 @@ export const BIZ_VISUAL_THEMES: Record<string, {
     tag: "Captação & Vendas",
   },
   "block-geral": {
-    color: "#0f766e",
+    color: "#0a6fd6",
     gradientBar: "from-slate-800 via-teal-700 to-indigo-700",
     iconBg: "bg-teal-50 dark:bg-teal-950/60",
     iconText: "text-teal-700 dark:text-teal-300",
@@ -368,9 +371,6 @@ export function BusinessCommandGrid({
   const [newProjectStatus, setNewProjectStatus] = useState("");
   const [newProjectValue, setNewProjectValue] = useState("");
 
-  const [showCompletedBiz, setShowCompletedBiz] = useState<Record<string, boolean>>({});
-  const totalPendingTasks = (tasks || []).filter((t) => t?.status !== "DONE").length;
-  const totalDoneTasks = (tasks || []).filter((t) => t?.status === "DONE").length;
 
   const upcomingEvents = useMemo(() => {
     if (!mounted) return (events || []).slice(0, 5);
@@ -670,7 +670,6 @@ export function BusinessCommandGrid({
             const bizTasks = isGeneral
               ? tasks.filter((t) => !t.business_id || t.business_id === "null" || t.business_id === "general")
               : tasks.filter((t) => t.business_id === biz!.id);
-            const doneTasks = bizTasks.filter((t) => t.status === "DONE");
             const pendingTasks = sortTasksByPriorityAndDueDate(bizTasks.filter((t) => t.status !== "DONE"));
             const externalCrm = biz ? getExternalCrm(biz) : undefined;
             const bizProjects = biz ? openProjects.filter((p) => p.businessId === biz.id) : [];
@@ -699,7 +698,7 @@ export function BusinessCommandGrid({
                 {/* Card Header */}
                 <div className="p-3.5 sm:p-5 border-b border-slate-100 dark:border-slate-800/80">
                   <div className="flex items-center justify-between gap-2 sm:gap-3">
-                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
                       {/* Drag handle & Move up/down */}
                       <div className="flex items-center gap-0.5 shrink-0 bg-slate-50 dark:bg-slate-800/80 p-0.5 rounded-lg border border-slate-200/80 dark:border-slate-700/80">
                         <div
@@ -766,10 +765,14 @@ export function BusinessCommandGrid({
                             {biz!.name}
                           </button>
                         )}
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className={cn("text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.2 border border-l-2", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
-                            {theme.tag}
-                          </span>
+                        <div className="flex items-center gap-2 mt-1 min-w-0">
+                          {biz && getBusinessBrand(biz.id) ? (
+                            <BusinessLogo bizId={biz.id} heightClass={biz.id === "biz-promocao" || biz.id === "biz-predios" ? "h-8" : "h-[22px]"} />
+                          ) : (
+                            <span className={cn("text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md border whitespace-nowrap", theme.badgeBg, theme.badgeBorder, theme.badgeText)}>
+                              {theme.tag}
+                            </span>
+                          )}
                           <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 truncate">
                             {pendingTasks.length} {pendingTasks.length === 1 ? "ação" : "ações"}
                           </span>
@@ -789,7 +792,7 @@ export function BusinessCommandGrid({
                           )}
                           title={externalCrm.label}
                         >
-                          <span className="hidden sm:inline">CRM</span>
+                          <span className="hidden 2xl:inline">CRM</span>
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}
@@ -801,7 +804,7 @@ export function BusinessCommandGrid({
                         title="Nova Tarefa"
                       >
                         <Plus className="w-3.5 h-3.5" />
-                        <span>Tarefa</span>
+                        <span className="hidden 2xl:inline">Tarefa</span>
                       </button>
 
                       {isGeneral ? (
@@ -835,30 +838,6 @@ export function BusinessCommandGrid({
                         ? `${pendingTasks.length} ${pendingTasks.length === 1 ? "ação em aberto" : "ações em aberto"}`
                         : "Tarefas em Dia"}
                     </span>
-                    {doneTasks.length > 0 && (
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setShowCompletedBiz((prev) => ({ ...prev, [block.id]: !prev[block.id] }))}
-                          className="text-xs font-bold text-teal-700 hover:text-teal-800 flex items-center gap-1 bg-teal-50 hover:bg-teal-100/80 px-2.5 py-1.5 rounded-lg border border-teal-200 transition-colors touch-manipulation cursor-pointer"
-                          title={showCompletedBiz[block.id] ? "Ocultar tarefas concluídas" : "Ver tarefas concluídas"}
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
-                          <span>{showCompletedBiz[block.id] ? "Ocultar" : "Ver"} Concluídas ({doneTasks.length})</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            doneTasks.forEach((t) => onDeleteTask(t.id));
-                          }}
-                          className="text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100/80 px-2 py-1.5 rounded-lg border border-rose-200 transition-colors touch-manipulation cursor-pointer flex items-center gap-1"
-                          title="Eliminar todas as tarefas concluídas desta frente"
-                        >
-                          <Trash2 className="w-3.5 h-3.5 text-rose-500" />
-                          <span className="hidden sm:inline">Limpar</span>
-                        </button>
-                      </div>
-                    )}
                   </div>
 
                   {isLoading ? (
@@ -908,7 +887,8 @@ export function BusinessCommandGrid({
 
                               <div
                                 className="min-w-0 flex-1 cursor-pointer select-none"
-                                onClick={() => onToggleTask(task)}
+                                onClick={() => onEditTask(task)}
+                                title="Abrir tarefa e passos"
                               >
                                 <div className="flex items-start justify-between gap-1.5">
                                   <span
@@ -945,6 +925,8 @@ export function BusinessCommandGrid({
                                     {task.description}
                                   </p>
                                 )}
+
+                                <StepProgressPill task={task} />
 
                                 <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
                                   <span className={cn("px-1.5 py-0.5 text-[9.5px] font-bold uppercase rounded-md", pStyle.badge)}>
@@ -984,60 +966,6 @@ export function BusinessCommandGrid({
                     </div>
                   )}
 
-                  {/* Inline Completed Tasks Drawer */}
-                  {showCompletedBiz[block.id] && doneTasks.length > 0 && (
-                    <div className="mt-3 pt-3 border-t border-slate-200/90 dark:border-slate-800 space-y-2 bg-slate-50/70 dark:bg-slate-900/60 p-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                          <span>Concluídas ({doneTasks.length})</span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            doneTasks.forEach((t) => onDeleteTask(t.id));
-                          }}
-                          className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:text-rose-700 hover:underline cursor-pointer touch-manipulation flex items-center gap-1"
-                        >
-                          <Trash2 className="w-3 h-3 text-rose-500" />
-                          <span>Limpar Todas</span>
-                        </button>
-                      </div>
-
-                      <div className="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
-                        {doneTasks.map((t) => (
-                          <div
-                            key={t.id}
-                            className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 shadow-2xs"
-                          >
-                            <button
-                              type="button"
-                              onClick={() => onToggleTask(t)}
-                              className="shrink-0 -m-1.5 p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center text-emerald-600 dark:text-emerald-400 cursor-pointer touch-manipulation"
-                              title="Restaurar para pendente"
-                            >
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                            </button>
-                            <span
-                              onClick={() => onToggleTask(t)}
-                              className="text-xs text-slate-400 dark:text-slate-400 line-through flex-1 truncate cursor-pointer select-none py-1"
-                              title="Clica para reabrir tarefa"
-                            >
-                              {t.title}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => onDeleteTask(t.id)}
-                              className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg cursor-pointer touch-manipulation shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center"
-                              title="Eliminar definitivamente"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
                 </div>
 
                 {/* Quick Add Bar */}
