@@ -23,6 +23,8 @@ interface CRMContextType {
   /** Passos diretos de uma tarefa, por ordem de criação. */
   getSubtasks: (parentId: string) => Task[];
   addSubtask: (parent: Task, title: string) => Promise<void>;
+  /** Marca/atualiza "à espera de" (texto) ou limpa com `false` ("Chegou"). */
+  setTaskWaiting: (task: Task, waitingFor: string | null | false) => Promise<void>;
   renameTask: (task: Task, title: string) => Promise<void>;
   events: Event[];
   notes: Note[];
@@ -54,6 +56,8 @@ interface CRMContextType {
     status?: TaskStatus;
     due_date?: string | null;
     business_id?: string | null;
+    waiting_for?: string | null;
+    waiting_since?: string | null;
   }) => Promise<Task | void>;
   toggleTask: (task: Task) => Promise<void>;
   deleteTask: (taskId: string) => Promise<void>;
@@ -501,6 +505,8 @@ export function CRMShell({
     status?: TaskStatus;
     due_date?: string | null;
     business_id?: string | null;
+    waiting_for?: string | null;
+    waiting_since?: string | null;
   }): Promise<Task | void> => {
     const priority = data.priority || "MEDIUM";
     const status = data.status || "TODO";
@@ -560,6 +566,8 @@ export function CRMShell({
           status,
           due_date: data.due_date,
           business_id: bizId,
+          waiting_for: data.waiting_for ?? null,
+          waiting_since: data.waiting_since ?? null,
         });
 
         setTasks((prev) => {
@@ -614,6 +622,23 @@ export function CRMShell({
       await api.deleteTask(taskId);
     } catch (e) {
       console.error("Erro ao eliminar tarefa:", e);
+      await loadData();
+    }
+  };
+
+  // ── "À espera de" ───────────────────────────────────────────
+  const setTaskWaiting = async (task: Task, waitingFor: string | null | false) => {
+    if (task.id.startsWith("temp-")) return;
+    const patch =
+      waitingFor === false
+        ? { waiting_for: null, waiting_since: null }
+        : { waiting_for: waitingFor?.trim() || null, waiting_since: (task.waiting_since as string) || new Date().toISOString() };
+    setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, ...patch } : t)));
+    try {
+      const updated = await api.updateTask(task.id, patch);
+      setTasks((prev) => prev.map((t) => (t.id === task.id ? updated : t)));
+    } catch (e) {
+      console.error("Erro ao atualizar 'à espera':", e);
       await loadData();
     }
   };
@@ -1196,6 +1221,7 @@ export function CRMShell({
         deleteStudy,
         getSubtasks,
         addSubtask,
+        setTaskWaiting,
         renameTask,
         events,
         notes,

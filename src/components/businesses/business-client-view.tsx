@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/header";
 import { GlobalTaskList } from "@/components/dashboard/global-task-list";
 import { NoteEditor } from "@/components/notes/note-editor";
 import { GlassProgress } from "@/components/tasks/task-steps";
+import { WaitingPanel } from "@/components/waiting/waiting-panel";
 import { BusinessMark } from "@/components/brand/business-logo";
 import { getBusinessBrand } from "@/lib/business-brands";
 import { useCRM } from "@/components/layout/crm-shell";
@@ -362,6 +363,9 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
             </div>
           )}
         </div>
+
+        {/* À espera de — o que está pendente de terceiros neste negócio */}
+        <WaitingPanel businessId={id} />
 
         {/* Tab Controls */}
         <div className="flex items-center gap-2 border-b border-slate-200 pb-1 overflow-x-auto">

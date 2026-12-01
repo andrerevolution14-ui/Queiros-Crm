@@ -17,6 +17,8 @@ function mapTask(t: any): Task {
     due_date: t.due_date ? t.due_date.toISOString() : null,
     business_id: t.business_id ?? null,
     parent_id: t.parent_id ?? null,
+    waiting_for: t.waiting_for ?? null,
+    waiting_since: t.waiting_since ? t.waiting_since.toISOString() : null,
     business: t.business
       ? { id: t.business.id, name: t.business.name, color_code: displayColor(t.business.id, t.business.color_code), description: t.business.description }
       : null,
@@ -246,6 +248,8 @@ export async function createTask(data: {
   due_date?: string | null;
   business_id?: string | null;
   parent_id?: string | null;
+  waiting_for?: string | null;
+  waiting_since?: string | null;
 }): Promise<Task> {
   await withRetry(() => ensureSchema(prisma));
   let businessId = data.business_id ?? null;
@@ -267,6 +271,8 @@ export async function createTask(data: {
         due_date: data.due_date ? new Date(data.due_date) : null,
         business_id: businessId,
         parent_id: data.parent_id ?? null,
+        waiting_for: data.waiting_for?.trim() || null,
+        waiting_since: data.waiting_since ? new Date(data.waiting_since) : null,
       },
       include: { business: true },
     })
@@ -283,15 +289,23 @@ export async function updateTask(
     status: TaskStatus;
     due_date: string | null;
     business_id: string | null;
+    waiting_for: string | null;
+    waiting_since: string | null;
   }>
 ): Promise<Task | null> {
-  const ALLOWED = ["title", "description", "priority", "status", "due_date", "business_id"] as const;
+  const ALLOWED = ["title", "description", "priority", "status", "due_date", "business_id", "waiting_for", "waiting_since"] as const;
   const payload: Record<string, unknown> = {};
   for (const k of ALLOWED) {
     if ((data as Record<string, unknown>)[k] !== undefined) payload[k] = (data as Record<string, unknown>)[k];
   }
   if (data.due_date !== undefined) {
     payload.due_date = data.due_date ? new Date(data.due_date) : null;
+  }
+  if (data.waiting_since !== undefined) {
+    payload.waiting_since = data.waiting_since ? new Date(data.waiting_since) : null;
+  }
+  if (data.waiting_for !== undefined) {
+    payload.waiting_for = typeof data.waiting_for === "string" && data.waiting_for.trim() ? data.waiting_for.trim() : null;
   }
   try {
     await withRetry(() => ensureSchema(prisma));

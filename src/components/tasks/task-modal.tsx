@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Task, Business, Priority, TaskStatus } from "@/lib/types";
 import { PRIORITY_LABELS } from "@/lib/constants";
-import { X, AlertCircle, ListTree } from "lucide-react";
+import { X, AlertCircle, ListTree, Hourglass } from "lucide-react";
 import { format } from "date-fns";
 import { useCRM } from "@/components/layout/crm-shell";
 import { TaskStepsPanel } from "./task-steps";
@@ -14,6 +14,7 @@ interface TaskModalProps {
   onSave: (data: {
     id?: string; title: string; description?: string;
     priority: Priority; status: TaskStatus; due_date?: string | null; business_id?: string | null;
+    waiting_for?: string | null; waiting_since?: string | null;
   }) => Promise<Task | void>;
   businesses: Business[];
   initialTask?: Task | null;
@@ -31,6 +32,8 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [stepsDraft, setStepsDraft] = useState("");
+  const [isWaitingOn, setIsWaitingOn] = useState(false);
+  const [waitingFor, setWaitingFor] = useState("");
   const { allTasks, addSubtask } = useCRM();
   // versão "viva" da tarefa (para ver os passos atualizados)
   const liveTask = initialTask ? allTasks.find((t) => t.id === initialTask.id) ?? initialTask : null;
@@ -54,6 +57,8 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
         setBusinessId(initialTask.business_id || defaultBusinessId || "");
         setPriority(initialTask.priority || "MEDIUM");
         setStatus(initialTask.status === "DONE" ? "DONE" : "TODO");
+        setIsWaitingOn(Boolean(initialTask.waiting_since));
+        setWaitingFor(initialTask.waiting_for || "");
         try {
           setDueDate(initialTask.due_date ? format(new Date(initialTask.due_date), "yyyy-MM-dd") : "");
         } catch {
@@ -66,6 +71,8 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
         setStatus("TODO");
         setDueDate(defaultDueDate || "");
         setBusinessId(defaultBusinessId || "");
+        setIsWaitingOn(false);
+        setWaitingFor("");
       }
       setStepsDraft("");
       setError(null);
@@ -90,6 +97,10 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
         status,
         due_date: dueDate || null,
         business_id: businessId || null,
+        waiting_for: isWaitingOn ? waitingFor.trim() || null : null,
+        waiting_since: isWaitingOn
+          ? (initialTask?.waiting_since ? new Date(initialTask.waiting_since).toISOString() : new Date().toISOString())
+          : null,
       });
       // Passos escritos na criação: um por linha
       const lines = stepsDraft.split("\n").map((l) => l.replace(/^[-*•\d.)\s]+/, "").trim()).filter(Boolean);
@@ -215,6 +226,30 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
                 <option value="DONE" className="bg-white text-slate-900">Feita</option>
               </select>
             </div>
+          </div>
+
+          {/* À espera de */}
+          <div className="rounded-xl border border-slate-200 p-3 space-y-2">
+            <label className="flex items-center gap-2.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={isWaitingOn}
+                onChange={(e) => setIsWaitingOn(e.target.checked)}
+                className="w-4 h-4 accent-violet-600 cursor-pointer"
+              />
+              <Hourglass className="w-4 h-4 text-violet-600" />
+              <span className="text-sm font-semibold text-slate-800">Estou à espera de alguém / de algo</span>
+            </label>
+            {isWaitingOn && (
+              <input
+                type="text"
+                value={waitingFor}
+                onChange={(e) => setWaitingFor(e.target.value)}
+                placeholder="De quem? (ex: Personosa — orçamento)"
+                className="w-full h-10 px-3.5 text-sm font-medium focus:outline-none glass-input transition-colors placeholder:text-slate-400"
+                style={inputStyle}
+              />
+            )}
           </div>
 
           {/* Passos */}

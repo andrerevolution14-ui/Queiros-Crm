@@ -51,6 +51,9 @@ model Task {
   // Subtarefas / passos: tarefa-mãe (null = tarefa principal). Coluna opcional e aditiva —
   // é criada automaticamente em produção por src/lib/schema-guard.ts (nenhum dado é alterado).
   parent_id   String?
+  // "À espera de": preenchido = estou à espera de alguém/algo (ex: orçamento da Personosa)
+  waiting_for   String?
+  waiting_since DateTime?
   created_at  DateTime   @default(now())
   updated_at  DateTime   @updatedAt
 

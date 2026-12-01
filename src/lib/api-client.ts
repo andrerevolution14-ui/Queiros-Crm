@@ -151,6 +151,8 @@ export const api = {
     due_date?: string | null;
     business_id?: string | null;
     parent_id?: string | null;
+    waiting_for?: string | null;
+    waiting_since?: string | null;
   }): Promise<Task> {
     return apiFetch<Task>("/api/tasks", {
       method: "POST",
@@ -167,6 +169,8 @@ export const api = {
       status: TaskStatus;
       due_date: string | null;
       business_id: string | null;
+      waiting_for: string | null;
+      waiting_since: string | null;
     }>
   ): Promise<Task> {
     return apiFetch<Task>(`/api/tasks/${id}`, {

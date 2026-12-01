@@ -30,6 +30,10 @@ export interface Task {
   business_id?: string | null;
   /** Tarefa-mãe (passo de uma tarefa maior). null/undefined = tarefa principal. */
   parent_id?: string | null;
+  /** De quem/de quê estou à espera (texto livre). */
+  waiting_for?: string | null;
+  /** Desde quando estou à espera. Preenchido = tarefa "à espera". */
+  waiting_since?: string | Date | null;
   business?: Business | null;
   created_at: string | Date;
   updated_at: string | Date;
