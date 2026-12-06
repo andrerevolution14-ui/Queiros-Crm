@@ -36,6 +36,11 @@ import {
 import { DayView } from "./day-view";
 import { cn } from "@/lib/utils";
 
+/** Ordena por hora de início ("dia inteiro" primeiro). */
+function byStartTime(a: Event, b: Event) {
+  return (a.start_time || "").localeCompare(b.start_time || "");
+}
+
 interface CalendarViewProps {
   tasks: Task[];
   events: Event[];
@@ -112,7 +117,7 @@ export function CalendarView({
     } catch {
       return false;
     }
-  });
+  }).sort(byStartTime);
 
   const selectedDayTasks = tasks.filter((t) => {
     if (!t.due_date) return false;
@@ -124,7 +129,9 @@ export function CalendarView({
   });
 
   // Upcoming items for the Agenda / List mode
-  const upcomingEvents = [...events].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  const upcomingEvents = [...events].sort(
+    (a, b) => startOfDay(new Date(a.date)).getTime() - startOfDay(new Date(b.date)).getTime() || byStartTime(a, b)
+  );
   const upcomingTasks = [...tasks]
     .filter((t) => t.due_date && t.status !== "DONE")
     .sort((a, b) => new Date(a.due_date!).getTime() - new Date(b.due_date!).getTime());
@@ -381,7 +388,7 @@ export function CalendarView({
                   } catch {
                     return false;
                   }
-                });
+                }).sort(byStartTime);
 
                 const dayTasks = tasks.filter((t) => {
                   if (!t.due_date) return false;
