@@ -406,7 +406,7 @@ export function CalendarView({
                     onDoubleClick={() => openDay(day)}
                     title="Clica para ver · duplo clique para abrir o dia"
                     className={cn(
-                      "p-1.5 sm:p-2.5 min-h-[58px] sm:min-h-[95px] cursor-pointer transition-colors relative flex flex-col justify-between group select-none min-w-0 overflow-hidden",
+                      "p-1.5 sm:p-2.5 min-h-[58px] sm:min-h-[95px] cursor-pointer transition-colors relative flex flex-col justify-start group select-none min-w-0",
                       isSelected
                         ? "bg-teal-50/50 ring-2 ring-inset ring-teal-600"
                         : "hover:bg-slate-50",
@@ -448,14 +448,14 @@ export function CalendarView({
 
                     {/* Mobile indicators (dots only to prevent cell blow-out) */}
                     <div className="flex sm:hidden items-center justify-center gap-1 my-1">
-                      {dayEvents.slice(0, 3).map((e) => (
+                      {dayEvents.map((e) => (
                         <span
                           key={e.id}
                           className="w-1.5 h-1.5 rounded-full shrink-0"
                           style={{ backgroundColor: e.business?.color_code || "#0284c7" }}
                         />
                       ))}
-                      {dayTasks.slice(0, 2).map((t) => (
+                      {dayTasks.map((t) => (
                         <span
                           key={t.id}
                           className="w-1.5 h-1.5 rounded-full bg-slate-700 shrink-0"
@@ -464,8 +464,8 @@ export function CalendarView({
                     </div>
 
                     {/* Desktop preview pills with readable text */}
-                    <div className="hidden sm:block space-y-1 flex-1 overflow-hidden mt-1">
-                      {dayEvents.slice(0, 2).map((e) => {
+                    <div className="hidden sm:block space-y-1 mt-1">
+                      {dayEvents.map((e) => {
                         const bizColor = e.business?.color_code || "#0284c7";
                         return (
                           <div
@@ -493,7 +493,7 @@ export function CalendarView({
                         );
                       })}
 
-                      {dayTasks.slice(0, 2).map((t) => {
+                      {dayTasks.map((t) => {
                         const biz = businesses.find((b) => b.id === t.business_id);
                         const bizColor = biz?.color_code || "#475569";
                         return (
@@ -515,11 +515,6 @@ export function CalendarView({
                         );
                       })}
 
-                      {dayEvents.length + dayTasks.length > 4 && (
-                        <span className="text-[10px] font-semibold text-slate-500 block pl-0.5">
-                          +{dayEvents.length + dayTasks.length - 4} mais
-                        </span>
-                      )}
                     </div>
                   </div>
                 );
