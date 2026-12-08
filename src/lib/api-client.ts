@@ -1,4 +1,4 @@
-import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, Priority, TaskStatus, CrmDocument, DocumentStorageStatus, StudyItem, WaitingItem } from "./types";
+import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, Priority, TaskStatus, CrmDocument, DocumentStorageStatus, StudyItem, WaitingItem, Sheet } from "./types";
 import { PRECONFIGURED_BUSINESSES } from "./constants";
 
 export interface ApiResponse<T> {
@@ -56,6 +56,7 @@ export const api = {
     websites: Website[];
     studies: StudyItem[];
     waiting: WaitingItem[];
+    sheets: Sheet[];
   }> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
@@ -93,11 +94,23 @@ export const api = {
         websites: Array.isArray(data.websites) ? data.websites : [],
         studies: Array.isArray(data.studies) ? data.studies : [],
         waiting: Array.isArray(data.waiting) ? data.waiting : [],
+        sheets: Array.isArray(data.sheets) ? data.sheets : [],
       };
     } catch (err) {
       clearTimeout(timer);
       throw err;
     }
+  },
+
+  // ── Folhas ─────────────────────────────────────────────────
+  async createSheet(data: Partial<Sheet>): Promise<Sheet> {
+    return apiFetch<Sheet>("/api/sheets", { method: "POST", body: JSON.stringify(data) });
+  },
+  async updateSheet(id: string, data: Partial<Sheet>): Promise<Sheet> {
+    return apiFetch<Sheet>(`/api/sheets/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+  },
+  async deleteSheet(id: string): Promise<void> {
+    await fetch(`/api/sheets/${id}`, { method: "DELETE" });
   },
 
   // ── À espera de ────────────────────────────────────────────

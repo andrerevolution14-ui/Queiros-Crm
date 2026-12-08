@@ -6,12 +6,12 @@ import { Sidebar } from "./sidebar";
 import { TaskModal } from "../tasks/task-modal";
 import { EventModal } from "../events/event-modal";
 import { CommandBar } from "../search/command-bar";
-import { Business, Task, Priority, TaskStatus, Event, Note, Goal, Deal, FutureDeal, Website, StudyItem, WaitingItem } from "@/lib/types";
+import { Business, Task, Priority, TaskStatus, Event, Note, Goal, Deal, FutureDeal, Website, StudyItem, WaitingItem, Sheet } from "@/lib/types";
 import { api } from "@/lib/api-client";
 import { PRECONFIGURED_BUSINESSES } from "@/lib/constants";
 import { MobileTabBar } from "./mobile-tab-bar";
 
-export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "goals" | "finances" | "vindouros" | "websites" | "documents" | "estudar" | "business";
+export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "goals" | "finances" | "vindouros" | "websites" | "documents" | "estudar" | "folhas" | "business";
 
 interface CRMContextType {
   businesses: Business[];
@@ -23,6 +23,11 @@ interface CRMContextType {
   /** Passos diretos de uma tarefa, por ordem de criação. */
   getSubtasks: (parentId: string) => Task[];
   addSubtask: (parent: Task, title: string) => Promise<void>;
+  /** "Folhas" — folhas de cálculo. */
+  sheets: Sheet[];
+  createSheet: (data: Partial<Sheet>) => Promise<Sheet | null>;
+  updateSheet: (id: string, data: Partial<Sheet>) => Promise<boolean>;
+  deleteSheet: (id: string) => Promise<void>;
   /** "À espera de" — lista própria (não são tarefas). */
   waitingItems: WaitingItem[];
   saveWaiting: (data: Partial<WaitingItem> & { title?: string }) => Promise<void>;
@@ -189,6 +194,9 @@ export function CRMShell({
     if (path.startsWith("/websites") || path.startsWith("/sites")) {
       return { tab: "websites", bizId: null };
     }
+    if (path.startsWith("/folhas")) {
+      return { tab: "folhas", bizId: null };
+    }
     if (path.startsWith("/estudar")) {
       return { tab: "estudar", bizId: null };
     }
@@ -215,6 +223,7 @@ export function CRMShell({
   const [websites, setWebsites] = useState<Website[]>(initialWebsites);
   const [studies, setStudies] = useState<StudyItem[]>([]);
   const [waitingItems, setWaitingItems] = useState<WaitingItem[]>([]);
+  const [sheets, setSheets] = useState<Sheet[]>([]);
   const [isLoading, setIsLoading] = useState(initialTasks.length === 0);
   const [currentDateStr, setCurrentDateStr] = useState<string>(initialCurrentDateStr);
 
@@ -383,6 +392,7 @@ export function CRMShell({
           return [...pending, ...data.futureDeals];
         });
       }
+      if (Array.isArray(data.sheets)) setSheets(data.sheets);
       if (Array.isArray(data.waiting)) {
         setWaitingItems((prev) => {
           const pending = prev.filter((x) => x.id.startsWith("temp-"));
@@ -631,6 +641,41 @@ export function CRMShell({
       await api.deleteTask(taskId);
     } catch (e) {
       console.error("Erro ao eliminar tarefa:", e);
+      await loadData();
+    }
+  };
+
+  // ── Folhas ──────────────────────────────────────────────────
+  const createSheet = async (data: Partial<Sheet>): Promise<Sheet | null> => {
+    try {
+      const created = await api.createSheet(data);
+      setSheets((prev) => [created, ...prev]);
+      return created;
+    } catch (e) {
+      console.error("Erro ao criar folha:", e);
+      return null;
+    }
+  };
+
+  /** Guarda (o editor chama isto com atraso enquanto escreves). Devolve false se falhar. */
+  const updateSheet = async (id: string, data: Partial<Sheet>): Promise<boolean> => {
+    setSheets((prev) => prev.map((s) => (s.id === id ? { ...s, ...data, updated_at: new Date().toISOString() } : s)));
+    try {
+      const updated = await api.updateSheet(id, data);
+      setSheets((prev) => prev.map((s) => (s.id === id ? updated : s)));
+      return true;
+    } catch (e) {
+      console.error("Erro ao guardar folha:", e);
+      return false;
+    }
+  };
+
+  const deleteSheet = async (id: string) => {
+    setSheets((prev) => prev.filter((s) => s.id !== id));
+    try {
+      await api.deleteSheet(id);
+    } catch (e) {
+      console.error("Erro ao eliminar folha:", e);
       await loadData();
     }
   };
@@ -1257,6 +1302,10 @@ export function CRMShell({
         getSubtasks,
         addSubtask,
         waitingItems,
+        sheets,
+        createSheet,
+        updateSheet,
+        deleteSheet,
         saveWaiting,
         deleteWaiting,
         renameTask,

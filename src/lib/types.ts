@@ -192,3 +192,13 @@ export interface WaitingItem {
   created_at: string | Date;
   updated_at: string | Date;
 }
+
+/** "Folhas" — folha de cálculo do CRM. */
+export interface Sheet {
+  id: string;
+  title: string;
+  business_id?: string | null;
+  data: import("./sheet-engine").SheetData;
+  created_at: string | Date;
+  updated_at: string | Date;
+}

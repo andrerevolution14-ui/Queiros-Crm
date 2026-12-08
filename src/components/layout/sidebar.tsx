@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCRM, ActiveTab } from "./crm-shell";
 import {
-  LayoutDashboard, CheckSquare, Calendar, FileText, GraduationCap,
+  LayoutDashboard, CheckSquare, Calendar, FileText, GraduationCap, FileSpreadsheet,
   Sun, Moon, Menu,
   Database, X, Target, TrendingUp, Globe, Sparkles, Clock, FolderLock, LogOut, type LucideIcon,
 } from "lucide-react";
@@ -28,6 +28,7 @@ const navItems: { label: string; tab: ActiveTab; href: string; icon: LucideIcon 
   { label: "Dashboard", tab: "dashboard", href: "/", icon: LayoutDashboard },
   { label: "Tarefas", tab: "tasks", href: "/tasks", icon: CheckSquare },
   { label: "Estudar", tab: "estudar", href: "/estudar", icon: GraduationCap },
+  { label: "Folhas", tab: "folhas", href: "/folhas", icon: FileSpreadsheet },
   { label: "Calendário", tab: "calendar", href: "/calendar", icon: Calendar },
   { label: "Websites & Portais", tab: "websites", href: "/websites", icon: Globe },
   { label: "Objetivos Trimestrais", tab: "goals", href: "/goals", icon: Target },

@@ -6,6 +6,7 @@ import { GlobalTaskList } from "@/components/dashboard/global-task-list";
 import { NoteEditor } from "@/components/notes/note-editor";
 import { GlassProgress } from "@/components/tasks/task-steps";
 import { WaitingPanel } from "@/components/waiting/waiting-panel";
+import { SheetsView } from "@/components/sheets/sheets-view";
 import { BusinessMark } from "@/components/brand/business-logo";
 import { getBusinessBrand } from "@/lib/business-brands";
 import { useCRM } from "@/components/layout/crm-shell";
@@ -23,6 +24,7 @@ import {
   CheckSquare,
   CheckCircle2,
   FileText,
+  FileSpreadsheet,
   Calendar,
   Plus,
   AlertTriangle,
@@ -53,6 +55,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
     businesses,
     tasks: globalTasks,
     getSubtasks,
+    sheets,
     events: globalEvents,
     notes: globalNotes,
     websites,
@@ -79,6 +82,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
   const events = globalEvents.filter((e) => e.business_id === id);
   const notes = globalNotes.filter((n) => n.business_id === id);
   const bizWebsites = websites.filter((w) => w.business_id === id);
+  const bizSheets = sheets.filter((s) => s.business_id === id);
   const progress = calculateWeeklyProgress(tasks);
 
   const [openProjects, setOpenProjects] = useState<OpenProject[]>(INITIAL_OPEN_PROJECTS);
@@ -121,7 +125,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
     if (targetIndex < 0 || targetIndex >= bizWebsites.length) return;
     await handleReorderBizWebsites(siteId, bizWebsites[targetIndex].id);
   };
-  const [activeTab, setActiveTab] = useState<"ALL_TASKS" | "COMPLETED_TASKS" | "PROJECTS" | "WEBSITES" | "NOTES" | "AGENDA">("ALL_TASKS");
+  const [activeTab, setActiveTab] = useState<"ALL_TASKS" | "COMPLETED_TASKS" | "PROJECTS" | "WEBSITES" | "NOTES" | "SHEETS" | "AGENDA">("ALL_TASKS");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -456,6 +460,21 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Notas & Recursos ({notes.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("SHEETS")}
+            style={{
+              borderColor: activeTab === "SHEETS" ? bizColor : "transparent",
+              color: activeTab === "SHEETS" ? bizColor : undefined,
+            }}
+            className={cn(
+              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5 cursor-pointer touch-manipulation",
+              activeTab === "SHEETS" ? "font-black" : "text-slate-500 hover:text-slate-900"
+            )}
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            <span>Folhas ({bizSheets.length})</span>
           </button>
 
           <button
@@ -873,6 +892,8 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
               defaultBusinessId={id}
             />
           </div>
+        ) : activeTab === "SHEETS" ? (
+          <SheetsView businessId={id} />
         ) : activeTab === "NOTES" ? (
           <NoteEditor
             notes={globalNotes}

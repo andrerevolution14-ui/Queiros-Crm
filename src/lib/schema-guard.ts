@@ -42,6 +42,17 @@ const STATEMENTS = [
   )`,
   `CREATE INDEX IF NOT EXISTS "waiting_items_resolved_at_idx" ON "waiting_items"("resolved_at")`,
   `CREATE INDEX IF NOT EXISTS "waiting_items_business_id_idx" ON "waiting_items"("business_id")`,
+  // "Folhas" — folhas de cálculo (tabela nova e independente).
+  `CREATE TABLE IF NOT EXISTS "sheets" (
+    "id" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "business_id" TEXT,
+    "data" JSONB NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "sheets_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "sheets_business_id_idx" ON "sheets"("business_id")`,
   // Passa para a nova lista o que tenha sido marcado "à espera" nas tarefas (versão anterior).
   // As tarefas NÃO são apagadas — só deixam de ter a marca de espera, que fica na lista própria.
   `INSERT INTO "waiting_items" ("id", "title", "waiting_for", "business_id", "since", "updated_at")

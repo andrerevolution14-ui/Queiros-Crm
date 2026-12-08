@@ -14,6 +14,7 @@ import { DocumentsView } from "@/components/documents/documents-view";
 import { BusinessClientView } from "@/components/businesses/business-client-view";
 import { Header } from "./header";
 import { StudyView } from "@/components/study/study-view";
+import { SheetsView } from "@/components/sheets/sheets-view";
 
 interface AppViewOrchestratorProps {
   initialTab?: ActiveTab;
@@ -143,6 +144,20 @@ export function AppViewOrchestrator({
 
   if (effectiveTab === "websites") {
     return <WebsitesView />;
+  }
+
+  if (effectiveTab === "folhas") {
+    return (
+      <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] text-[#0f172a] min-h-screen">
+        <Header
+          title="Folhas"
+          subtitle="Tabelas, listas e orçamentos com fórmulas"
+          onOpenMobileMenu={openMobileMenu}
+          onOpenSearch={onOpenCommandBar}
+        />
+        <SheetsView />
+      </div>
+    );
   }
 
   if (effectiveTab === "estudar") {

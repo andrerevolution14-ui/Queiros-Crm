@@ -10,6 +10,7 @@ import {
   getWebsites,
   getStudyItems,
   getWaitingItems,
+  getSheets,
   checkDatabaseConnection,
 } from "@/lib/db-service";
 
@@ -25,7 +26,7 @@ const NO_CACHE_HEADERS = {
 export async function GET() {
   try {
     // tudo em paralelo (mais rápido do que um pedido de cada vez)
-    const [businesses, tasks, events, notes, goals, deals, futureDeals, websites, studies, waiting] = await Promise.all([
+    const [businesses, tasks, events, notes, goals, deals, futureDeals, websites, studies, waiting, sheets] = await Promise.all([
       getBusinesses().catch(() => []),
       getTasks().catch(() => []),
       getEvents().catch(() => []),
@@ -36,6 +37,7 @@ export async function GET() {
       getWebsites().catch(() => []),
       getStudyItems().catch(() => []),
       getWaitingItems().catch(() => []),
+      getSheets().catch(() => []),
     ]);
 
     return NextResponse.json(
@@ -52,6 +54,7 @@ export async function GET() {
         websites: Array.isArray(websites) ? websites : [],
         studies: Array.isArray(studies) ? studies : [],
         waiting: Array.isArray(waiting) ? waiting : [],
+        sheets: Array.isArray(sheets) ? sheets : [],
         timestamp: Date.now(),
       },
       { headers: NO_CACHE_HEADERS }

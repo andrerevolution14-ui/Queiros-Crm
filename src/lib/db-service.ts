@@ -1,7 +1,9 @@
 import { prisma, withRetry } from "./prisma";
+import type { Prisma } from "@prisma/client";
+import { emptySheet, type SheetData } from "./sheet-engine";
 import { ensureSchema } from "./schema-guard";
 import { PRECONFIGURED_BUSINESSES, HIDDEN_BUSINESS_IDS, displayColor } from "./constants";
-import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, TaskStatus, Priority, StudyItem, WaitingItem } from "./types";
+import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, TaskStatus, Priority, StudyItem, WaitingItem, Sheet } from "./types";
 import { sortTasksByPriorityAndDueDate } from "./task-utils";
 import { stripHtml } from "./note-utils";
 import { generateRecurrenceDates } from "./event-utils";
@@ -1163,6 +1165,81 @@ export async function updateWaitingItem(id: string, data: Record<string, unknown
 export async function deleteWaitingItem(id: string): Promise<boolean> {
   try {
     await withRetry(() => prisma.waitingItem.delete({ where: { id } }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ─── FOLHAS (folhas de cálculo) ───────────────────────────────
+function sanitizeSheetData(raw: unknown): SheetData {
+  const d = (raw && typeof raw === "object" ? raw : {}) as Partial<SheetData>;
+  const TYPES = ["text", "number", "currency", "percent", "date", "checkbox"];
+  const cols = Array.isArray(d.cols) && d.cols.length
+    ? d.cols.slice(0, 52).map((c) => ({
+        type: (TYPES.includes(String(c?.type)) ? c.type : "text") as SheetData["cols"][number]["type"],
+        ...(typeof c?.width === "number" ? { width: Math.max(50, Math.min(600, Math.round(c.width))) } : {}),
+      }))
+    : emptySheet().cols;
+  const rows = Math.max(1, Math.min(2000, Math.round(Number(d.rows) || 20)));
+  const cells: Record<string, string> = {};
+  if (d.cells && typeof d.cells === "object") {
+    for (const [k, v] of Object.entries(d.cells)) {
+      if (!/^\d+,\d+$/.test(k) || typeof v !== "string" || v === "") continue;
+      cells[k] = v.slice(0, 5000);
+    }
+  }
+  return { cols, rows, cells, header: d.header !== false };
+}
+
+function mapSheet(s: { id: string; title: string; business_id: string | null; data: unknown; created_at: Date; updated_at: Date }): Sheet {
+  return {
+    id: s.id,
+    title: s.title,
+    business_id: s.business_id ?? null,
+    data: sanitizeSheetData(s.data),
+    created_at: s.created_at.toISOString(),
+    updated_at: s.updated_at.toISOString(),
+  };
+}
+
+export async function getSheets(): Promise<Sheet[]> {
+  await withRetry(() => ensureSchema(prisma));
+  const rows = await withRetry(() => prisma.sheet.findMany({ orderBy: { updated_at: "desc" } }));
+  return rows.map(mapSheet);
+}
+
+export async function createSheet(data: { title?: string; business_id?: string | null; data?: unknown }): Promise<Sheet> {
+  await withRetry(() => ensureSchema(prisma));
+  const created = await withRetry(() =>
+    prisma.sheet.create({
+      data: {
+        title: (data.title || "").trim() || "Folha sem título",
+        business_id: data.business_id || null,
+        data: sanitizeSheetData(data.data) as unknown as Prisma.InputJsonValue,
+      },
+    })
+  );
+  return mapSheet(created);
+}
+
+export async function updateSheet(id: string, data: { title?: string; business_id?: string | null; data?: unknown }): Promise<Sheet | null> {
+  try {
+    await withRetry(() => ensureSchema(prisma));
+    const patch: Prisma.SheetUpdateInput = {};
+    if (typeof data.title === "string") patch.title = data.title.trim() || "Folha sem título";
+    if (data.business_id !== undefined) patch.business_id = data.business_id || null;
+    if (data.data !== undefined) patch.data = sanitizeSheetData(data.data) as unknown as Prisma.InputJsonValue;
+    const updated = await withRetry(() => prisma.sheet.update({ where: { id }, data: patch }));
+    return mapSheet(updated);
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteSheet(id: string): Promise<boolean> {
+  try {
+    await withRetry(() => prisma.sheet.delete({ where: { id } }));
     return true;
   } catch {
     return false;

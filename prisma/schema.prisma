@@ -238,6 +238,20 @@ model WaitingItem {
   @@map("waiting_items")
 }
 
+// "Folhas": folhas de cálculo dentro do CRM (grelha + fórmulas), opcionalmente ligadas a um negócio.
+// Tabela nova e independente — criada automaticamente por src/lib/schema-guard.ts.
+model Sheet {
+  id          String   @id @default(cuid())
+  title       String
+  business_id String?
+  data        Json
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@index([business_id])
+  @@map("sheets")
+}
+
 // Autenticação: utilizadores e sessões (uma por dispositivo/browser).
 model User {
   id            String    @id @default(cuid())

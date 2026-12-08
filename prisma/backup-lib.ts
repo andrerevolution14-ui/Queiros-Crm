@@ -70,9 +70,11 @@ export interface BackupData {
   study_items?: Prisma.StudyItemCreateManyInput[];
   /** "À espera de" — opcional para continuar a ler backups antigos */
   waiting_items?: Prisma.WaitingItemCreateManyInput[];
+  /** "Folhas" — opcional para continuar a ler backups antigos */
+  sheets?: Prisma.SheetCreateManyInput[];
 }
 
-type CoreTable = Exclude<keyof BackupData, "study_items" | "waiting_items">;
+type CoreTable = Exclude<keyof BackupData, "study_items" | "waiting_items" | "sheets">;
 export type Counts = Record<CoreTable, number>;
 
 export interface BackupFile {
@@ -101,7 +103,7 @@ export function totalRecords(counts: Partial<Record<string, number>>): number {
 }
 
 export async function exportAll(prisma: PrismaClient): Promise<BackupData> {
-  const [businesses, tasks, events, notes, goals, deals, websites, study_items, waiting_items] = await Promise.all([
+  const [businesses, tasks, events, notes, goals, deals, websites, study_items, waiting_items, sheets] = await Promise.all([
     prisma.business.findMany(),
     prisma.task.findMany(),
     prisma.event.findMany(),
@@ -111,8 +113,12 @@ export async function exportAll(prisma: PrismaClient): Promise<BackupData> {
     prisma.website.findMany(),
     prisma.studyItem.findMany(),
     prisma.waitingItem.findMany(),
+    prisma.sheet.findMany(),
   ]);
-  return { businesses, tasks, events, notes, goals, deals, websites, study_items, waiting_items };
+  return {
+    businesses, tasks, events, notes, goals, deals, websites, study_items, waiting_items,
+    sheets: sheets.map((s) => ({ ...s, data: s.data as Prisma.InputJsonValue })),
+  };
 }
 
 /** Lista ficheiros .json de uma pasta, do mais recente para o mais antigo. */
