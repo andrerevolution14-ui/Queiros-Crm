@@ -1,4 +1,4 @@
-import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, Priority, TaskStatus, CrmDocument, DocumentStorageStatus, StudyItem, WaitingItem, Sheet } from "./types";
+import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, Priority, TaskStatus, CrmDocument, DocumentStorageStatus, StudyItem, WaitingItem, Sheet, Situation } from "./types";
 import { PRECONFIGURED_BUSINESSES } from "./constants";
 
 export interface ApiResponse<T> {
@@ -57,6 +57,7 @@ export const api = {
     studies: StudyItem[];
     waiting: WaitingItem[];
     sheets: Sheet[];
+    situations: Situation[];
   }> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
@@ -95,11 +96,23 @@ export const api = {
         studies: Array.isArray(data.studies) ? data.studies : [],
         waiting: Array.isArray(data.waiting) ? data.waiting : [],
         sheets: Array.isArray(data.sheets) ? data.sheets : [],
+        situations: Array.isArray(data.situations) ? data.situations : [],
       };
     } catch (err) {
       clearTimeout(timer);
       throw err;
     }
+  },
+
+  // ── Situações ──────────────────────────────────────────────
+  async createSituation(data: Partial<Situation>): Promise<Situation> {
+    return apiFetch<Situation>("/api/situations", { method: "POST", body: JSON.stringify(data) });
+  },
+  async updateSituation(id: string, data: Partial<Situation>): Promise<Situation> {
+    return apiFetch<Situation>(`/api/situations/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+  },
+  async deleteSituation(id: string): Promise<void> {
+    await fetch(`/api/situations/${id}`, { method: "DELETE" });
   },
 
   // ── Folhas ─────────────────────────────────────────────────
@@ -179,6 +192,7 @@ export const api = {
     parent_id?: string | null;
     waiting_for?: string | null;
     waiting_since?: string | null;
+    situation_id?: string | null;
   }): Promise<Task> {
     return apiFetch<Task>("/api/tasks", {
       method: "POST",
@@ -197,6 +211,7 @@ export const api = {
       business_id: string | null;
       waiting_for: string | null;
       waiting_since: string | null;
+      situation_id: string | null;
     }>
   ): Promise<Task> {
     return apiFetch<Task>(`/api/tasks/${id}`, {

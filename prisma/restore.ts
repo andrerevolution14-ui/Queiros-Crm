@@ -109,6 +109,10 @@ async function main() {
         await tx.sheet.deleteMany();
         await tx.sheet.createMany({ data: data.sheets });
       }
+      if (Array.isArray(data.situations)) {
+        await tx.situation.deleteMany();
+        await tx.situation.createMany({ data: data.situations });
+      }
     },
     { maxWait: 30_000, timeout: 180_000 }
   );

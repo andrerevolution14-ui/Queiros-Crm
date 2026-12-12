@@ -6,12 +6,12 @@ import { Sidebar } from "./sidebar";
 import { TaskModal } from "../tasks/task-modal";
 import { EventModal } from "../events/event-modal";
 import { CommandBar } from "../search/command-bar";
-import { Business, Task, Priority, TaskStatus, Event, Note, Goal, Deal, FutureDeal, Website, StudyItem, WaitingItem, Sheet } from "@/lib/types";
+import { Business, Task, Priority, TaskStatus, Event, Note, Goal, Deal, FutureDeal, Website, StudyItem, WaitingItem, Sheet, Situation } from "@/lib/types";
 import { api } from "@/lib/api-client";
 import { PRECONFIGURED_BUSINESSES } from "@/lib/constants";
 import { MobileTabBar } from "./mobile-tab-bar";
 
-export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "goals" | "finances" | "vindouros" | "websites" | "documents" | "estudar" | "folhas" | "business";
+export type ActiveTab = "dashboard" | "tasks" | "calendar" | "notes" | "goals" | "finances" | "vindouros" | "websites" | "documents" | "estudar" | "folhas" | "situacoes" | "business";
 
 interface CRMContextType {
   businesses: Business[];
@@ -23,6 +23,11 @@ interface CRMContextType {
   /** Passos diretos de uma tarefa, por ordem de criação. */
   getSubtasks: (parentId: string) => Task[];
   addSubtask: (parent: Task, title: string) => Promise<void>;
+  /** "Situações" — mini-projetos (não são tarefas). */
+  situations: Situation[];
+  createSituation: (data: Partial<Situation>) => Promise<Situation | null>;
+  updateSituation: (id: string, data: Partial<Situation>) => Promise<void>;
+  deleteSituation: (id: string) => Promise<void>;
   /** "Folhas" — folhas de cálculo. */
   sheets: Sheet[];
   createSheet: (data: Partial<Sheet>) => Promise<Sheet | null>;
@@ -65,6 +70,7 @@ interface CRMContextType {
     business_id?: string | null;
     waiting_for?: string | null;
     waiting_since?: string | null;
+    situation_id?: string | null;
   }) => Promise<Task | void>;
   toggleTask: (task: Task) => Promise<void>;
   deleteTask: (taskId: string) => Promise<void>;
@@ -194,6 +200,9 @@ export function CRMShell({
     if (path.startsWith("/websites") || path.startsWith("/sites")) {
       return { tab: "websites", bizId: null };
     }
+    if (path.startsWith("/situacoes")) {
+      return { tab: "situacoes", bizId: null };
+    }
     if (path.startsWith("/folhas")) {
       return { tab: "folhas", bizId: null };
     }
@@ -224,6 +233,7 @@ export function CRMShell({
   const [studies, setStudies] = useState<StudyItem[]>([]);
   const [waitingItems, setWaitingItems] = useState<WaitingItem[]>([]);
   const [sheets, setSheets] = useState<Sheet[]>([]);
+  const [situations, setSituations] = useState<Situation[]>([]);
   const [isLoading, setIsLoading] = useState(initialTasks.length === 0);
   const [currentDateStr, setCurrentDateStr] = useState<string>(initialCurrentDateStr);
 
@@ -393,6 +403,7 @@ export function CRMShell({
         });
       }
       if (Array.isArray(data.sheets)) setSheets(data.sheets);
+      if (Array.isArray(data.situations)) setSituations(data.situations);
       if (Array.isArray(data.waiting)) {
         setWaitingItems((prev) => {
           const pending = prev.filter((x) => x.id.startsWith("temp-"));
@@ -526,6 +537,7 @@ export function CRMShell({
     business_id?: string | null;
     waiting_for?: string | null;
     waiting_since?: string | null;
+    situation_id?: string | null;
   }): Promise<Task | void> => {
     const priority = data.priority || "MEDIUM";
     const status = data.status || "TODO";
@@ -563,6 +575,7 @@ export function CRMShell({
         status,
         due_date: data.due_date || null,
         business_id: bizId,
+        situation_id: data.situation_id ?? null,
         business: targetBiz
           ? {
               id: targetBiz.id,
@@ -587,6 +600,7 @@ export function CRMShell({
           business_id: bizId,
           waiting_for: data.waiting_for ?? null,
           waiting_since: data.waiting_since ?? null,
+          situation_id: data.situation_id ?? null,
         });
 
         setTasks((prev) => {
@@ -641,6 +655,44 @@ export function CRMShell({
       await api.deleteTask(taskId);
     } catch (e) {
       console.error("Erro ao eliminar tarefa:", e);
+      await loadData();
+    }
+  };
+
+  // ── Situações ───────────────────────────────────────────────
+  const createSituation = async (data: Partial<Situation>): Promise<Situation | null> => {
+    try {
+      const created = await api.createSituation(data);
+      setSituations((prev) => [created, ...prev]);
+      return created;
+    } catch (e) {
+      console.error("Erro ao criar situação:", e);
+      return null;
+    }
+  };
+
+  const updateSituation = async (id: string, data: Partial<Situation>) => {
+    const now = new Date().toISOString();
+    setSituations((prev) => prev.map((s) => (s.id === id ? { ...s, ...data, last_activity: now, updated_at: now } : s)));
+    try {
+      const updated = await api.updateSituation(id, data);
+      setSituations((prev) => prev.map((s) => (s.id === id ? updated : s)));
+    } catch (e) {
+      console.error("Erro ao guardar situação:", e);
+      await loadData();
+    }
+  };
+
+  const deleteSituation = async (id: string) => {
+    setSituations((prev) => prev.filter((s) => s.id !== id));
+    // as ligações ficam soltas (o servidor faz o mesmo) — nada é apagado
+    setTasks((prev) => prev.map((t) => (t.situation_id === id ? { ...t, situation_id: null } : t)));
+    setWaitingItems((prev) => prev.map((w) => (w.situation_id === id ? { ...w, situation_id: null } : w)));
+    setSheets((prev) => prev.map((x) => (x.situation_id === id ? { ...x, situation_id: null } : x)));
+    try {
+      await api.deleteSituation(id);
+    } catch (e) {
+      console.error("Erro ao eliminar situação:", e);
       await loadData();
     }
   };
@@ -1302,6 +1354,10 @@ export function CRMShell({
         getSubtasks,
         addSubtask,
         waitingItems,
+        situations,
+        createSituation,
+        updateSituation,
+        deleteSituation,
         sheets,
         createSheet,
         updateSheet,

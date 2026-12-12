@@ -54,11 +54,14 @@ model Task {
   // "À espera de": preenchido = estou à espera de alguém/algo (ex: orçamento da Personosa)
   waiting_for   String?
   waiting_since DateTime?
+  // Situação a que a tarefa pertence (opcional)
+  situation_id  String?
   created_at  DateTime   @default(now())
   updated_at  DateTime   @updatedAt
 
   @@index([business_id])
   @@index([parent_id])
+  @@index([situation_id])
   @@index([status])
   @@index([priority])
   @@index([due_date])
@@ -223,10 +226,11 @@ model StudyItem {
 // "À espera de": coisas pendentes de terceiros (NÃO são tarefas).
 // Tabela nova e independente — criada automaticamente por src/lib/schema-guard.ts.
 model WaitingItem {
-  id          String    @id @default(cuid())
-  title       String
-  waiting_for String?
-  business_id String?
+  id           String    @id @default(cuid())
+  title        String
+  waiting_for  String?
+  business_id  String?
+  situation_id String?
   notes       String?   @db.Text
   since       DateTime  @default(now())
   resolved_at DateTime?
@@ -235,21 +239,45 @@ model WaitingItem {
 
   @@index([resolved_at])
   @@index([business_id])
+  @@index([situation_id])
   @@map("waiting_items")
 }
 
 // "Folhas": folhas de cálculo dentro do CRM (grelha + fórmulas), opcionalmente ligadas a um negócio.
 // Tabela nova e independente — criada automaticamente por src/lib/schema-guard.ts.
 model Sheet {
-  id          String   @id @default(cuid())
-  title       String
-  business_id String?
+  id           String   @id @default(cuid())
+  title        String
+  business_id  String?
+  situation_id String?
   data        Json
   created_at  DateTime @default(now())
   updated_at  DateTime @updatedAt
 
   @@index([business_id])
+  @@index([situation_id])
   @@map("sheets")
+}
+
+// "Situações": mini-projetos/dossiês (ex: "Situação do Bruno") — NÃO são tarefas.
+// Juntam ponto de situação, próximo passo, o que falta, histórico e ligações a tarefas/à espera/folhas.
+model Situation {
+  id           String   @id @default(cuid())
+  title        String
+  business_id  String?
+  status       String   @default("OPEN") // "OPEN" | "PAUSED" | "CLOSED"
+  contact      String?
+  summary      String?  @db.Text
+  next_step    String?
+  checklist    Json
+  log          Json
+  last_activity DateTime @default(now())
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  @@index([business_id])
+  @@index([status])
+  @@map("situations")
 }
 
 // Autenticação: utilizadores e sessões (uma por dispositivo/browser).

@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { emptySheet, type SheetData } from "./sheet-engine";
 import { ensureSchema } from "./schema-guard";
 import { PRECONFIGURED_BUSINESSES, HIDDEN_BUSINESS_IDS, displayColor } from "./constants";
-import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, TaskStatus, Priority, StudyItem, WaitingItem, Sheet } from "./types";
+import { Business, Task, Event, Note, Goal, Deal, FutureDeal, Website, TaskStatus, Priority, StudyItem, WaitingItem, Sheet, Situation, SituationChecklistItem, SituationLogEntry } from "./types";
 import { sortTasksByPriorityAndDueDate } from "./task-utils";
 import { stripHtml } from "./note-utils";
 import { generateRecurrenceDates } from "./event-utils";
@@ -21,6 +21,7 @@ function mapTask(t: any): Task {
     parent_id: t.parent_id ?? null,
     waiting_for: t.waiting_for ?? null,
     waiting_since: t.waiting_since ? t.waiting_since.toISOString() : null,
+    situation_id: t.situation_id ?? null,
     business: t.business
       ? { id: t.business.id, name: t.business.name, color_code: displayColor(t.business.id, t.business.color_code), description: t.business.description }
       : null,
@@ -252,6 +253,7 @@ export async function createTask(data: {
   parent_id?: string | null;
   waiting_for?: string | null;
   waiting_since?: string | null;
+  situation_id?: string | null;
 }): Promise<Task> {
   await withRetry(() => ensureSchema(prisma));
   let businessId = data.business_id ?? null;
@@ -275,6 +277,7 @@ export async function createTask(data: {
         parent_id: data.parent_id ?? null,
         waiting_for: data.waiting_for?.trim() || null,
         waiting_since: data.waiting_since ? new Date(data.waiting_since) : null,
+        situation_id: data.situation_id || null,
       },
       include: { business: true },
     })
@@ -293,9 +296,10 @@ export async function updateTask(
     business_id: string | null;
     waiting_for: string | null;
     waiting_since: string | null;
+    situation_id: string | null;
   }>
 ): Promise<Task | null> {
-  const ALLOWED = ["title", "description", "priority", "status", "due_date", "business_id", "waiting_for", "waiting_since"] as const;
+  const ALLOWED = ["title", "description", "priority", "status", "due_date", "business_id", "waiting_for", "waiting_since", "situation_id"] as const;
   const payload: Record<string, unknown> = {};
   for (const k of ALLOWED) {
     if ((data as Record<string, unknown>)[k] !== undefined) payload[k] = (data as Record<string, unknown>)[k];
@@ -1111,7 +1115,7 @@ export async function deleteStudyItem(id: string): Promise<boolean> {
 
 // ─── À ESPERA DE (lista própria, não são tarefas) ─────────────
 function mapWaiting(w: {
-  id: string; title: string; waiting_for: string | null; business_id: string | null; notes: string | null;
+  id: string; title: string; waiting_for: string | null; business_id: string | null; situation_id: string | null; notes: string | null;
   since: Date; resolved_at: Date | null; created_at: Date; updated_at: Date;
 }): WaitingItem {
   return {
@@ -1119,6 +1123,7 @@ function mapWaiting(w: {
     title: w.title,
     waiting_for: w.waiting_for ?? null,
     business_id: w.business_id ?? null,
+    situation_id: w.situation_id ?? null,
     notes: w.notes ?? null,
     since: w.since.toISOString(),
     resolved_at: w.resolved_at ? w.resolved_at.toISOString() : null,
@@ -1130,7 +1135,7 @@ function mapWaiting(w: {
 function cleanWaitingInput(data: Record<string, unknown>) {
   const out: Record<string, unknown> = {};
   if (typeof data.title === "string" && data.title.trim()) out.title = data.title.trim();
-  for (const k of ["waiting_for", "business_id", "notes"] as const) {
+  for (const k of ["waiting_for", "business_id", "situation_id", "notes"] as const) {
     if (data[k] !== undefined) out[k] = typeof data[k] === "string" && (data[k] as string).trim() ? (data[k] as string).trim() : null;
   }
   if (data.resolved_at !== undefined) out.resolved_at = data.resolved_at ? new Date(String(data.resolved_at)) : null;
@@ -1192,11 +1197,12 @@ function sanitizeSheetData(raw: unknown): SheetData {
   return { cols, rows, cells, header: d.header !== false };
 }
 
-function mapSheet(s: { id: string; title: string; business_id: string | null; data: unknown; created_at: Date; updated_at: Date }): Sheet {
+function mapSheet(s: { id: string; title: string; business_id: string | null; situation_id: string | null; data: unknown; created_at: Date; updated_at: Date }): Sheet {
   return {
     id: s.id,
     title: s.title,
     business_id: s.business_id ?? null,
+    situation_id: s.situation_id ?? null,
     data: sanitizeSheetData(s.data),
     created_at: s.created_at.toISOString(),
     updated_at: s.updated_at.toISOString(),
@@ -1209,13 +1215,14 @@ export async function getSheets(): Promise<Sheet[]> {
   return rows.map(mapSheet);
 }
 
-export async function createSheet(data: { title?: string; business_id?: string | null; data?: unknown }): Promise<Sheet> {
+export async function createSheet(data: { title?: string; business_id?: string | null; situation_id?: string | null; data?: unknown }): Promise<Sheet> {
   await withRetry(() => ensureSchema(prisma));
   const created = await withRetry(() =>
     prisma.sheet.create({
       data: {
         title: (data.title || "").trim() || "Folha sem título",
         business_id: data.business_id || null,
+        situation_id: data.situation_id || null,
         data: sanitizeSheetData(data.data) as unknown as Prisma.InputJsonValue,
       },
     })
@@ -1223,12 +1230,13 @@ export async function createSheet(data: { title?: string; business_id?: string |
   return mapSheet(created);
 }
 
-export async function updateSheet(id: string, data: { title?: string; business_id?: string | null; data?: unknown }): Promise<Sheet | null> {
+export async function updateSheet(id: string, data: { title?: string; business_id?: string | null; situation_id?: string | null; data?: unknown }): Promise<Sheet | null> {
   try {
     await withRetry(() => ensureSchema(prisma));
     const patch: Prisma.SheetUpdateInput = {};
     if (typeof data.title === "string") patch.title = data.title.trim() || "Folha sem título";
     if (data.business_id !== undefined) patch.business_id = data.business_id || null;
+    if (data.situation_id !== undefined) patch.situation_id = data.situation_id || null;
     if (data.data !== undefined) patch.data = sanitizeSheetData(data.data) as unknown as Prisma.InputJsonValue;
     const updated = await withRetry(() => prisma.sheet.update({ where: { id }, data: patch }));
     return mapSheet(updated);
@@ -1240,6 +1248,113 @@ export async function updateSheet(id: string, data: { title?: string; business_i
 export async function deleteSheet(id: string): Promise<boolean> {
   try {
     await withRetry(() => prisma.sheet.delete({ where: { id } }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ─── SITUAÇÕES (mini-projetos, não são tarefas) ───────────────
+const SITUATION_STATUSES = ["OPEN", "PAUSED", "CLOSED"];
+
+function cleanChecklist(raw: unknown): SituationChecklistItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((x) => x && typeof x === "object" && typeof (x as SituationChecklistItem).text === "string")
+    .slice(0, 500)
+    .map((x) => {
+      const it = x as SituationChecklistItem;
+      return { id: String(it.id || Math.random().toString(36).slice(2, 10)), text: it.text.slice(0, 1000), done: Boolean(it.done) };
+    });
+}
+
+function cleanLog(raw: unknown): SituationLogEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((x) => x && typeof x === "object" && typeof (x as SituationLogEntry).text === "string")
+    .slice(0, 2000)
+    .map((x) => {
+      const e = x as SituationLogEntry;
+      const at = new Date(e.at);
+      return { id: String(e.id || Math.random().toString(36).slice(2, 10)), at: isNaN(at.getTime()) ? new Date().toISOString() : at.toISOString(), text: e.text.slice(0, 5000) };
+    });
+}
+
+function mapSituation(s: {
+  id: string; title: string; business_id: string | null; status: string; contact: string | null; summary: string | null;
+  next_step: string | null; checklist: unknown; log: unknown; last_activity: Date; created_at: Date; updated_at: Date;
+}): Situation {
+  return {
+    id: s.id,
+    title: s.title,
+    business_id: s.business_id ?? null,
+    status: s.status,
+    contact: s.contact ?? null,
+    summary: s.summary ?? null,
+    next_step: s.next_step ?? null,
+    checklist: cleanChecklist(s.checklist),
+    log: cleanLog(s.log),
+    last_activity: s.last_activity.toISOString(),
+    created_at: s.created_at.toISOString(),
+    updated_at: s.updated_at.toISOString(),
+  };
+}
+
+function cleanSituationInput(data: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (typeof data.title === "string" && data.title.trim()) out.title = data.title.trim().slice(0, 300);
+  for (const k of ["business_id", "contact", "next_step"] as const) {
+    if (data[k] !== undefined) out[k] = typeof data[k] === "string" && (data[k] as string).trim() ? (data[k] as string).trim().slice(0, 1000) : null;
+  }
+  if (data.summary !== undefined) out.summary = typeof data.summary === "string" && data.summary.trim() ? data.summary.slice(0, 20000) : null;
+  if (typeof data.status === "string" && SITUATION_STATUSES.includes(data.status)) out.status = data.status;
+  if (data.checklist !== undefined) out.checklist = cleanChecklist(data.checklist) as unknown as Prisma.InputJsonValue;
+  if (data.log !== undefined) out.log = cleanLog(data.log) as unknown as Prisma.InputJsonValue;
+  // qualquer alteração conta como "novidade" (para avisar situações paradas)
+  out.last_activity = new Date();
+  return out;
+}
+
+export async function getSituations(): Promise<Situation[]> {
+  await withRetry(() => ensureSchema(prisma));
+  const rows = await withRetry(() => prisma.situation.findMany({ orderBy: { last_activity: "desc" } }));
+  return rows.filter((r) => !r.business_id || !HIDDEN_BUSINESS_IDS.includes(r.business_id)).map(mapSituation);
+}
+
+export async function createSituation(data: Record<string, unknown>): Promise<Situation> {
+  await withRetry(() => ensureSchema(prisma));
+  const clean = cleanSituationInput(data);
+  if (!clean.title) throw new Error("O título é obrigatório.");
+  const created = await withRetry(() =>
+    prisma.situation.create({
+      data: {
+        ...(clean as { title: string }),
+        checklist: (clean.checklist ?? []) as Prisma.InputJsonValue,
+        log: (clean.log ?? []) as Prisma.InputJsonValue,
+      },
+    })
+  );
+  return mapSituation(created);
+}
+
+export async function updateSituation(id: string, data: Record<string, unknown>): Promise<Situation | null> {
+  try {
+    await withRetry(() => ensureSchema(prisma));
+    const updated = await withRetry(() => prisma.situation.update({ where: { id }, data: cleanSituationInput(data) }));
+    return mapSituation(updated);
+  } catch {
+    return null;
+  }
+}
+
+/** Elimina a situação. Tarefas, "à espera" e folhas ligadas NÃO são apagadas — só perdem a ligação. */
+export async function deleteSituation(id: string): Promise<boolean> {
+  try {
+    await withRetry(() => ensureSchema(prisma));
+    await withRetry(() => prisma.task.updateMany({ where: { situation_id: id }, data: { situation_id: null } }));
+    await withRetry(() => prisma.waitingItem.updateMany({ where: { situation_id: id }, data: { situation_id: null } }));
+    await withRetry(() => prisma.sheet.updateMany({ where: { situation_id: id }, data: { situation_id: null } }));
+    await withRetry(() => prisma.situation.delete({ where: { id } }));
     return true;
   } catch {
     return false;

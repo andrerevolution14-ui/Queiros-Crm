@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCRM, ActiveTab } from "./crm-shell";
 import {
-  LayoutDashboard, CheckSquare, Calendar, FileText, GraduationCap, FileSpreadsheet,
+  LayoutDashboard, CheckSquare, Calendar, FileText, GraduationCap, FileSpreadsheet, FolderKanban,
   Sun, Moon, Menu,
   Database, X, Target, TrendingUp, Globe, Sparkles, Clock, FolderLock, LogOut, type LucideIcon,
 } from "lucide-react";
@@ -26,6 +26,7 @@ interface SidebarProps {
 
 const navItems: { label: string; tab: ActiveTab; href: string; icon: LucideIcon }[] = [
   { label: "Dashboard", tab: "dashboard", href: "/", icon: LayoutDashboard },
+  { label: "Situações", tab: "situacoes", href: "/situacoes", icon: FolderKanban },
   { label: "Tarefas", tab: "tasks", href: "/tasks", icon: CheckSquare },
   { label: "Estudar", tab: "estudar", href: "/estudar", icon: GraduationCap },
   { label: "Folhas", tab: "folhas", href: "/folhas", icon: FileSpreadsheet },

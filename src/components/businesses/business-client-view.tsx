@@ -7,6 +7,7 @@ import { NoteEditor } from "@/components/notes/note-editor";
 import { GlassProgress } from "@/components/tasks/task-steps";
 import { WaitingPanel } from "@/components/waiting/waiting-panel";
 import { SheetsView } from "@/components/sheets/sheets-view";
+import { SituationsView } from "@/components/situations/situations-view";
 import { BusinessMark } from "@/components/brand/business-logo";
 import { getBusinessBrand } from "@/lib/business-brands";
 import { useCRM } from "@/components/layout/crm-shell";
@@ -25,6 +26,7 @@ import {
   CheckCircle2,
   FileText,
   FileSpreadsheet,
+  FolderKanban,
   Calendar,
   Plus,
   AlertTriangle,
@@ -56,6 +58,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
     tasks: globalTasks,
     getSubtasks,
     sheets,
+    situations,
     events: globalEvents,
     notes: globalNotes,
     websites,
@@ -83,6 +86,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
   const notes = globalNotes.filter((n) => n.business_id === id);
   const bizWebsites = websites.filter((w) => w.business_id === id);
   const bizSheets = sheets.filter((s) => s.business_id === id);
+  const bizSituations = situations.filter((s) => s.business_id === id && s.status !== "CLOSED");
   const progress = calculateWeeklyProgress(tasks);
 
   const [openProjects, setOpenProjects] = useState<OpenProject[]>(INITIAL_OPEN_PROJECTS);
@@ -125,7 +129,7 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
     if (targetIndex < 0 || targetIndex >= bizWebsites.length) return;
     await handleReorderBizWebsites(siteId, bizWebsites[targetIndex].id);
   };
-  const [activeTab, setActiveTab] = useState<"ALL_TASKS" | "COMPLETED_TASKS" | "PROJECTS" | "WEBSITES" | "NOTES" | "SHEETS" | "AGENDA">("ALL_TASKS");
+  const [activeTab, setActiveTab] = useState<"ALL_TASKS" | "COMPLETED_TASKS" | "PROJECTS" | "WEBSITES" | "NOTES" | "SHEETS" | "SITUATIONS" | "AGENDA">("ALL_TASKS");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -388,6 +392,21 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
           >
             <CheckSquare className="w-3.5 h-3.5" />
             <span>Tarefas ({pendingTasks.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("SITUATIONS")}
+            style={{
+              borderColor: activeTab === "SITUATIONS" ? bizColor : "transparent",
+              color: activeTab === "SITUATIONS" ? bizColor : undefined,
+            }}
+            className={cn(
+              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all shrink-0 flex items-center gap-1.5 cursor-pointer touch-manipulation",
+              activeTab === "SITUATIONS" ? "font-black" : "text-slate-500 hover:text-slate-900"
+            )}
+          >
+            <FolderKanban className="w-3.5 h-3.5" />
+            <span>Situações ({bizSituations.length})</span>
           </button>
 
           <button
@@ -892,6 +911,8 @@ export function BusinessClientView({ id, initialBusiness }: BusinessClientViewPr
               defaultBusinessId={id}
             />
           </div>
+        ) : activeTab === "SITUATIONS" ? (
+          <SituationsView businessId={id} />
         ) : activeTab === "SHEETS" ? (
           <SheetsView businessId={id} />
         ) : activeTab === "NOTES" ? (

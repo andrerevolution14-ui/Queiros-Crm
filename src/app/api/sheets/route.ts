@@ -16,7 +16,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const sheet = await createSheet({ title: body?.title, business_id: body?.business_id, data: body?.data });
+    const sheet = await createSheet({ title: body?.title, business_id: body?.business_id, situation_id: body?.situation_id, data: body?.data });
     return NextResponse.json({ success: true, data: sheet }, { status: 201 });
   } catch (error) {
     console.error("POST /api/sheets error:", error);

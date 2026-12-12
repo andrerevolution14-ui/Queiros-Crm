@@ -14,7 +14,7 @@ interface TaskModalProps {
   onSave: (data: {
     id?: string; title: string; description?: string;
     priority: Priority; status: TaskStatus; due_date?: string | null; business_id?: string | null;
-    waiting_for?: string | null; waiting_since?: string | null;
+    waiting_for?: string | null; waiting_since?: string | null; situation_id?: string | null;
   }) => Promise<Task | void>;
   businesses: Business[];
   initialTask?: Task | null;
@@ -32,7 +32,8 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [stepsDraft, setStepsDraft] = useState("");
-  const { allTasks, addSubtask } = useCRM();
+  const { allTasks, addSubtask, situations } = useCRM();
+  const [situationId, setSituationId] = useState("");
   // versão "viva" da tarefa (para ver os passos atualizados)
   const liveTask = initialTask ? allTasks.find((t) => t.id === initialTask.id) ?? initialTask : null;
 
@@ -55,6 +56,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
         setBusinessId(initialTask.business_id || defaultBusinessId || "");
         setPriority(initialTask.priority || "MEDIUM");
         setStatus(initialTask.status === "DONE" ? "DONE" : "TODO");
+        setSituationId(initialTask.situation_id || "");
         try {
           setDueDate(initialTask.due_date ? format(new Date(initialTask.due_date), "yyyy-MM-dd") : "");
         } catch {
@@ -67,6 +69,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
         setStatus("TODO");
         setDueDate(defaultDueDate || "");
         setBusinessId(defaultBusinessId || "");
+        setSituationId("");
       }
       setStepsDraft("");
       setError(null);
@@ -91,6 +94,7 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
         status,
         due_date: dueDate || null,
         business_id: businessId || null,
+        situation_id: situationId || null,
       });
       // Passos escritos na criação: um por linha
       const lines = stepsDraft.split("\n").map((l) => l.replace(/^[-*•\d.)\s]+/, "").trim()).filter(Boolean);
@@ -217,6 +221,25 @@ export function TaskModal({ isOpen, onClose, onSave, businesses, initialTask, de
               </select>
             </div>
           </div>
+
+          {/* Situação (mini-projeto) */}
+          {situations.length > 0 && (
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1.5 uppercase tracking-wider">Situação</label>
+              <select
+                value={situationId}
+                onChange={(e) => setSituationId(e.target.value)}
+                className="w-full h-10 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer glass-input"
+                style={inputStyle}
+              >
+                <option value="">Nenhuma</option>
+                {situations
+                  .filter((s) => s.status !== "CLOSED" || s.id === situationId)
+                  .filter((s) => !businessId || !s.business_id || s.business_id === businessId || s.id === situationId)
+                  .map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+              </select>
+            </div>
+          )}
 
           {/* Passos */}
           {liveTask ? (

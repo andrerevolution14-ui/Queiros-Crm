@@ -6,6 +6,7 @@ import { BusinessCommandGrid } from "@/components/dashboard/business-command-gri
 import { AgendaPanel } from "@/components/dashboard/agenda-panel";
 import { StudyPanel } from "@/components/study/study-view";
 import { WaitingPanel } from "@/components/waiting/waiting-panel";
+import { SituationsPanel } from "@/components/situations/situations-view";
 
 export function DashboardViewContent() {
   const {
@@ -55,6 +56,7 @@ export function DashboardViewContent() {
           />
 
           <div className="flex flex-col gap-4">
+            <SituationsPanel />
             <WaitingPanel />
             <div className="hidden xl:block">
               <AgendaPanel

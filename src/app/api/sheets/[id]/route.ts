@@ -5,7 +5,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
   try {
     const { id } = await context.params;
     const body = await request.json();
-    const updated = await updateSheet(id, { title: body?.title, business_id: body?.business_id, data: body?.data });
+    const updated = await updateSheet(id, { title: body?.title, business_id: body?.business_id, situation_id: body?.situation_id, data: body?.data });
     if (!updated) return NextResponse.json({ success: false, error: "Folha não encontrada." }, { status: 404 });
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {

@@ -51,6 +51,7 @@ export async function POST(request: NextRequest) {
       parent_id: typeof body.parent_id === "string" && body.parent_id ? body.parent_id : null,
       waiting_for: typeof body.waiting_for === "string" ? body.waiting_for : null,
       waiting_since: typeof body.waiting_since === "string" ? body.waiting_since : null,
+      situation_id: typeof body.situation_id === "string" && body.situation_id ? body.situation_id : null,
     });
 
     return NextResponse.json({ success: true, data: task }, { status: 201 });

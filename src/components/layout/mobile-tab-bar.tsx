@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCRM, ActiveTab } from "./crm-shell";
-import { LayoutDashboard, CheckSquare, Calendar, FileText, GraduationCap, FileSpreadsheet, Target, TrendingUp, Globe, Sparkles, FolderLock } from "lucide-react";
+import { LayoutDashboard, CheckSquare, Calendar, FileText, GraduationCap, FileSpreadsheet, FolderKanban, Target, TrendingUp, Globe, Sparkles, FolderLock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -15,6 +15,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { tab: "dashboard", href: "/", label: "Início", icon: LayoutDashboard },
+  { tab: "situacoes", href: "/situacoes", label: "Situações", icon: FolderKanban },
   { tab: "tasks", href: "/tasks", label: "Tarefas", icon: CheckSquare },
   { tab: "estudar", href: "/estudar", label: "Estudar", icon: GraduationCap },
   { tab: "folhas", href: "/folhas", label: "Folhas", icon: FileSpreadsheet },

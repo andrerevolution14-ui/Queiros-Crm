@@ -15,6 +15,7 @@ import { BusinessClientView } from "@/components/businesses/business-client-view
 import { Header } from "./header";
 import { StudyView } from "@/components/study/study-view";
 import { SheetsView } from "@/components/sheets/sheets-view";
+import { SituationsView } from "@/components/situations/situations-view";
 
 interface AppViewOrchestratorProps {
   initialTab?: ActiveTab;
@@ -144,6 +145,20 @@ export function AppViewOrchestrator({
 
   if (effectiveTab === "websites") {
     return <WebsitesView />;
+  }
+
+  if (effectiveTab === "situacoes") {
+    return (
+      <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc] text-[#0f172a] min-h-screen">
+        <Header
+          title="Situações"
+          subtitle="Mini-projetos: o que se passa, o que falta e o histórico de cada assunto"
+          onOpenMobileMenu={openMobileMenu}
+          onOpenSearch={onOpenCommandBar}
+        />
+        <SituationsView />
+      </div>
+    );
   }
 
   if (effectiveTab === "folhas") {

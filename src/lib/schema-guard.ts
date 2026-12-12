@@ -53,6 +53,30 @@ const STATEMENTS = [
     CONSTRAINT "sheets_pkey" PRIMARY KEY ("id")
   )`,
   `CREATE INDEX IF NOT EXISTS "sheets_business_id_idx" ON "sheets"("business_id")`,
+  // "Situações" — mini-projetos (tabela nova) + ligação opcional em tarefas, à espera e folhas.
+  `CREATE TABLE IF NOT EXISTS "situations" (
+    "id" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "business_id" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'OPEN',
+    "contact" TEXT,
+    "summary" TEXT,
+    "next_step" TEXT,
+    "checklist" JSONB NOT NULL,
+    "log" JSONB NOT NULL,
+    "last_activity" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "situations_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "situations_business_id_idx" ON "situations"("business_id")`,
+  `CREATE INDEX IF NOT EXISTS "situations_status_idx" ON "situations"("status")`,
+  `ALTER TABLE "tasks" ADD COLUMN IF NOT EXISTS "situation_id" TEXT`,
+  `CREATE INDEX IF NOT EXISTS "tasks_situation_id_idx" ON "tasks"("situation_id")`,
+  `ALTER TABLE "waiting_items" ADD COLUMN IF NOT EXISTS "situation_id" TEXT`,
+  `CREATE INDEX IF NOT EXISTS "waiting_items_situation_id_idx" ON "waiting_items"("situation_id")`,
+  `ALTER TABLE "sheets" ADD COLUMN IF NOT EXISTS "situation_id" TEXT`,
+  `CREATE INDEX IF NOT EXISTS "sheets_situation_id_idx" ON "sheets"("situation_id")`,
   // Passa para a nova lista o que tenha sido marcado "à espera" nas tarefas (versão anterior).
   // As tarefas NÃO são apagadas — só deixam de ter a marca de espera, que fica na lista própria.
   `INSERT INTO "waiting_items" ("id", "title", "waiting_for", "business_id", "since", "updated_at")
